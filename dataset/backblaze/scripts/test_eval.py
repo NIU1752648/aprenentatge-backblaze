@@ -393,7 +393,9 @@ def main(argv=None):
             if t == "y_7":
                 y7_fit = (cid, q, pi, finfo)
             q_test[(m, t)], pi_of[(m, t)] = q, pi
-            row = {"model": m, "target": t, "config_id": cid, "params": json.dumps(choice[m][t]["params"]), **finfo}
+            # fixed column set, so rows appended to fits.csv always match its header
+            row = {"model": m, "target": t, "config_id": cid, "params": json.dumps(choice[m][t]["params"]),
+                   "reused_from": "", **finfo}
             pd.DataFrame([row]).to_csv(fits_path, mode="a", header=not os.path.exists(fits_path), index=False)
             yk = y_test[t]
             ok = ~np.isnan(yk)
