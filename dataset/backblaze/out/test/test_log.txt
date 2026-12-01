@@ -1,0 +1,297 @@
+2026-12-01 16:52:15 [    0.0 min] start: models ['gb', 'lr'], jobs 4, quick False, n_boot 1000, neg_drive_frac 0.15, date_step 1
+2026-12-01 16:52:15 [    0.0 min] configs gb: y_7 gb_lr0.05_d3_m500, y_30 gb_lr0.1_d3_m5000, y_60 gb_lr0.1_d3_m5000, b_0_7 gb_lr0.05_d3_m500, b_7_30 gb_lr0.1_d3_m500, b_30_60 gb_lr0.1_d3_m2000
+2026-12-01 16:52:15 [    0.0 min] configs lr: y_7 lr_l2_C0.01, y_30 lr_l2_C0.01, y_60 lr_l2_C0.001, b_0_7 lr_l2_C0.01, b_7_30 lr_l2_C0.01, b_30_60 lr_l2_C0.01
+2026-12-01 16:52:16 [    0.0 min] time separation: {"last_train_landmark": "2025-11-05", "first_test_landmark": "2026-01-07", "train_label_cutoff": "2025-11-16", "days_last_train_to_first_test": 63, "days_cutoff_to_first_test": 52, "min_gap_days_required": 60, "days_cutoff_to_first_test_without_first_two": 66, "earliest_test_feature_day": "2025-12-01"}
+2026-12-01 16:52:17 [    0.0 min]   loaded 2025-02-05 rows 306465
+2026-12-01 16:52:18 [    0.0 min]   loaded 2025-02-12 rows 310081
+2026-12-01 16:52:19 [    0.1 min]   loaded 2025-02-19 rows 311266
+2026-12-01 16:52:19 [    0.1 min]   loaded 2025-02-26 rows 311275
+2026-12-01 16:52:20 [    0.1 min]   loaded 2025-03-05 rows 313671
+2026-12-01 16:52:21 [    0.1 min]   loaded 2025-03-12 rows 313682
+2026-12-01 16:52:22 [    0.1 min]   loaded 2025-03-19 rows 311557
+2026-12-01 16:52:23 [    0.1 min]   loaded 2025-03-26 rows 310611
+2026-12-01 16:52:23 [    0.1 min]   loaded 2025-04-02 rows 313003
+2026-12-01 16:52:24 [    0.1 min]   loaded 2025-04-09 rows 314200
+2026-12-01 16:52:25 [    0.2 min]   loaded 2025-04-16 rows 314200
+2026-12-01 16:52:26 [    0.2 min]   loaded 2025-04-23 rows 315390
+2026-12-01 16:52:27 [    0.2 min]   loaded 2025-04-30 rows 315399
+2026-12-01 16:52:27 [    0.2 min]   loaded 2025-05-07 rows 316593
+2026-12-01 16:52:28 [    0.2 min]   loaded 2025-05-14 rows 316599
+2026-12-01 16:52:29 [    0.2 min]   loaded 2025-05-21 rows 317720
+2026-12-01 16:52:30 [    0.2 min]   loaded 2025-05-28 rows 318924
+2026-12-01 16:52:31 [    0.3 min]   loaded 2025-06-04 rows 320117
+2026-12-01 16:52:31 [    0.3 min]   loaded 2025-06-11 rows 320127
+2026-12-01 16:52:32 [    0.3 min]   loaded 2025-06-18 rows 321322
+2026-12-01 16:52:33 [    0.3 min]   loaded 2025-06-25 rows 321387
+2026-12-01 16:52:34 [    0.3 min]   loaded 2025-07-02 rows 322575
+2026-12-01 16:52:35 [    0.3 min]   loaded 2025-07-09 rows 322585
+2026-12-01 16:52:36 [    0.3 min]   loaded 2025-07-16 rows 322566
+2026-12-01 16:52:36 [    0.4 min]   loaded 2025-07-23 rows 322518
+2026-12-01 16:52:37 [    0.4 min]   loaded 2025-07-30 rows 322542
+2026-12-01 16:52:38 [    0.4 min]   loaded 2025-08-06 rows 323700
+2026-12-01 16:52:39 [    0.4 min]   loaded 2025-08-13 rows 323553
+2026-12-01 16:52:40 [    0.4 min]   loaded 2025-08-20 rows 325046
+2026-12-01 16:52:41 [    0.4 min]   loaded 2025-08-27 rows 326143
+2026-12-01 16:52:42 [    0.4 min]   loaded 2025-09-03 rows 324916
+2026-12-01 16:52:42 [    0.4 min]   loaded 2025-09-10 rows 324897
+2026-12-01 16:52:43 [    0.5 min]   loaded 2025-09-17 rows 327982
+2026-12-01 16:52:44 [    0.5 min]   loaded 2025-09-24 rows 329204
+2026-12-01 16:52:45 [    0.5 min]   loaded 2025-10-01 rows 330940
+2026-12-01 16:52:46 [    0.5 min]   loaded 2025-10-08 rows 332134
+2026-12-01 16:52:47 [    0.5 min]   loaded 2025-10-15 rows 334526
+2026-12-01 16:52:48 [    0.5 min]   loaded 2025-10-22 rows 335625
+2026-12-01 16:52:49 [    0.6 min]   loaded 2025-10-29 rows 335705
+2026-12-01 16:52:50 [    0.6 min]   loaded 2025-11-05 rows 336906
+2026-12-01 16:52:51 [    0.6 min]   loaded 2026-01-07 rows 339246
+2026-12-01 16:52:51 [    0.6 min]   loaded 2026-01-14 rows 337212
+2026-12-01 16:52:52 [    0.6 min]   loaded 2026-01-21 rows 337077
+2026-12-01 16:52:53 [    0.6 min]   loaded 2026-01-28 rows 338376
+2026-12-01 16:52:54 [    0.6 min]   loaded 2026-02-04 rows 338194
+2026-12-01 16:52:55 [    0.7 min]   loaded 2026-02-11 rows 338135
+2026-12-01 16:52:56 [    0.7 min]   loaded 2026-02-18 rows 340041
+2026-12-01 16:52:57 [    0.7 min]   loaded 2026-02-25 rows 340293
+2026-12-01 16:52:58 [    0.7 min]   loaded 2026-03-04 rows 342403
+2026-12-01 16:52:59 [    0.7 min]   loaded 2026-03-11 rows 343630
+2026-12-01 16:53:00 [    0.7 min]   loaded 2026-03-18 rows 345151
+2026-12-01 16:53:01 [    0.8 min]   loaded 2026-03-25 rows 344802
+2026-12-01 16:53:02 [    0.8 min]   loaded 2026-04-01 rows 346256
+2026-12-01 16:53:02 [    0.8 min]   loaded 2026-04-08 rows 346850
+2026-12-01 16:53:03 [    0.8 min]   loaded 2026-04-15 rows 348330
+2026-12-01 16:53:04 [    0.8 min]   loaded 2026-04-22 rows 349765
+2026-12-01 16:53:05 [    0.8 min]   loaded 2026-04-29 rows 351020
+2026-12-01 16:53:06 [    0.8 min] rows dev 12837652, test 5826781, X (18664433, 44) 3.06 GB, models 85, RSS 4.18 GB
+2026-12-01 16:53:13 [    1.0 min] test labels y_7: differ from stored 0 {'0->0': 5820852, '0->1': 0, '0->nan': 0, '1->0': 0, '1->1': 1632, '1->nan': 0, 'nan->0': 0, 'nan->1': 0, 'nan->nan': 4297}
+2026-12-01 16:53:13 [    1.0 min] test labels y_30: differ from stored 0 {'0->0': 5807374, '0->1': 0, '0->nan': 0, '1->0': 0, '1->1': 7277, '1->nan': 0, 'nan->0': 0, 'nan->1': 0, 'nan->nan': 12130}
+2026-12-01 16:53:13 [    1.0 min] test labels y_60: differ from stored 0 {'0->0': 5789588, '0->1': 0, '0->nan': 0, '1->0': 0, '1->1': 14516, '1->nan': 0, 'nan->0': 0, 'nan->1': 0, 'nan->nan': 22677}
+2026-12-01 16:53:13 [    1.0 min] target y_7: {'dev_known': 12832864, 'dev_pos': 3438, 'test_known': 5822484, 'test_pos': 1632}
+2026-12-01 16:53:13 [    1.0 min] target y_30: {'dev_known': 11809571, 'dev_pos': 14038, 'test_known': 5814651, 'test_pos': 7277}
+2026-12-01 16:53:13 [    1.0 min] target y_60: {'dev_known': 10472176, 'dev_pos': 24569, 'test_known': 5804104, 'test_pos': 14516}
+2026-12-01 16:53:13 [    1.0 min] target b_0_7: {'dev_known': 12832864, 'dev_pos': 3438, 'test_known': 5822484, 'test_pos': 1632}
+2026-12-01 16:53:13 [    1.0 min] target b_7_30: {'dev_known': 11806433, 'dev_pos': 10900, 'test_known': 5813019, 'test_pos': 5645}
+2026-12-01 16:53:13 [    1.0 min] target b_30_60: {'dev_known': 10459793, 'dev_pos': 12186, 'test_known': 5796827, 'test_pos': 7239}
+2026-12-01 16:53:16 [    1.0 min] frequent models (development) 30 + other; test rows on 'other' 0.0139
+2026-12-01 16:55:17 [    3.0 min] fit gb y_7 gb_lr0.05_d3_m500: n_train 1948681 (pos 3438, pi 0.1516) fit 39.8s pred 60.1s n_iter 406 | train calib 1.00, test mean p / observed 1.78 | RSS 4.69 GB
+2026-12-01 16:56:44 [    4.5 min] fit gb y_30 gb_lr0.1_d3_m5000: n_train 1802516 (pos 14038, pi 0.1516) fit 27.7s pred 45.3s n_iter 297 | train calib 0.99, test mean p / observed 1.37 | RSS 4.82 GB
+2026-12-01 16:58:26 [    6.2 min] fit gb y_60 gb_lr0.1_d3_m5000: n_train 1608633 (pos 24569, pi 0.1516) fit 30.6s pred 55.7s n_iter 380 | train calib 0.99, test mean p / observed 1.25 | RSS 4.87 GB
+2026-12-01 16:58:27 [    6.2 min] fit gb b_0_7 gb_lr0.05_d3_m500: n_train 1948681 (pos 3438, pi 0.1516) fit 39.8s pred 60.1s n_iter 406 | train calib 1.00, test mean p / observed 1.78 (reused y_7 fit) | RSS 4.82 GB
+2026-12-01 17:00:07 [    7.9 min] fit gb b_7_30 gb_lr0.1_d3_m500: n_train 1799378 (pos 10900, pi 0.1516) fit 31.9s pred 51.7s n_iter 347 | train calib 0.99, test mean p / observed 1.51 | RSS 4.91 GB
+2026-12-01 17:01:19 [    9.1 min] fit gb b_30_60 gb_lr0.1_d3_m2000: n_train 1596250 (pos 12186, pi 0.1516) fit 21.1s pred 38.9s n_iter 254 | train calib 0.99, test mean p / observed 1.31 | RSS 4.95 GB
+2026-12-01 17:02:08 [    9.9 min] fit lr y_7 lr_l2_C0.01: n_train 1948681 (pos 3438, pi 0.1516) fit 36.7s pred 8.6s n_iter 100 | train calib 1.01, test mean p / observed 2.09 | RSS 4.92 GB
+2026-12-01 17:02:48 [   10.5 min] fit lr y_30 lr_l2_C0.01: n_train 1802516 (pos 14038, pi 0.1516) fit 27.6s pred 8.5s n_iter 81 | train calib 1.01, test mean p / observed 1.63 | RSS 5.01 GB
+2026-12-01 17:03:18 [   11.0 min] fit lr y_60 lr_l2_C0.001: n_train 1608633 (pos 24569, pi 0.1516) fit 18.6s pred 8.5s n_iter 53 | train calib 1.00, test mean p / observed 1.48 | RSS 5.07 GB
+2026-12-01 17:03:18 [   11.1 min] fit lr b_0_7 lr_l2_C0.01: n_train 1948681 (pos 3438, pi 0.1516) fit 36.7s pred 8.6s n_iter 100 | train calib 1.01, test mean p / observed 2.09 (reused y_7 fit) | RSS 5.07 GB
+2026-12-01 17:04:02 [   11.8 min] fit lr b_7_30 lr_l2_C0.01: n_train 1799378 (pos 10900, pi 0.1516) fit 31.5s pred 8.6s n_iter 102 | train calib 1.00, test mean p / observed 1.58 | RSS 5.01 GB
+2026-12-01 17:04:41 [   12.4 min] fit lr b_30_60 lr_l2_C0.01: n_train 1596250 (pos 12186, pi 0.1516) fit 27.5s pred 8.5s n_iter 101 | train calib 1.00, test mean p / observed 1.63 | RSS 5.07 GB
+2026-12-01 17:05:12 [   12.9 min] best baseline on development y_7: {'recall@1%': 'R2_pujada_7d', 'pr_auc': 'R2_pujada_7d'}
+2026-12-01 17:05:34 [   13.3 min] best baseline on development y_30: {'recall@1%': 'R2_pujada_7d', 'pr_auc': 'R2_pujada_7d'}
+2026-12-01 17:05:55 [   13.7 min] best baseline on development y_60: {'recall@1%': 'R2_pujada_7d', 'pr_auc': 'R2_pujada_7d'}
+2026-12-01 17:05:56 [   13.7 min] segment all: {'rows': 5826781, 'drives': 357113, 'y_7': {'known': 5822484, 'pos': 1632, 'pos_drives': 1632}, 'y_30': {'known': 5814651, 'pos': 7277, 'pos_drives': 2086}, 'y_60': {'known': 5804104, 'pos': 14516, 'pos_drives': 2416}}
+2026-12-01 17:05:56 [   13.7 min] segment new_drives: {'rows': 174928, 'drives': 20811, 'y_7': {'known': 174876, 'pos': 45, 'pos_drives': 45}, 'y_30': {'known': 174763, 'pos': 159, 'pos_drives': 57}, 'y_60': {'known': 174543, 'pos': 309, 'pos_drives': 74}}
+2026-12-01 17:05:57 [   13.7 min] segment from_2026-01-21: {'rows': 5150323, 'drives': 354904, 'y_7': {'known': 5148090, 'pos': 1516, 'pos_drives': 1516}, 'y_30': {'known': 5140300, 'pos': 6660, 'pos_drives': 1953}, 'y_60': {'known': 5129800, 'pos': 13231, 'pos_drives': 2282}}
+2026-12-01 17:11:29 [   19.2 min] test y_7 (all):
+            scorer  recall@0.1%  recall@1%   pr_auc  roc_auc  calib_ratio
+              gb_a     0.309436   0.651348 0.065751 0.935112     1.781747
+             gb_b1     0.309436   0.651348 0.065751 0.935112     1.781747
+              lr_a     0.307598   0.624387 0.056771 0.915166     2.091172
+             lr_b1     0.307598   0.624387 0.056771 0.915166     2.091172
+      R2_pujada_7d     0.146832   0.495233 0.018729 0.743706          NaN
+R1_regla_backblaze     0.105152   0.405488 0.009974 0.869948          NaN
+     R3_suma_log1p     0.118260   0.189688 0.021298 0.866968          NaN
+   Taxa_model_edat     0.003204   0.027171 0.000588 0.662931     1.162617
+2026-12-01 17:11:29 [   19.2 min] test y_30 (all):
+            scorer  recall@0.1%  recall@1%   pr_auc  roc_auc  calib_ratio
+              gb_a     0.236773   0.620860 0.177187 0.921510     1.369922
+             gb_b1     0.244331   0.617425 0.180262 0.921669     1.487550
+              lr_a     0.229353   0.571389 0.164606 0.904835     1.629601
+             lr_b1     0.229902   0.570427 0.160746 0.904729     1.526160
+      R2_pujada_7d     0.122299   0.448938 0.057486 0.720603          NaN
+R1_regla_backblaze     0.081501   0.379538 0.034564 0.858300          NaN
+     R3_suma_log1p     0.095232   0.158160 0.052819 0.855113          NaN
+   Taxa_model_edat     0.002306   0.025104 0.002524 0.657269     1.099402
+2026-12-01 17:11:29 [   19.2 min] test y_60 (all):
+            scorer  recall@0.1%  recall@1%   pr_auc  roc_auc  calib_ratio
+              gb_a     0.185106   0.559107 0.235443 0.908703     1.251406
+             gb_b1     0.187999   0.556076 0.238078 0.908063     1.337741
+             lr_b1     0.176357   0.508542 0.207626 0.891744     1.456457
+              lr_a     0.176288   0.504960 0.208681 0.888695     1.484576
+      R2_pujada_7d     0.100912   0.396818 0.079695 0.694610          NaN
+R1_regla_backblaze     0.066417   0.354736 0.056858 0.843582          NaN
+     R3_suma_log1p     0.076467   0.136903 0.065521 0.840131          NaN
+   Taxa_model_edat     0.002167   0.029253 0.004789 0.641027     1.111526
+2026-12-01 17:11:29 [   19.2 min] E4 test gb a: rows decreasing 0.0184, drives 0.0640
+2026-12-01 17:11:29 [   19.2 min] E4 test gb b1: rows decreasing 0.0000, drives 0.0000
+2026-12-01 17:11:29 [   19.2 min] E4 test lr a: rows decreasing 0.0154, drives 0.0449
+2026-12-01 17:11:29 [   19.2 min] E4 test lr b1: rows decreasing 0.0000, drives 0.0000
+2026-12-01 17:11:41 [   19.4 min] wrote test_pred_*.parquet and test_baselines.parquet
+2026-12-01 17:12:11 [   19.9 min] bootstrap all y_7: 1000 resamples of 355033 drives (1632 positive) in 30s, RSS 7.30 GB
+2026-12-01 17:12:11 [   19.9 min] bootstrap all y_7 differences:
+   metric                name           vs  estimate   ci_low  ci_high
+   pr_auc           gb_a-lr_a         lr_a  0.008981 0.001154 0.016703
+   pr_auc  gb_a-best_baseline R2_pujada_7d  0.047023 0.040060 0.055164
+   pr_auc         gb_b1-lr_b1        lr_b1  0.008981 0.001154 0.016703
+   pr_auc gb_b1-best_baseline R2_pujada_7d  0.047023 0.040060 0.055164
+   pr_auc          gb_b1-gb_a         gb_a  0.000000 0.000000 0.000000
+   pr_auc  lr_a-best_baseline R2_pujada_7d  0.038042 0.032360 0.046353
+   pr_auc lr_b1-best_baseline R2_pujada_7d  0.038042 0.032360 0.046353
+   pr_auc          lr_b1-lr_a         lr_a  0.000000 0.000000 0.000000
+recall@1%           gb_a-lr_a         lr_a  0.026961 0.010629 0.043983
+recall@1%  gb_a-best_baseline R2_pujada_7d  0.156115 0.131383 0.181173
+recall@1%         gb_b1-lr_b1        lr_b1  0.026961 0.010629 0.043983
+recall@1% gb_b1-best_baseline R2_pujada_7d  0.156115 0.131383 0.181173
+recall@1%          gb_b1-gb_a         gb_a  0.000000 0.000000 0.000000
+recall@1%  lr_a-best_baseline R2_pujada_7d  0.129154 0.105404 0.151862
+recall@1% lr_b1-best_baseline R2_pujada_7d  0.129154 0.105404 0.151862
+recall@1%          lr_b1-lr_a         lr_a  0.000000 0.000000 0.000000
+2026-12-01 17:12:43 [   20.5 min] bootstrap all y_30: 1000 resamples of 355008 drives (2086 positive) in 32s, RSS 7.23 GB
+2026-12-01 17:12:43 [   20.5 min] bootstrap all y_30 differences:
+   metric                name           vs  estimate    ci_low  ci_high
+   pr_auc           gb_a-lr_a         lr_a  0.012581 -0.000404 0.023260
+   pr_auc  gb_a-best_baseline R2_pujada_7d  0.119701  0.108323 0.131722
+   pr_auc         gb_b1-lr_b1        lr_b1  0.019516  0.006881 0.031889
+   pr_auc gb_b1-best_baseline R2_pujada_7d  0.122776  0.111417 0.135183
+   pr_auc          gb_b1-gb_a         gb_a  0.003075 -0.002653 0.009416
+   pr_auc  lr_a-best_baseline R2_pujada_7d  0.107121  0.095160 0.121910
+   pr_auc lr_b1-best_baseline R2_pujada_7d  0.103260  0.090477 0.116954
+   pr_auc          lr_b1-lr_a         lr_a -0.003860 -0.010129 0.000713
+recall@1%           gb_a-lr_a         lr_a  0.049471  0.038561 0.060417
+recall@1%  gb_a-best_baseline R2_pujada_7d  0.171922  0.157436 0.187500
+recall@1%         gb_b1-lr_b1        lr_b1  0.046997  0.034406 0.058985
+recall@1% gb_b1-best_baseline R2_pujada_7d  0.168487  0.152407 0.183978
+recall@1%          gb_b1-gb_a         gb_a -0.003435 -0.011201 0.003929
+recall@1%  lr_a-best_baseline R2_pujada_7d  0.122451  0.106623 0.137888
+recall@1% lr_b1-best_baseline R2_pujada_7d  0.121489  0.105968 0.137206
+recall@1%          lr_b1-lr_a         lr_a -0.000962 -0.003922 0.001963
+2026-12-01 17:13:20 [   21.1 min] bootstrap all y_60: 1000 resamples of 354979 drives (2416 positive) in 36s, RSS 7.14 GB
+2026-12-01 17:13:20 [   21.1 min] bootstrap all y_60 differences:
+   metric                name           vs  estimate    ci_low  ci_high
+   pr_auc           gb_a-lr_a         lr_a  0.026762  0.015181 0.037757
+   pr_auc  gb_a-best_baseline R2_pujada_7d  0.155748  0.142955 0.168295
+   pr_auc         gb_b1-lr_b1        lr_b1  0.030452  0.017080 0.041853
+   pr_auc gb_b1-best_baseline R2_pujada_7d  0.158383  0.145253 0.171246
+   pr_auc          gb_b1-gb_a         gb_a  0.002635 -0.002622 0.008397
+   pr_auc  lr_a-best_baseline R2_pujada_7d  0.128986  0.117883 0.141548
+   pr_auc lr_b1-best_baseline R2_pujada_7d  0.127931  0.116338 0.142391
+   pr_auc          lr_b1-lr_a         lr_a -0.001056 -0.007537 0.005354
+recall@1%           gb_a-lr_a         lr_a  0.054147  0.043611 0.065309
+recall@1%  gb_a-best_baseline R2_pujada_7d  0.162289  0.149003 0.174721
+recall@1%         gb_b1-lr_b1        lr_b1  0.047534  0.036708 0.058689
+recall@1% gb_b1-best_baseline R2_pujada_7d  0.159258  0.146293 0.172314
+recall@1%          gb_b1-gb_a         gb_a -0.003031 -0.009179 0.002730
+recall@1%  lr_a-best_baseline R2_pujada_7d  0.108142  0.094307 0.121166
+recall@1% lr_b1-best_baseline R2_pujada_7d  0.111724  0.097681 0.124959
+recall@1%          lr_b1-lr_a         lr_a  0.003582 -0.001126 0.008418
+2026-12-01 17:13:21 [   21.1 min] bootstrap new_drives y_7: 1000 resamples of 20792 drives (45 positive) in 1s, RSS 6.90 GB
+2026-12-01 17:13:21 [   21.1 min] bootstrap new_drives y_7 differences:
+   metric                name           vs  estimate    ci_low  ci_high
+   pr_auc           gb_a-lr_a         lr_a -0.031174 -0.095811 0.023866
+   pr_auc  gb_a-best_baseline R2_pujada_7d  0.028566 -0.015832 0.079507
+   pr_auc         gb_b1-lr_b1        lr_b1 -0.031174 -0.095811 0.023866
+   pr_auc gb_b1-best_baseline R2_pujada_7d  0.028566 -0.015832 0.079507
+   pr_auc          gb_b1-gb_a         gb_a  0.000000  0.000000 0.000000
+   pr_auc  lr_a-best_baseline R2_pujada_7d  0.059740 -0.001396 0.135679
+   pr_auc lr_b1-best_baseline R2_pujada_7d  0.059740 -0.001396 0.135679
+   pr_auc          lr_b1-lr_a         lr_a  0.000000  0.000000 0.000000
+recall@1%           gb_a-lr_a         lr_a  0.044444 -0.044444 0.129067
+recall@1%  gb_a-best_baseline R2_pujada_7d  0.239879  0.108481 0.373258
+recall@1%         gb_b1-lr_b1        lr_b1  0.044444 -0.044444 0.129067
+recall@1% gb_b1-best_baseline R2_pujada_7d  0.239879  0.108481 0.373258
+recall@1%          gb_b1-gb_a         gb_a  0.000000  0.000000 0.000000
+recall@1%  lr_a-best_baseline R2_pujada_7d  0.195434  0.080671 0.322820
+recall@1% lr_b1-best_baseline R2_pujada_7d  0.195434  0.080671 0.322820
+recall@1%          lr_b1-lr_a         lr_a  0.000000  0.000000 0.000000
+2026-12-01 17:13:22 [   21.1 min] bootstrap new_drives y_30: 1000 resamples of 20787 drives (57 positive) in 1s, RSS 6.78 GB
+2026-12-01 17:13:22 [   21.1 min] bootstrap new_drives y_30 differences:
+   metric                name           vs  estimate    ci_low  ci_high
+   pr_auc           gb_a-lr_a         lr_a  0.031706 -0.041516 0.127740
+   pr_auc  gb_a-best_baseline R2_pujada_7d  0.150185  0.076535 0.256627
+   pr_auc         gb_b1-lr_b1        lr_b1  0.024781 -0.041595 0.114955
+   pr_auc gb_b1-best_baseline R2_pujada_7d  0.146349  0.064507 0.245667
+   pr_auc          gb_b1-gb_a         gb_a -0.003837 -0.064299 0.059817
+   pr_auc  lr_a-best_baseline R2_pujada_7d  0.118480  0.043241 0.212026
+   pr_auc lr_b1-best_baseline R2_pujada_7d  0.121568  0.041610 0.217427
+   pr_auc          lr_b1-lr_a         lr_a  0.003088 -0.005245 0.012232
+recall@1%           gb_a-lr_a         lr_a  0.037736 -0.012201 0.110173
+recall@1%  gb_a-best_baseline R2_pujada_7d  0.184062  0.093866 0.289137
+recall@1%         gb_b1-lr_b1        lr_b1  0.069182  0.000000 0.151520
+recall@1% gb_b1-best_baseline R2_pujada_7d  0.202930  0.114419 0.310926
+recall@1%          gb_b1-gb_a         gb_a  0.018868 -0.008272 0.051104
+recall@1%  lr_a-best_baseline R2_pujada_7d  0.146326  0.073157 0.228008
+recall@1% lr_b1-best_baseline R2_pujada_7d  0.133748  0.064986 0.211229
+recall@1%          lr_b1-lr_a         lr_a -0.012579 -0.043716 0.000000
+2026-12-01 17:13:24 [   21.1 min] bootstrap new_drives y_60: 1000 resamples of 20782 drives (74 positive) in 2s, RSS 6.78 GB
+2026-12-01 17:13:24 [   21.1 min] bootstrap new_drives y_60 differences:
+   metric                name           vs  estimate    ci_low   ci_high
+   pr_auc           gb_a-lr_a         lr_a  0.073299  0.013030  0.151472
+   pr_auc  gb_a-best_baseline R2_pujada_7d  0.163657  0.077564  0.255171
+   pr_auc         gb_b1-lr_b1        lr_b1  0.079844  0.017058  0.164210
+   pr_auc gb_b1-best_baseline R2_pujada_7d  0.159157  0.082195  0.241509
+   pr_auc          gb_b1-gb_a         gb_a -0.004500 -0.037215  0.031288
+   pr_auc  lr_a-best_baseline R2_pujada_7d  0.090358  0.027247  0.161261
+   pr_auc lr_b1-best_baseline R2_pujada_7d  0.079313  0.013618  0.151449
+   pr_auc          lr_b1-lr_a         lr_a -0.011046 -0.032800  0.005967
+recall@1%           gb_a-lr_a         lr_a  0.048544  0.000000  0.116444
+recall@1%  gb_a-best_baseline R2_pujada_7d  0.137547  0.070496  0.212909
+recall@1%         gb_b1-lr_b1        lr_b1  0.090615  0.030698  0.166025
+recall@1% gb_b1-best_baseline R2_pujada_7d  0.144020  0.078209  0.222614
+recall@1%          gb_b1-gb_a         gb_a  0.006472 -0.016723  0.032166
+recall@1%  lr_a-best_baseline R2_pujada_7d  0.089004  0.040948  0.145370
+recall@1% lr_b1-best_baseline R2_pujada_7d  0.053405 -0.009547  0.113682
+recall@1%          lr_b1-lr_a         lr_a -0.035599 -0.077859 -0.003593
+2026-12-01 17:13:51 [   21.6 min] bootstrap from_2026-01-21 y_7: 1000 resamples of 354879 drives (1516 positive) in 27s, RSS 6.93 GB
+2026-12-01 17:13:51 [   21.6 min] bootstrap from_2026-01-21 y_7 differences:
+   metric                name           vs  estimate   ci_low  ci_high
+   pr_auc           gb_a-lr_a         lr_a  0.009614 0.001503 0.017369
+   pr_auc  gb_a-best_baseline R2_pujada_7d  0.049824 0.043219 0.058777
+   pr_auc         gb_b1-lr_b1        lr_b1  0.009614 0.001503 0.017369
+   pr_auc gb_b1-best_baseline R2_pujada_7d  0.049824 0.043219 0.058777
+   pr_auc          gb_b1-gb_a         gb_a  0.000000 0.000000 0.000000
+   pr_auc  lr_a-best_baseline R2_pujada_7d  0.040210 0.034041 0.048440
+   pr_auc lr_b1-best_baseline R2_pujada_7d  0.040210 0.034041 0.048440
+   pr_auc          lr_b1-lr_a         lr_a  0.000000 0.000000 0.000000
+recall@1%           gb_a-lr_a         lr_a  0.031003 0.014637 0.046901
+recall@1%  gb_a-best_baseline R2_pujada_7d  0.156295 0.133054 0.182654
+recall@1%         gb_b1-lr_b1        lr_b1  0.031003 0.014637 0.046901
+recall@1% gb_b1-best_baseline R2_pujada_7d  0.156295 0.133054 0.182654
+recall@1%          gb_b1-gb_a         gb_a  0.000000 0.000000 0.000000
+recall@1%  lr_a-best_baseline R2_pujada_7d  0.125292 0.102337 0.150127
+recall@1% lr_b1-best_baseline R2_pujada_7d  0.125292 0.102337 0.150127
+recall@1%          lr_b1-lr_a         lr_a  0.000000 0.000000 0.000000
+2026-12-01 17:14:21 [   22.1 min] bootstrap from_2026-01-21 y_30: 1000 resamples of 354850 drives (1953 positive) in 29s, RSS 7.06 GB
+2026-12-01 17:14:21 [   22.1 min] bootstrap from_2026-01-21 y_30 differences:
+   metric                name           vs  estimate    ci_low  ci_high
+   pr_auc           gb_a-lr_a         lr_a  0.013216  0.000313 0.024532
+   pr_auc  gb_a-best_baseline R2_pujada_7d  0.122577  0.109681 0.134539
+   pr_auc         gb_b1-lr_b1        lr_b1  0.019959  0.006244 0.031767
+   pr_auc gb_b1-best_baseline R2_pujada_7d  0.125502  0.113192 0.137867
+   pr_auc          gb_b1-gb_a         gb_a  0.002925 -0.003616 0.009620
+   pr_auc  lr_a-best_baseline R2_pujada_7d  0.109361  0.097951 0.123834
+   pr_auc lr_b1-best_baseline R2_pujada_7d  0.105544  0.094132 0.120310
+   pr_auc          lr_b1-lr_a         lr_a -0.003817 -0.009526 0.000704
+recall@1%           gb_a-lr_a         lr_a  0.052102  0.040207 0.064325
+recall@1%  gb_a-best_baseline R2_pujada_7d  0.173263  0.158265 0.189262
+recall@1%         gb_b1-lr_b1        lr_b1  0.048348  0.036926 0.060818
+recall@1% gb_b1-best_baseline R2_pujada_7d  0.169059  0.153420 0.185759
+recall@1%          gb_b1-gb_a         gb_a -0.004204 -0.011641 0.003439
+recall@1%  lr_a-best_baseline R2_pujada_7d  0.121161  0.105504 0.137695
+recall@1% lr_b1-best_baseline R2_pujada_7d  0.120711  0.105414 0.137214
+recall@1%          lr_b1-lr_a         lr_a -0.000450 -0.003365 0.002401
+2026-12-01 17:14:52 [   22.6 min] bootstrap from_2026-01-21 y_60: 1000 resamples of 354821 drives (2282 positive) in 31s, RSS 6.95 GB
+2026-12-01 17:14:52 [   22.6 min] bootstrap from_2026-01-21 y_60 differences:
+   metric                name           vs  estimate    ci_low  ci_high
+   pr_auc           gb_a-lr_a         lr_a  0.028198  0.015800 0.038874
+   pr_auc  gb_a-best_baseline R2_pujada_7d  0.159964  0.147331 0.173338
+   pr_auc         gb_b1-lr_b1        lr_b1  0.031212  0.018578 0.042298
+   pr_auc gb_b1-best_baseline R2_pujada_7d  0.162405  0.150378 0.174646
+   pr_auc          gb_b1-gb_a         gb_a  0.002441 -0.003156 0.008455
+   pr_auc  lr_a-best_baseline R2_pujada_7d  0.131766  0.120123 0.144345
+   pr_auc lr_b1-best_baseline R2_pujada_7d  0.131193  0.118379 0.145598
+   pr_auc          lr_b1-lr_a         lr_a -0.000573 -0.007366 0.005717
+recall@1%           gb_a-lr_a         lr_a  0.054871  0.043162 0.065436
+recall@1%  gb_a-best_baseline R2_pujada_7d  0.163223  0.150157 0.177878
+recall@1%         gb_b1-lr_b1        lr_b1  0.049581  0.039119 0.061048
+recall@1% gb_b1-best_baseline R2_pujada_7d  0.161333  0.148232 0.175383
+recall@1%          gb_b1-gb_a         gb_a -0.001890 -0.008126 0.003833
+recall@1%  lr_a-best_baseline R2_pujada_7d  0.108352  0.094349 0.122643
+recall@1% lr_b1-best_baseline R2_pujada_7d  0.111753  0.097818 0.126186
+recall@1%          lr_b1-lr_a         lr_a  0.003401 -0.001389 0.008186
+2026-12-01 17:14:52 [   22.6 min] done, peak RSS 7.77 GB
