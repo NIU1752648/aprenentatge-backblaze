@@ -208,7 +208,7 @@ Implementada a `test_eval.py` (1-12-2026). De l'última data de desenvolupament 
 - [ ] Provar un model per franges de temps per evitar les corbes acumulades que baixen.
 - [x] Executar `test_eval.py` al homelab. Fet l'1-12-2026.
 - [x] Calibrar les probabilitats (Platt del desenvolupament). 1-12-2026.
-- [ ] E1 (escala de variables, `feature_ladder.py`) al homelab, en marxa l'1-12-2026.
-- [ ] Random forest mínim (CV 2×2 i test) per comparar amb el GB.
+- [x] E1 (escala de variables, `feature_ladder.py`): `out/ladder/`, 1-12-2026. Comptadors (G2+G3) afegeixen +33 punts de recall@1 % a 30 dies; la resta, a sobre dels comptadors, +1,4. Només G2+G3 amb GB supera R2 en +12,5. Als discs nets amb pressupost propi de l'1 %, GB 0,26 contra 0,16 de la taxa per model i edat. Pendent: definició estricta de disc net (cinc comptadors presents i a 0) i notebook `04_senyal.py`.
+- [ ] Random forest mínim (només b1, sqrt × fulla 100/1000): CV i després test encadenats al homelab des de l'1-12-2026 ~22:15 (logs `out/cv/stdout_rf.txt` i `out/test/stdout_rf.txt`; ~4–5 h). En acabar: commit dels CSV des del homelab i portar `oof_rf_b1.parquet` i `test_pred_rf_b1.parquet`.
 - [ ] SHAP i permutació del GB b1.
 - [ ] Kaplan-Meier amb les prediccions del GB b1 al test (Sergi; vegeu `revisio_kaplan_meier.md`).
