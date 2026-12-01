@@ -162,6 +162,22 @@ Tots dos només llegeixen les 40 dates de desenvolupament, tornen a calcular les
 
 **Avís sobre el mostreig de negatius:** no s'han d'aprimar les dates dels negatius amb un subconjunt global mentre es guarden els positius de totes les dates. `days_since_first` amb `seen_at_start` identifica la data, i el model aprèn «data fora de la mostra de negatius ⇒ positiu» (en una prova, probabilitats unes 180 vegades massa altes). Es mostreja per disc amb totes les dates; si s'aprimen dates, ha de ser igual per a les dues classes o amb una fase diferent per disc.
 
+## Resultats al test (`out/test/`, 1-12-2026)
+
+Notebook `notebooks/06_test.py`. Recall@1 % a tot el test (17 dates, 7-1 – 29-4-2026), IC 95 % per bootstrap per disc:
+
+- GB 0,651 / 0,621 / 0,559 (7 / 30 / 60 dies), logística 0,624 / 0,571 / 0,505, R2 0,495 / 0,449 / 0,397. GB − logística +2,7 / +4,9 / +5,4 punts i GB − R2 +15,6 / +17,2 / +16,2, cap IC inclou 0. Precisió del GB a l'1 %: 1,8 %, 7,8 % i 14,0 %.
+- b1 − a: −0,3 punts (IC inclou 0); amb a, el 6,4 % dels discs tenen una corba acumulada que baixa, amb b1 cap. **El model que es presenta és el GB b1.**
+- Sense les dues primeres dates (des del 21-1), pràcticament igual.
+- Discs nous (no vistos al desenvolupament; 45 / 57 / 74 discs positius): GB 0,51 / 0,47 / 0,39 amb IC de ±12–15 punts; supera R2, però no es distingeix de la logística i R1/R3 hi queden a prop.
+- **Test millor que la CV per composició, no pel model:** els positius del test tenen més sovint algun comptador d'error a L (a 30 dies, 76 % contra 69 %). El GB detecta el 76–84 % dels positius amb errors i només el 2–11 % dels nets. La composició explica un 70–78 % de la millora; la proporció varia molt en el temps (2025: del 80 % al 60 %; 2026: del 64 % al 82 %). L'ordre entre models sí que és estable.
+
+## Calibratge (`notebooks/07_calibratge.py`, 1-12-2026)
+
+- Desenvolupament quasi calibrat (GB a 1,15 / 1,05 / 1,06). Al test el GB preveu massa fallades: 2,14 / 1,66 / 1,42 a gener–febrer i 1,60 / 1,21 / 1,14 a març–abril; a l'abril torna a estar gairebé calibrat. L'excés és de tots els models de disc i també dels discs nous: és deriva de la taxa de base (gener–març amb poques fallades registrades), no un segment concret.
+- Mètodes (GB b1, avaluats a març–abril): Platt ajustat a les OOF del desenvolupament baixa la ràtio a 1,36 / 1,14 / 1,10 i millora la log loss un 1,5–3,3 % (IC exclou 0). El recalibratge temporal (gener–febrer → març–abril) sobrecorregeix (0,71–0,81). La isotònica crea empats i baixa una mica la PR-AUC.
+- **Decisió:** probabilitats del GB b1 amb Platt del desenvolupament per franja i acumulada refeta (`out/test/test_pred_calibrated.parquet`, columnes `gb_h_*` i `gb_cum_*`; no es versiona; s'escriu amb `uv run marimo export ... -- --write 1`). L'excés que queda (1,52 / 1,29 / 1,20 a tot el test) es presenta com a deriva. En producció: vigilar setmanalment la ràtio a 7 dies com a alarma i reentrenar. El calibratge no canvia les alertes.
+
 ## Separació entre entrenament i test
 
 Implementada a `test_eval.py` (1-12-2026). De l'última data de desenvolupament (5-11-2025) a la primera de test (7-1-2026) hi ha 63 dies; del tall de les etiquetes (16-11-2025), 52, però cap fallada comptada a l'entrenament cau en una finestra d'etiqueta de test. El segment des del 21-1-2026 (66 dies des del tall) serveix també de sensibilitat per a les festes. Proposta original:
@@ -189,7 +205,10 @@ Implementada a `test_eval.py` (1-12-2026). De l'última data de desenvolupament 
 - [ ] Adaptar `explore.py` i `model.py` al format nou (un fitxer per data).
 - [ ] Es poden esborrar els zips de `data/zip/` (7,3 GB) si cal espai: es tornen a baixar en uns 6 minuts.
 - [x] Ajustar els hiperparàmetres amb validació creuada dins del període de desenvolupament.
-- [ ] Calibrar les probabilitats (Platt o regressió isotònica).
 - [ ] Provar un model per franges de temps per evitar les corbes acumulades que baixen.
-- [ ] Executar `test_eval.py` al homelab (bootstrap per disc per comparar models al test ja implementat).
+- [x] Executar `test_eval.py` al homelab. Fet l'1-12-2026.
+- [x] Calibrar les probabilitats (Platt del desenvolupament). 1-12-2026.
+- [ ] E1 (escala de variables, `feature_ladder.py`) al homelab, en marxa l'1-12-2026.
+- [ ] Random forest mínim (CV 2×2 i test) per comparar amb el GB.
+- [ ] SHAP i permutació del GB b1.
 - [ ] Kaplan-Meier amb les prediccions del GB b1 al test (Sergi; vegeu `revisio_kaplan_meier.md`).
