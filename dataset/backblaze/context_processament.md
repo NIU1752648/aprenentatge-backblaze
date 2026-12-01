@@ -1,6 +1,6 @@
 # Context: processament de dades de Backblaze
 
-Estat a 24-11-2026. L'estudi de viabilitat i els resultats són a `../estudi_backblaze.md`. Aquest fitxer recull com estan processades les dades i què queda pendent.
+Estat a 1-12-2026. L'estudi de viabilitat i els resultats són a `../estudi_backblaze.md`. Aquest fitxer recull com estan processades les dades i què queda pendent.
 
 ## Objectiu del projecte
 
@@ -149,13 +149,22 @@ Dos scripts que s'executen al homelab, en aquest ordre, des de `dataset/backblaz
 
 Tots dos només llegeixen les 40 dates de desenvolupament, tornen a calcular les etiquetes amb el tall estricte del 16-11-2025, desen cada resultat de seguida (es poden reprendre) i registren el calibratge mitjà (probabilitat corregida / taxa observada) per detectar errors de mostreig. Els CSV, JSON, PNG i logs de `out/lc/` i `out/cv/` es versionen; els parquet de prediccions, no.
 
+3. **`scripts/test_eval.py out/landmarks data out/cv out/test --jobs N [--models gb,lr] [--n-boot 1000] [--quick]`** (1-12-2026). Avaluació final al test separat en el temps. Entrena les configuracions one-SD de `out/cv/best_configs.json` (GB i logística, formulacions a i b1, 15 % dels negatius) amb totes les dates de desenvolupament i etiquetes estrictes al 16-11-2025, i puntua les 17 dates de test (etiquetes fins al 30-6-2026). Inclou les regles R1–R3 i la taxa per model i edat; la millor regla de cada objectiu es tria amb el desenvolupament. Bootstrap per disc aparellat (IC 95 %) de PR-AUC i recall@1 % i de les diferències gb−lr, gb−millor regla, gb_b1−gb_a. Segments: tot el test, discs nous (no vistos al desenvolupament) i test des del 21-1-2026. Mètriques per data i E4 al test. Estimació: 40–60 min i 7–9 GB (no comprovat; només s'ha executat `--quick`). Es versionen els CSV, JSON i log de `out/test/`; no els `test_pred_*.parquet` (columnes `date`, `serial_number`, `new_drive`, `y_*`, `p_*` per a a, `h_*` i `cum_*` per a b1) ni `test_baselines.parquet`.
+
+**Resultats de la validació creuada** (`out/cv/`, 25-11-2026; notebook `notebooks/05_cv_resultats.py`):
+
+- Recall@1 % one-SD: GB 0,645 / 0,541 / 0,480 (7 / 30 / 60 dies), logística L2 0,58 / 0,50 / 0,43, millor regla (R2) 0,50 / 0,41 / 0,35. Precisió del GB a l'1 %: 1,7 %, 6,4 % i 11,3 %.
+- La graella del GB es mou dins d'1–1,8 punts (com la desviació entre folds); la logística és plana a partir de C = 0,01.
+- b1 no té cap corba acumulada que baixi (a: 14,5 % dels discs amb GB, 3,8 % amb logística) i amb GB guanya una mica (+0,5 punts de recall@1 % a 30 dies, PR-AUC més alt a tots els folds).
+- Pendents de revisar: el fold 1 calibra a 1,2–1,4 en tots els models (taxa observada un 7 % més baixa, no ho explica tot); la logística L1 surt ~7 vegades massa alta ja a la mostra d'entrenament (probablement `saga` s'atura massa aviat); R3 detecta menys que R1 (0,17 contra 0,39 a 7 dies).
+
 **Etiquetes estrictes (comprovat):** respecte de les desades, només canvien 338, 434 i 633 files (y_7, y_30, y_60), totes de 0 a desconegut. Positius al desenvolupament: y_7 3.438, y_30 14.038, y_60 24.569.
 
 **Avís sobre el mostreig de negatius:** no s'han d'aprimar les dates dels negatius amb un subconjunt global mentre es guarden els positius de totes les dates. `days_since_first` amb `seen_at_start` identifica la data, i el model aprèn «data fora de la mostra de negatius ⇒ positiu» (en una prova, probabilitats unes 180 vegades massa altes). Es mostreja per disc amb totes les dates; si s'aprimen dates, ha de ser igual per a les dues classes o amb una fase diferent per disc.
 
-## Decisió en curs: separació entre entrenament i test
+## Separació entre entrenament i test
 
-Proposta discutida, encara no implementada:
+Implementada a `test_eval.py` (1-12-2026). De l'última data de desenvolupament (5-11-2025) a la primera de test (7-1-2026) hi ha 63 dies; del tall de les etiquetes (16-11-2025), 52, però cap fallada comptada a l'entrenament cau en una finestra d'etiqueta de test. El segment des del 21-1-2026 (66 dies des del tall) serveix també de sensibilitat per a les festes. Proposta original:
 
 - **Ajuntar diversos trimestres** (per exemple, del primer al quart de 2025, més el primer de 2026 per completar les etiquetes). Així es tenen més fallades (unes 4.000 l'any en lloc de 945), horitzons de 60 dies per a totes les dates de referència i la possibilitat d'estudiar els canvis en el parc de discs.
 - **Test separat en el temps:** dates de referència d'un període final (per exemple, novembre–desembre de 2025) que no es fan servir fins a l'avaluació final.
@@ -175,11 +184,12 @@ Proposta discutida, encara no implementada:
 - [x] Taula de presència (`presence.py`). Fet el 22-11-2026.
 - [x] `build.py` nou amb dates setmanals, `split`, grups G0–G3 i GO, canvis a 1, 7 i 30 dies. Fet el 22-11-2026.
 - [x] Població a L: discs vistos en els 7 dies anteriors; `out/landmarks` regenerat el 24-11-2026.
-- [ ] Validació creuada de gradient boosting i logística al homelab (`cv_models.py`) i corba d'aprenentatge per a la decisió 9.
+- [x] Validació creuada de gradient boosting i logística al homelab (`cv_models.py`) i corba d'aprenentatge per a la decisió 9. Fet el 25-11-2026.
 - [ ] Partició i mostra d'entrenament (#34): censura de festes en llegir, negatius per hash de disc, pesos.
 - [ ] Adaptar `explore.py` i `model.py` al format nou (un fitxer per data).
 - [ ] Es poden esborrar els zips de `data/zip/` (7,3 GB) si cal espai: es tornen a baixar en uns 6 minuts.
-- [ ] Ajustar els hiperparàmetres amb validació creuada dins del període de desenvolupament.
+- [x] Ajustar els hiperparàmetres amb validació creuada dins del període de desenvolupament.
 - [ ] Calibrar les probabilitats (Platt o regressió isotònica).
 - [ ] Provar un model per franges de temps per evitar les corbes acumulades que baixen.
-- [ ] Fer el bootstrap per disc per comparar models al test.
+- [ ] Executar `test_eval.py` al homelab (bootstrap per disc per comparar models al test ja implementat).
+- [ ] Kaplan-Meier amb les prediccions del GB b1 al test (Sergi; vegeu `revisio_kaplan_meier.md`).

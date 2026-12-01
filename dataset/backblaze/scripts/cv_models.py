@@ -46,8 +46,8 @@ Outputs in <out dir> (meant to be committed: the CSV / JSON / log; git-ignored: 
   oof_<model>_<a|b1>.parquet, tmp/*.parquet   (big, not committed)
 
 Importable: the script has no side effects on import (everything runs under __main__), so other
-scripts (learning_curve.py) can load it by file path and reuse load_drive_status,
-load_dev_landmarks, strict_interval_labels, strict_labels, feature_columns, FEATURE_GROUPS,
+scripts (learning_curve.py, test_eval.py) can load it by file path and reuse load_drive_status,
+load_dev_landmarks, load_landmark_files, strict_interval_labels, strict_labels, feature_columns, FEATURE_GROUPS,
 drive_hashes, sample_training_rows, correct_probability, frequent_model_map, design_matrix,
 make_hgb, fit_hgb, make_logistic, fit_model, predict_proba_rows, budget_metrics, evaluate_scores.
 
@@ -357,6 +357,17 @@ def load_dev_landmarks(landmarks_dir, drive_index, dates=None, log=print):
     """
     files = dev_landmark_files(landmarks_dir, dates)
     pos_of = {L: i for i, (L, _) in enumerate(dev_landmark_files(landmarks_dir))}
+    return load_landmark_files([(L, p, "dev", pos_of[L]) for L, p in files], drive_index, log)
+
+
+def load_landmark_files(entries, drive_index, log=print):
+    """Load landmark files [(L, path, expected split, date_pos)] into one DevData, so that the
+    manufacturer / model codes are shared by every file (e.g. development and test together).
+    Every row read is asserted to have the expected split and date. Same transforms as
+    load_dev_landmarks."""
+    files = [(L, p) for L, p, _, _ in entries]
+    expected = {L: s for L, _, s, _ in entries}
+    pos_of = {L: dp for L, _, _, dp in entries}
     sizes = [pq.ParquetFile(p).metadata.num_rows for _, p in files]
     n = int(sum(sizes))
     p = len(NUMERIC_FEATURES)
@@ -375,7 +386,7 @@ def load_dev_landmarks(landmarks_dir, drive_index, dates=None, log=print):
         t = pq.read_table(path, columns=cols)
         assert t.num_rows == m
         split = pc.unique(t["split"]).to_pylist()
-        assert split == ["dev"], (path, split)
+        assert split == [expected[L]], (path, split)
         dts = pc.unique(t["date"]).to_pylist()
         assert dts == [L], (path, dts)
         sl = slice(off, off + m)
