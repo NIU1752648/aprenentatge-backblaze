@@ -1,0 +1,603 @@
+2026-12-01 18:53:15 [    0.0 min] start: models ['gb', 'lr'], steps ['G0', 'G0_G1', 'G0_G1_GO', 'G0_G1_GO_G2', 'G0_G1_GO_G2_G3', 'G2_G3'], jobs 4, quick False, n_boot 1000, neg_drive_frac 0.15, date_step 1, cutoff 2025-11-16
+2026-12-01 18:53:15 [    0.0 min] configs gb: b_0_7 gb_lr0.05_d3_m500, b_7_30 gb_lr0.1_d3_m500, b_30_60 gb_lr0.1_d3_m2000
+2026-12-01 18:53:15 [    0.0 min] configs lr: b_0_7 lr_l2_C0.01, b_7_30 lr_l2_C0.01, b_30_60 lr_l2_C0.01
+2026-12-01 18:53:15 [    0.0 min] step G0: 4 features ['capacity_tb', 'age_years', 'manufacturer', 'model']
+2026-12-01 18:53:15 [    0.0 min] step G0_G1: 21 features ['capacity_tb', 'age_years', 'smart_1_raw', 'smart_7_raw', 'smart_10_raw', 'smart_12_raw', 'smart_183_raw', 'smart_184_raw', 'smart_189_raw', 'smart_190_raw', 'smart_192_raw', 'smart_193_raw', 'smart_194_raw', 'smart_199_raw', 'smart_240_raw', 'smart_241_raw', 'smart_242_raw', 'd30_241', 'd30_242', 'manufacturer', 'model']
+2026-12-01 18:53:15 [    0.0 min] step G0_G1_GO: 26 features ['capacity_tb', 'age_years', 'smart_1_raw', 'smart_7_raw', 'smart_10_raw', 'smart_12_raw', 'smart_183_raw', 'smart_184_raw', 'smart_189_raw', 'smart_190_raw', 'smart_192_raw', 'smart_193_raw', 'smart_194_raw', 'smart_199_raw', 'smart_240_raw', 'smart_241_raw', 'smart_242_raw', 'd30_241', 'd30_242', 'absent_30', 'days_since_return', 'days_since_first', 'seen_at_start', 'days_since_seen', 'manufacturer', 'model']
+2026-12-01 18:53:15 [    0.0 min] step G0_G1_GO_G2: 31 features ['capacity_tb', 'age_years', 'smart_1_raw', 'smart_7_raw', 'smart_10_raw', 'smart_12_raw', 'smart_183_raw', 'smart_184_raw', 'smart_189_raw', 'smart_190_raw', 'smart_192_raw', 'smart_193_raw', 'smart_194_raw', 'smart_199_raw', 'smart_240_raw', 'smart_241_raw', 'smart_242_raw', 'd30_241', 'd30_242', 'absent_30', 'days_since_return', 'days_since_first', 'seen_at_start', 'days_since_seen', 'smart_5_raw', 'smart_187_raw', 'smart_188_raw', 'smart_197_raw', 'smart_198_raw', 'manufacturer', 'model']
+2026-12-01 18:53:15 [    0.0 min] step G0_G1_GO_G2_G3: 46 features ['capacity_tb', 'age_years', 'smart_1_raw', 'smart_7_raw', 'smart_10_raw', 'smart_12_raw', 'smart_183_raw', 'smart_184_raw', 'smart_189_raw', 'smart_190_raw', 'smart_192_raw', 'smart_193_raw', 'smart_194_raw', 'smart_199_raw', 'smart_240_raw', 'smart_241_raw', 'smart_242_raw', 'd30_241', 'd30_242', 'absent_30', 'days_since_return', 'days_since_first', 'seen_at_start', 'days_since_seen', 'smart_5_raw', 'smart_187_raw', 'smart_188_raw', 'smart_197_raw', 'smart_198_raw', 'd1_5', 'd7_5', 'd30_5', 'd1_187', 'd7_187', 'd30_187', 'd1_188', 'd7_188', 'd30_188', 'd1_197', 'd7_197', 'd30_197', 'd1_198', 'd7_198', 'd30_198', 'manufacturer', 'model']
+2026-12-01 18:53:15 [    0.0 min] step G2_G3: 20 features ['smart_5_raw', 'smart_187_raw', 'smart_188_raw', 'smart_197_raw', 'smart_198_raw', 'd1_5', 'd7_5', 'd30_5', 'd1_187', 'd7_187', 'd30_187', 'd1_188', 'd7_188', 'd30_188', 'd1_197', 'd7_197', 'd30_197', 'd1_198', 'd7_198', 'd30_198']
+2026-12-01 18:53:16 [    0.0 min]   loaded 2025-02-05 rows 306465
+2026-12-01 18:53:17 [    0.0 min]   loaded 2025-02-12 rows 310081
+2026-12-01 18:53:18 [    0.0 min]   loaded 2025-02-19 rows 311266
+2026-12-01 18:53:19 [    0.1 min]   loaded 2025-02-26 rows 311275
+2026-12-01 18:53:19 [    0.1 min]   loaded 2025-03-05 rows 313671
+2026-12-01 18:53:20 [    0.1 min]   loaded 2025-03-12 rows 313682
+2026-12-01 18:53:21 [    0.1 min]   loaded 2025-03-19 rows 311557
+2026-12-01 18:53:22 [    0.1 min]   loaded 2025-03-26 rows 310611
+2026-12-01 18:53:23 [    0.1 min]   loaded 2025-04-02 rows 313003
+2026-12-01 18:53:23 [    0.1 min]   loaded 2025-04-09 rows 314200
+2026-12-01 18:53:24 [    0.2 min]   loaded 2025-04-16 rows 314200
+2026-12-01 18:53:25 [    0.2 min]   loaded 2025-04-23 rows 315390
+2026-12-01 18:53:26 [    0.2 min]   loaded 2025-04-30 rows 315399
+2026-12-01 18:53:27 [    0.2 min]   loaded 2025-05-07 rows 316593
+2026-12-01 18:53:28 [    0.2 min]   loaded 2025-05-14 rows 316599
+2026-12-01 18:53:28 [    0.2 min]   loaded 2025-05-21 rows 317720
+2026-12-01 18:53:29 [    0.2 min]   loaded 2025-05-28 rows 318924
+2026-12-01 18:53:30 [    0.3 min]   loaded 2025-06-04 rows 320117
+2026-12-01 18:53:31 [    0.3 min]   loaded 2025-06-11 rows 320127
+2026-12-01 18:53:32 [    0.3 min]   loaded 2025-06-18 rows 321322
+2026-12-01 18:53:33 [    0.3 min]   loaded 2025-06-25 rows 321387
+2026-12-01 18:53:33 [    0.3 min]   loaded 2025-07-02 rows 322575
+2026-12-01 18:53:34 [    0.3 min]   loaded 2025-07-09 rows 322585
+2026-12-01 18:53:35 [    0.3 min]   loaded 2025-07-16 rows 322566
+2026-12-01 18:53:36 [    0.4 min]   loaded 2025-07-23 rows 322518
+2026-12-01 18:53:37 [    0.4 min]   loaded 2025-07-30 rows 322542
+2026-12-01 18:53:38 [    0.4 min]   loaded 2025-08-06 rows 323700
+2026-12-01 18:53:39 [    0.4 min]   loaded 2025-08-13 rows 323553
+2026-12-01 18:53:39 [    0.4 min]   loaded 2025-08-20 rows 325046
+2026-12-01 18:53:40 [    0.4 min]   loaded 2025-08-27 rows 326143
+2026-12-01 18:53:41 [    0.4 min]   loaded 2025-09-03 rows 324916
+2026-12-01 18:53:42 [    0.5 min]   loaded 2025-09-10 rows 324897
+2026-12-01 18:53:43 [    0.5 min]   loaded 2025-09-17 rows 327982
+2026-12-01 18:53:44 [    0.5 min]   loaded 2025-09-24 rows 329204
+2026-12-01 18:53:45 [    0.5 min]   loaded 2025-10-01 rows 330940
+2026-12-01 18:53:45 [    0.5 min]   loaded 2025-10-08 rows 332134
+2026-12-01 18:53:46 [    0.5 min]   loaded 2025-10-15 rows 334526
+2026-12-01 18:53:47 [    0.5 min]   loaded 2025-10-22 rows 335625
+2026-12-01 18:53:48 [    0.6 min]   loaded 2025-10-29 rows 335705
+2026-12-01 18:53:49 [    0.6 min]   loaded 2025-11-05 rows 336906
+2026-12-01 18:53:49 [    0.6 min] dev rows 12837652, dates 40 (2025-02-05 .. 2025-11-05), X (12837652, 44) 2.10 GB, RSS 2.89 GB
+2026-12-01 18:53:51 [    0.6 min] b_0_7 labels identical to y_7: True
+2026-12-01 18:53:51 [    0.6 min] target y_7: {'known': 12832864, 'pos': 3438}
+2026-12-01 18:53:51 [    0.6 min] target y_30: {'known': 11809571, 'pos': 14038}
+2026-12-01 18:53:51 [    0.6 min] target y_60: {'known': 10472176, 'pos': 24569}
+2026-12-01 18:53:51 [    0.6 min] target b_0_7: {'known': 12832864, 'pos': 3438}
+2026-12-01 18:53:51 [    0.6 min] target b_7_30: {'known': 11806433, 'pos': 10900}
+2026-12-01 18:53:51 [    0.6 min] target b_30_60: {'known': 10459793, 'pos': 12186}
+2026-12-01 18:54:05 [    0.8 min] clean at L (no counter > 0; missing counted as 0): 0.9247 of rows; rows with a missing counter 0.6568
+2026-12-01 18:54:05 [    0.8 min] failure_history: 6861 failing drives, clean on the failure day 1483, err_at_fail missing 0 (treated as not clean)
+2026-12-01 18:54:05 [    0.8 min] E2 y_7: {'pos': 3438, 'pos_clean_L': 929, 'pos_clean_fail': 818, 'rows_clean_L_known': 11866483}
+2026-12-01 18:54:05 [    0.8 min] E2 y_30: {'pos': 14038, 'pos_clean_L': 4382, 'pos_clean_fail': 3244, 'rows_clean_L_known': 10923135}
+2026-12-01 18:54:05 [    0.8 min] E2 y_60: {'pos': 24569, 'pos_clean_L': 8582, 'pos_clean_fail': 5701, 'rows_clean_L_known': 9689946}
+2026-12-01 18:54:05 [    0.8 min] E2 b_0_7: {'pos': 3438, 'pos_clean_L': 929, 'pos_clean_fail': 818, 'rows_clean_L_known': 11866483}
+2026-12-01 18:54:05 [    0.8 min] E2 b_7_30: {'pos': 10900, 'pos_clean_L': 3545, 'pos_clean_fail': 2511, 'rows_clean_L_known': 10922298}
+2026-12-01 18:54:05 [    0.8 min] E2 b_30_60: {'pos': 12186, 'pos_clean_L': 4755, 'pos_clean_fail': 2925, 'rows_clean_L_known': 9686119}
+2026-12-01 18:54:05 [    0.8 min] fits: 108 total, 108 to do; estimate 1.50 h at full size (quick runs are much faster)
+2026-12-01 18:54:06 [    0.9 min] fold 0: train rows 8577115, held-out 4260537, frequent models 29 + other
+2026-12-01 18:54:32 [    1.3 min] fit gb G0              b_0_7    f0 n_train 1306731 (pos 2276) fit 6s pred 13s n_iter 263 | rec@1% 0.091 PR 0.0039 calib 0.96 train 0.98 | RSS 4.04 GB | 1/108, ETA fits 44 min
+2026-12-01 18:54:47 [    1.5 min] fit gb G0              b_7_30   f0 n_train 1206505 (pos 7189) fit 3s pred 7s n_iter 137 | rec@1% 0.081 PR 0.0035 calib 0.95 train 0.99 | RSS 4.13 GB | 2/108, ETA fits 40 min
+2026-12-01 18:55:01 [    1.8 min] fit gb G0              b_30_60  f0 n_train 1070274 (pos 8029) fit 3s pred 8s n_iter 147 | rec@1% 0.088 PR 0.0043 calib 0.94 train 0.99 | RSS 4.11 GB | 3/108, ETA fits 38 min
+2026-12-01 18:55:02 [    1.8 min] fold 1: train rows 8521982, held-out 4315670, frequent models 29 + other
+2026-12-01 18:55:25 [    2.2 min] fit gb G0              b_0_7    f1 n_train 1290791 (pos 2366) fit 6s pred 11s n_iter 233 | rec@1% 0.095 PR 0.0014 calib 1.10 train 0.98 | RSS 4.19 GB | 4/108, ETA fits 39 min
+2026-12-01 18:55:39 [    2.4 min] fit gb G0              b_7_30   f1 n_train 1192146 (pos 7482) fit 3s pred 7s n_iter 127 | rec@1% 0.088 PR 0.0030 calib 1.10 train 0.99 | RSS 4.18 GB | 5/108, ETA fits 38 min
+2026-12-01 18:55:50 [    2.6 min] fit gb G0              b_30_60  f1 n_train 1057625 (pos 8346) fit 2s pred 5s n_iter 95 | rec@1% 0.091 PR 0.0042 calib 1.10 train 0.99 | RSS 4.20 GB | 6/108, ETA fits 37 min
+2026-12-01 18:55:51 [    2.6 min] fold 2: train rows 8576207, held-out 4261445, frequent models 29 + other
+2026-12-01 18:56:18 [    3.1 min] fit gb G0              b_0_7    f2 n_train 1299840 (pos 2234) fit 7s pred 13s n_iter 280 | rec@1% 0.072 PR 0.0020 calib 0.91 train 0.98 | RSS 4.21 GB | 7/108, ETA fits 38 min
+2026-12-01 18:56:37 [    3.4 min] fit gb G0              b_7_30   f2 n_train 1200105 (pos 7129) fit 4s pred 10s n_iter 190 | rec@1% 0.065 PR 0.0031 calib 0.92 train 0.98 | RSS 4.23 GB | 8/108, ETA fits 37 min
+2026-12-01 18:56:53 [    3.6 min] fit gb G0              b_30_60  f2 n_train 1064601 (pos 7997) fit 3s pred 8s n_iter 154 | rec@1% 0.059 PR 0.0038 calib 0.93 train 0.98 | RSS 4.17 GB | 9/108, ETA fits 37 min
+2026-12-01 18:56:54 [    3.6 min] fold 0: train rows 8577115, held-out 4260537, frequent models 29 + other
+2026-12-01 18:57:37 [    4.4 min] fit gb G0_G1           b_0_7    f0 n_train 1306731 (pos 2276) fit 15s pred 19s n_iter 329 | rec@1% 0.208 PR 0.0050 calib 1.01 train 0.99 | RSS 4.25 GB | 10/108, ETA fits 38 min
+2026-12-01 18:58:01 [    4.8 min] fit gb G0_G1           b_7_30   f0 n_train 1206505 (pos 7189) fit 8s pred 11s n_iter 184 | rec@1% 0.163 PR 0.0094 calib 0.99 train 0.99 | RSS 4.26 GB | 11/108, ETA fits 38 min
+2026-12-01 18:58:28 [    5.2 min] fit gb G0_G1           b_30_60  f0 n_train 1070274 (pos 8029) fit 8s pred 13s n_iter 223 | rec@1% 0.144 PR 0.0095 calib 0.95 train 0.99 | RSS 4.25 GB | 12/108, ETA fits 38 min
+2026-12-01 18:58:29 [    5.2 min] fold 1: train rows 8521982, held-out 4315670, frequent models 29 + other
+2026-12-01 18:59:26 [    6.2 min] fit gb G0_G1           b_0_7    f1 n_train 1290791 (pos 2366) fit 20s pred 25s n_iter 472 | rec@1% 0.219 PR 0.0083 calib 1.16 train 0.98 | RSS 4.26 GB | 13/108, ETA fits 40 min
+2026-12-01 18:59:51 [    6.6 min] fit gb G0_G1           b_7_30   f1 n_train 1192146 (pos 7482) fit 8s pred 11s n_iter 185 | rec@1% 0.166 PR 0.0121 calib 1.12 train 0.98 | RSS 4.17 GB | 14/108, ETA fits 39 min
+2026-12-01 19:00:14 [    7.0 min] fit gb G0_G1           b_30_60  f1 n_train 1057625 (pos 8346) fit 6s pred 11s n_iter 177 | rec@1% 0.136 PR 0.0084 calib 1.11 train 0.99 | RSS 4.21 GB | 15/108, ETA fits 39 min
+2026-12-01 19:00:15 [    7.0 min] fold 2: train rows 8576207, held-out 4261445, frequent models 29 + other
+2026-12-01 19:01:17 [    8.0 min] fit gb G0_G1           b_0_7    f2 n_train 1299840 (pos 2234) fit 22s pred 28s n_iter 524 | rec@1% 0.211 PR 0.0085 calib 0.95 train 0.98 | RSS 4.23 GB | 16/108, ETA fits 40 min
+2026-12-01 19:01:50 [    8.6 min] fit gb G0_G1           b_7_30   f2 n_train 1200105 (pos 7129) fit 11s pred 15s n_iter 267 | rec@1% 0.156 PR 0.0111 calib 0.94 train 0.98 | RSS 4.30 GB | 17/108, ETA fits 40 min
+2026-12-01 19:02:08 [    8.9 min] fit gb G0_G1           b_30_60  f2 n_train 1064601 (pos 7997) fit 5s pred 9s n_iter 140 | rec@1% 0.109 PR 0.0081 calib 0.94 train 0.98 | RSS 4.25 GB | 18/108, ETA fits 39 min
+2026-12-01 19:02:10 [    8.9 min] fold 0: train rows 8577115, held-out 4260537, frequent models 29 + other
+2026-12-01 19:02:59 [    9.7 min] fit gb G0_G1_GO        b_0_7    f0 n_train 1306731 (pos 2276) fit 17s pred 22s n_iter 350 | rec@1% 0.298 PR 0.0253 calib 1.01 train 0.99 | RSS 4.28 GB | 19/108, ETA fits 39 min
+2026-12-01 19:03:19 [   10.1 min] fit gb G0_G1_GO        b_7_30   f0 n_train 1206505 (pos 7189) fit 6s pred 9s n_iter 126 | rec@1% 0.201 PR 0.0255 calib 0.97 train 0.99 | RSS 4.25 GB | 20/108, ETA fits 39 min
+2026-12-01 19:03:53 [   10.6 min] fit gb G0_G1_GO        b_30_60  f0 n_train 1070274 (pos 8029) fit 10s pred 16s n_iter 251 | rec@1% 0.155 PR 0.0105 calib 0.96 train 0.99 | RSS 4.27 GB | 21/108, ETA fits 39 min
+2026-12-01 19:03:54 [   10.7 min] fold 1: train rows 8521982, held-out 4315670, frequent models 29 + other
+2026-12-01 19:04:58 [   11.7 min] fit gb G0_G1_GO        b_0_7    f1 n_train 1290791 (pos 2366) fit 22s pred 30s n_iter 478 | rec@1% 0.302 PR 0.0278 calib 1.18 train 0.98 | RSS 4.31 GB | 22/108, ETA fits 39 min
+2026-12-01 19:05:24 [   12.2 min] fit gb G0_G1_GO        b_7_30   f1 n_train 1192146 (pos 7482) fit 8s pred 12s n_iter 171 | rec@1% 0.198 PR 0.0244 calib 1.13 train 0.98 | RSS 4.28 GB | 23/108, ETA fits 39 min
+2026-12-01 19:06:00 [   12.7 min] fit gb G0_G1_GO        b_30_60  f1 n_train 1057625 (pos 8346) fit 11s pred 18s n_iter 271 | rec@1% 0.152 PR 0.0099 calib 1.12 train 0.99 | RSS 4.35 GB | 24/108, ETA fits 38 min
+2026-12-01 19:06:01 [   12.8 min] fold 2: train rows 8576207, held-out 4261445, frequent models 29 + other
+2026-12-01 19:07:28 [   14.2 min] fit gb G0_G1_GO        b_0_7    f2 n_train 1299840 (pos 2234) fit 30s pred 41s n_iter 665 | rec@1% 0.300 PR 0.0252 calib 0.95 train 0.98 | RSS 4.26 GB | 25/108, ETA fits 39 min
+2026-12-01 19:08:07 [   14.9 min] fit gb G0_G1_GO        b_7_30   f2 n_train 1200105 (pos 7129) fit 12s pred 18s n_iter 279 | rec@1% 0.194 PR 0.0255 calib 0.95 train 0.98 | RSS 4.26 GB | 26/108, ETA fits 39 min
+2026-12-01 19:08:31 [   15.3 min] fit gb G0_G1_GO        b_30_60  f2 n_train 1064601 (pos 7997) fit 7s pred 12s n_iter 172 | rec@1% 0.121 PR 0.0092 calib 0.94 train 0.98 | RSS 4.26 GB | 27/108, ETA fits 38 min
+2026-12-01 19:08:32 [   15.3 min] fold 0: train rows 8577115, held-out 4260537, frequent models 29 + other
+2026-12-01 19:09:06 [   15.9 min] fit gb G0_G1_GO_G2     b_0_7    f0 n_train 1306731 (pos 2276) fit 10s pred 16s n_iter 202 | rec@1% 0.578 PR 0.0577 calib 1.14 train 1.00 | RSS 4.23 GB | 28/108, ETA fits 38 min
+2026-12-01 19:09:25 [   16.2 min] fit gb G0_G1_GO_G2     b_7_30   f0 n_train 1206505 (pos 7189) fit 5s pred 8s n_iter 97 | rec@1% 0.452 PR 0.0680 calib 1.12 train 1.00 | RSS 4.29 GB | 29/108, ETA fits 37 min
+2026-12-01 19:09:55 [   16.7 min] fit gb G0_G1_GO_G2     b_30_60  f0 n_train 1070274 (pos 8029) fit 9s pred 15s n_iter 199 | rec@1% 0.374 PR 0.0449 calib 1.05 train 1.00 | RSS 4.31 GB | 30/108, ETA fits 37 min
+2026-12-01 19:09:56 [   16.7 min] fold 1: train rows 8521982, held-out 4315670, frequent models 29 + other
+2026-12-01 19:10:39 [   17.4 min] fit gb G0_G1_GO_G2     b_0_7    f1 n_train 1290791 (pos 2366) fit 13s pred 20s n_iter 265 | rec@1% 0.564 PR 0.0593 calib 1.56 train 1.02 | RSS 4.25 GB | 31/108, ETA fits 36 min
+2026-12-01 19:11:16 [   18.0 min] fit gb G0_G1_GO_G2     b_7_30   f1 n_train 1192146 (pos 7482) fit 11s pred 18s n_iter 232 | rec@1% 0.473 PR 0.0626 calib 1.53 train 1.01 | RSS 4.24 GB | 32/108, ETA fits 36 min
+2026-12-01 19:11:48 [   18.6 min] fit gb G0_G1_GO_G2     b_30_60  f1 n_train 1057625 (pos 8346) fit 9s pred 17s n_iter 215 | rec@1% 0.378 PR 0.0376 calib 1.36 train 1.00 | RSS 4.31 GB | 33/108, ETA fits 36 min
+2026-12-01 19:11:49 [   18.6 min] fold 2: train rows 8576207, held-out 4261445, frequent models 29 + other
+2026-12-01 19:12:38 [   19.4 min] fit gb G0_G1_GO_G2     b_0_7    f2 n_train 1299840 (pos 2234) fit 15s pred 23s n_iter 304 | rec@1% 0.585 PR 0.0712 calib 1.10 train 1.00 | RSS 4.29 GB | 34/108, ETA fits 35 min
+2026-12-01 19:13:03 [   19.8 min] fit gb G0_G1_GO_G2     b_7_30   f2 n_train 1200105 (pos 7129) fit 7s pred 12s n_iter 148 | rec@1% 0.483 PR 0.0836 calib 1.08 train 0.99 | RSS 4.29 GB | 35/108, ETA fits 35 min
+2026-12-01 19:13:34 [   20.3 min] fit gb G0_G1_GO_G2     b_30_60  f2 n_train 1064601 (pos 7997) fit 9s pred 15s n_iter 196 | rec@1% 0.370 PR 0.0508 calib 1.01 train 0.98 | RSS 4.30 GB | 36/108, ETA fits 34 min
+2026-12-01 19:13:35 [   20.3 min] fold 0: train rows 8577115, held-out 4260537, frequent models 29 + other
+2026-12-01 19:14:24 [   21.1 min] fit gb G0_G1_GO_G2_G3  b_0_7    f0 n_train 1306731 (pos 2276) fit 15s pred 24s n_iter 217 | rec@1% 0.646 PR 0.0983 calib 1.06 train 1.00 | RSS 4.28 GB | 37/108, ETA fits 34 min
+2026-12-01 19:15:37 [   22.4 min] fit gb G0_G1_GO_G2_G3  b_7_30   f0 n_train 1206505 (pos 7189) fit 21s pred 38s n_iter 349 | rec@1% 0.507 PR 0.1083 calib 1.11 train 1.00 | RSS 4.34 GB | 38/108, ETA fits 34 min
+2026-12-01 19:16:27 [   23.2 min] fit gb G0_G1_GO_G2_G3  b_30_60  f0 n_train 1070274 (pos 8029) fit 14s pred 27s n_iter 246 | rec@1% 0.413 PR 0.0603 calib 1.03 train 1.00 | RSS 4.33 GB | 39/108, ETA fits 34 min
+2026-12-01 19:16:29 [   23.2 min] fold 1: train rows 8521982, held-out 4315670, frequent models 29 + other
+2026-12-01 19:18:07 [   24.9 min] fit gb G0_G1_GO_G2_G3  b_0_7    f1 n_train 1290791 (pos 2366) fit 29s pred 52s n_iter 469 | rec@1% 0.647 PR 0.0894 calib 1.38 train 1.00 | RSS 4.33 GB | 40/108, ETA fits 34 min
+2026-12-01 19:18:55 [   25.7 min] fit gb G0_G1_GO_G2_G3  b_7_30   f1 n_train 1192146 (pos 7482) fit 13s pred 25s n_iter 213 | rec@1% 0.515 PR 0.0970 calib 1.35 train 1.00 | RSS 4.34 GB | 41/108, ETA fits 33 min
+2026-12-01 19:19:49 [   26.6 min] fit gb G0_G1_GO_G2_G3  b_30_60  f1 n_train 1057625 (pos 8346) fit 15s pred 30s n_iter 267 | rec@1% 0.429 PR 0.0493 calib 1.31 train 1.00 | RSS 4.34 GB | 42/108, ETA fits 33 min
+2026-12-01 19:19:50 [   26.6 min] fold 2: train rows 8576207, held-out 4261445, frequent models 29 + other
+2026-12-01 19:20:59 [   27.7 min] fit gb G0_G1_GO_G2_G3  b_0_7    f2 n_train 1299840 (pos 2234) fit 21s pred 35s n_iter 318 | rec@1% 0.640 PR 0.0929 calib 1.02 train 0.99 | RSS 4.29 GB | 43/108, ETA fits 32 min
+2026-12-01 19:21:51 [   28.6 min] fit gb G0_G1_GO_G2_G3  b_7_30   f2 n_train 1200105 (pos 7129) fit 15s pred 27s n_iter 238 | rec@1% 0.526 PR 0.1207 calib 1.03 train 0.99 | RSS 4.32 GB | 44/108, ETA fits 32 min
+2026-12-01 19:22:39 [   29.4 min] fit gb G0_G1_GO_G2_G3  b_30_60  f2 n_train 1064601 (pos 7997) fit 13s pred 26s n_iter 227 | rec@1% 0.424 PR 0.0706 calib 0.98 train 0.98 | RSS 4.27 GB | 45/108, ETA fits 31 min
+2026-12-01 19:22:40 [   29.4 min] fold 0: train rows 8577115, held-out 4260537, frequent models 29 + other
+2026-12-01 19:23:19 [   30.1 min] fit gb G2_G3           b_0_7    f0 n_train 1306731 (pos 2276) fit 15s pred 17s n_iter 414 | rec@1% 0.620 PR 0.0745 calib 1.00 train 1.00 | RSS 4.34 GB | 46/108, ETA fits 31 min
+2026-12-01 19:23:38 [   30.4 min] fit gb G2_G3           b_7_30   f0 n_train 1206505 (pos 7189) fit 6s pred 8s n_iter 181 | rec@1% 0.497 PR 0.0886 calib 0.96 train 0.99 | RSS 4.27 GB | 47/108, ETA fits 30 min
+2026-12-01 19:23:54 [   30.7 min] fit gb G2_G3           b_30_60  f0 n_train 1070274 (pos 8029) fit 5s pred 7s n_iter 168 | rec@1% 0.406 PR 0.0510 calib 0.95 train 0.99 | RSS 4.35 GB | 48/108, ETA fits 30 min
+2026-12-01 19:23:55 [   30.7 min] fold 1: train rows 8521982, held-out 4315670, frequent models 29 + other
+2026-12-01 19:24:23 [   31.1 min] fit gb G2_G3           b_0_7    f1 n_train 1290791 (pos 2366) fit 10s pred 11s n_iter 274 | rec@1% 0.600 PR 0.0665 calib 1.19 train 1.00 | RSS 4.32 GB | 49/108, ETA fits 29 min
+2026-12-01 19:24:51 [   31.6 min] fit gb G2_G3           b_7_30   f1 n_train 1192146 (pos 7482) fit 10s pred 12s n_iter 295 | rec@1% 0.501 PR 0.0852 calib 1.17 train 1.00 | RSS 4.26 GB | 50/108, ETA fits 29 min
+2026-12-01 19:25:06 [   31.8 min] fit gb G2_G3           b_30_60  f1 n_train 1057625 (pos 8346) fit 5s pred 7s n_iter 151 | rec@1% 0.407 PR 0.0422 calib 1.16 train 1.00 | RSS 4.34 GB | 51/108, ETA fits 28 min
+2026-12-01 19:25:07 [   31.9 min] fold 2: train rows 8576207, held-out 4261445, frequent models 29 + other
+2026-12-01 19:25:34 [   32.3 min] fit gb G2_G3           b_0_7    f2 n_train 1299840 (pos 2234) fit 10s pred 11s n_iter 278 | rec@1% 0.620 PR 0.0711 calib 0.95 train 0.98 | RSS 4.26 GB | 52/108, ETA fits 28 min
+2026-12-01 19:25:51 [   32.6 min] fit gb G2_G3           b_7_30   f2 n_train 1200105 (pos 7129) fit 6s pred 7s n_iter 154 | rec@1% 0.517 PR 0.0912 calib 0.95 train 0.98 | RSS 4.33 GB | 53/108, ETA fits 27 min
+2026-12-01 19:26:13 [   33.0 min] fit gb G2_G3           b_30_60  f2 n_train 1064601 (pos 7997) fit 8s pred 10s n_iter 231 | rec@1% 0.422 PR 0.0641 calib 0.93 train 0.98 | RSS 4.24 GB | 54/108, ETA fits 27 min
+2026-12-01 19:26:14 [   33.0 min] fold 0: train rows 8577115, held-out 4260537, frequent models 29 + other
+2026-12-01 19:26:21 [   33.1 min] fit lr G0              b_0_7    f0 n_train 1306731 (pos 2276) fit 2s pred 1s n_iter 18 | rec@1% 0.059 PR 0.0008 calib 0.98 train 1.01 | RSS 4.33 GB | 55/108, ETA fits 3 min
+2026-12-01 19:26:27 [   33.2 min] fit lr G0              b_7_30   f0 n_train 1206505 (pos 7189) fit 2s pred 1s n_iter 17 | rec@1% 0.062 PR 0.0029 calib 0.97 train 1.01 | RSS 4.30 GB | 56/108, ETA fits 3 min
+2026-12-01 19:26:33 [   33.3 min] fit lr G0              b_30_60  f0 n_train 1070274 (pos 8029) fit 2s pred 1s n_iter 17 | rec@1% 0.069 PR 0.0039 calib 0.95 train 0.99 | RSS 4.38 GB | 57/108, ETA fits 3 min
+2026-12-01 19:26:34 [   33.3 min] fold 1: train rows 8521982, held-out 4315670, frequent models 29 + other
+2026-12-01 19:26:41 [   33.4 min] fit lr G0              b_0_7    f1 n_train 1290791 (pos 2366) fit 3s pred 1s n_iter 18 | rec@1% 0.064 PR 0.0017 calib 1.13 train 1.00 | RSS 4.35 GB | 58/108, ETA fits 3 min
+2026-12-01 19:26:47 [   33.5 min] fit lr G0              b_7_30   f1 n_train 1192146 (pos 7482) fit 2s pred 1s n_iter 17 | rec@1% 0.066 PR 0.0027 calib 1.12 train 1.00 | RSS 4.30 GB | 59/108, ETA fits 3 min
+2026-12-01 19:26:53 [   33.6 min] fit lr G0              b_30_60  f1 n_train 1057625 (pos 8346) fit 2s pred 1s n_iter 18 | rec@1% 0.073 PR 0.0038 calib 1.10 train 0.99 | RSS 4.30 GB | 60/108, ETA fits 3 min
+2026-12-01 19:26:55 [   33.7 min] fold 2: train rows 8576207, held-out 4261445, frequent models 29 + other
+2026-12-01 19:27:01 [   33.8 min] fit lr G0              b_0_7    f2 n_train 1299840 (pos 2234) fit 2s pred 1s n_iter 17 | rec@1% 0.044 PR 0.0011 calib 0.95 train 1.03 | RSS 4.32 GB | 61/108, ETA fits 3 min
+2026-12-01 19:27:07 [   33.9 min] fit lr G0              b_7_30   f2 n_train 1200105 (pos 7129) fit 2s pred 1s n_iter 17 | rec@1% 0.045 PR 0.0026 calib 0.95 train 1.01 | RSS 4.36 GB | 62/108, ETA fits 3 min
+2026-12-01 19:27:13 [   34.0 min] fit lr G0              b_30_60  f2 n_train 1064601 (pos 7997) fit 2s pred 1s n_iter 17 | rec@1% 0.050 PR 0.0034 calib 0.95 train 1.01 | RSS 4.35 GB | 63/108, ETA fits 2 min
+2026-12-01 19:27:14 [   34.0 min] fold 0: train rows 8577115, held-out 4260537, frequent models 29 + other
+2026-12-01 19:27:27 [   34.2 min] fit lr G0_G1           b_0_7    f0 n_train 1306731 (pos 2276) fit 5s pred 3s n_iter 19 | rec@1% 0.111 PR 0.0020 calib 0.98 train 1.00 | RSS 4.30 GB | 64/108, ETA fits 3 min
+2026-12-01 19:27:42 [   34.5 min] fit lr G0_G1           b_7_30   f0 n_train 1206505 (pos 7189) fit 7s pred 3s n_iter 31 | rec@1% 0.110 PR 0.0068 calib 0.96 train 1.00 | RSS 4.36 GB | 65/108, ETA fits 3 min
+2026-12-01 19:27:54 [   34.7 min] fit lr G0_G1           b_30_60  f0 n_train 1070274 (pos 8029) fit 6s pred 3s n_iter 30 | rec@1% 0.101 PR 0.0062 calib 0.96 train 1.01 | RSS 4.29 GB | 66/108, ETA fits 3 min
+2026-12-01 19:27:55 [   34.7 min] fold 1: train rows 8521982, held-out 4315670, frequent models 29 + other
+2026-12-01 19:28:08 [   34.9 min] fit lr G0_G1           b_0_7    f1 n_train 1290791 (pos 2366) fit 5s pred 3s n_iter 18 | rec@1% 0.117 PR 0.0016 calib 1.16 train 1.02 | RSS 4.32 GB | 67/108, ETA fits 3 min
+2026-12-01 19:28:22 [   35.1 min] fit lr G0_G1           b_7_30   f1 n_train 1192146 (pos 7482) fit 6s pred 3s n_iter 27 | rec@1% 0.122 PR 0.0069 calib 1.12 train 1.01 | RSS 4.30 GB | 68/108, ETA fits 3 min
+2026-12-01 19:28:34 [   35.3 min] fit lr G0_G1           b_30_60  f1 n_train 1057625 (pos 8346) fit 5s pred 3s n_iter 27 | rec@1% 0.104 PR 0.0069 calib 1.11 train 1.01 | RSS 4.39 GB | 69/108, ETA fits 4 min
+2026-12-01 19:28:35 [   35.3 min] fold 2: train rows 8576207, held-out 4261445, frequent models 29 + other
+2026-12-01 19:28:49 [   35.6 min] fit lr G0_G1           b_0_7    f2 n_train 1299840 (pos 2234) fit 6s pred 3s n_iter 24 | rec@1% 0.089 PR 0.0016 calib 1.02 train 1.02 | RSS 4.39 GB | 70/108, ETA fits 4 min
+2026-12-01 19:29:01 [   35.8 min] fit lr G0_G1           b_7_30   f2 n_train 1200105 (pos 7129) fit 5s pred 3s n_iter 23 | rec@1% 0.093 PR 0.0048 calib 0.96 train 1.00 | RSS 4.33 GB | 71/108, ETA fits 4 min
+2026-12-01 19:29:14 [   36.0 min] fit lr G0_G1           b_30_60  f2 n_train 1064601 (pos 7997) fit 6s pred 3s n_iter 28 | rec@1% 0.077 PR 0.0047 calib 0.96 train 1.00 | RSS 4.41 GB | 72/108, ETA fits 4 min
+2026-12-01 19:29:15 [   36.0 min] fold 0: train rows 8577115, held-out 4260537, frequent models 29 + other
+2026-12-01 19:29:32 [   36.3 min] fit lr G0_G1_GO        b_0_7    f0 n_train 1306731 (pos 2276) fit 9s pred 3s n_iter 45 | rec@1% 0.191 PR 0.0090 calib 1.02 train 1.02 | RSS 4.33 GB | 73/108, ETA fits 4 min
+2026-12-01 19:29:48 [   36.6 min] fit lr G0_G1_GO        b_7_30   f0 n_train 1206505 (pos 7189) fit 8s pred 3s n_iter 42 | rec@1% 0.133 PR 0.0137 calib 0.96 train 0.99 | RSS 4.42 GB | 74/108, ETA fits 4 min
+2026-12-01 19:30:02 [   36.8 min] fit lr G0_G1_GO        b_30_60  f0 n_train 1070274 (pos 8029) fit 7s pred 3s n_iter 34 | rec@1% 0.104 PR 0.0073 calib 0.97 train 1.01 | RSS 4.33 GB | 75/108, ETA fits 4 min
+2026-12-01 19:30:03 [   36.8 min] fold 1: train rows 8521982, held-out 4315670, frequent models 29 + other
+2026-12-01 19:30:19 [   37.1 min] fit lr G0_G1_GO        b_0_7    f1 n_train 1290791 (pos 2366) fit 8s pred 3s n_iter 35 | rec@1% 0.187 PR 0.0065 calib 1.20 train 1.01 | RSS 4.38 GB | 76/108, ETA fits 4 min
+2026-12-01 19:30:35 [   37.3 min] fit lr G0_G1_GO        b_7_30   f1 n_train 1192146 (pos 7482) fit 8s pred 3s n_iter 39 | rec@1% 0.139 PR 0.0104 calib 1.14 train 1.01 | RSS 4.38 GB | 77/108, ETA fits 4 min
+2026-12-01 19:30:50 [   37.6 min] fit lr G0_G1_GO        b_30_60  f1 n_train 1057625 (pos 8346) fit 7s pred 3s n_iter 37 | rec@1% 0.108 PR 0.0064 calib 1.11 train 1.00 | RSS 4.40 GB | 78/108, ETA fits 4 min
+2026-12-01 19:30:51 [   37.6 min] fold 2: train rows 8576207, held-out 4261445, frequent models 29 + other
+2026-12-01 19:31:07 [   37.9 min] fit lr G0_G1_GO        b_0_7    f2 n_train 1299840 (pos 2234) fit 7s pred 3s n_iter 36 | rec@1% 0.166 PR 0.0048 calib 1.04 train 1.01 | RSS 4.36 GB | 79/108, ETA fits 4 min
+2026-12-01 19:31:23 [   38.1 min] fit lr G0_G1_GO        b_7_30   f2 n_train 1200105 (pos 7129) fit 8s pred 3s n_iter 44 | rec@1% 0.121 PR 0.0094 calib 0.98 train 1.01 | RSS 4.29 GB | 80/108, ETA fits 4 min
+2026-12-01 19:31:38 [   38.4 min] fit lr G0_G1_GO        b_30_60  f2 n_train 1064601 (pos 7997) fit 7s pred 3s n_iter 41 | rec@1% 0.085 PR 0.0053 calib 0.97 train 1.00 | RSS 4.37 GB | 81/108, ETA fits 3 min
+2026-12-01 19:31:39 [   38.4 min] fold 0: train rows 8577115, held-out 4260537, frequent models 29 + other
+2026-12-01 19:31:58 [   38.7 min] fit lr G0_G1_GO_G2     b_0_7    f0 n_train 1306731 (pos 2276) fit 10s pred 4s n_iter 41 | rec@1% 0.509 PR 0.0442 calib 1.02 train 1.03 | RSS 4.36 GB | 82/108, ETA fits 3 min
+2026-12-01 19:32:19 [   39.1 min] fit lr G0_G1_GO_G2     b_7_30   f0 n_train 1206505 (pos 7189) fit 13s pred 4s n_iter 66 | rec@1% 0.420 PR 0.0574 calib 0.99 train 1.01 | RSS 4.39 GB | 83/108, ETA fits 3 min
+2026-12-01 19:32:37 [   39.4 min] fit lr G0_G1_GO_G2     b_30_60  f0 n_train 1070274 (pos 8029) fit 10s pred 4s n_iter 51 | rec@1% 0.324 PR 0.0330 calib 0.97 train 0.99 | RSS 4.41 GB | 84/108, ETA fits 3 min
+2026-12-01 19:32:38 [   39.4 min] fold 1: train rows 8521982, held-out 4315670, frequent models 29 + other
+2026-12-01 19:33:00 [   39.8 min] fit lr G0_G1_GO_G2     b_0_7    f1 n_train 1290791 (pos 2366) fit 13s pred 4s n_iter 62 | rec@1% 0.512 PR 0.0327 calib 1.27 train 1.00 | RSS 4.36 GB | 85/108, ETA fits 3 min
+2026-12-01 19:33:20 [   40.1 min] fit lr G0_G1_GO_G2     b_7_30   f1 n_train 1192146 (pos 7482) fit 11s pred 4s n_iter 57 | rec@1% 0.408 PR 0.0527 calib 1.25 train 1.00 | RSS 4.39 GB | 86/108, ETA fits 3 min
+2026-12-01 19:33:41 [   40.4 min] fit lr G0_G1_GO_G2     b_30_60  f1 n_train 1057625 (pos 8346) fit 12s pred 4s n_iter 71 | rec@1% 0.332 PR 0.0300 calib 1.23 train 1.00 | RSS 4.42 GB | 87/108, ETA fits 3 min
+2026-12-01 19:33:42 [   40.4 min] fold 2: train rows 8576207, held-out 4261445, frequent models 29 + other
+2026-12-01 19:34:00 [   40.8 min] fit lr G0_G1_GO_G2     b_0_7    f2 n_train 1299840 (pos 2234) fit 9s pred 4s n_iter 39 | rec@1% 0.527 PR 0.0360 calib 1.05 train 1.04 | RSS 4.39 GB | 88/108, ETA fits 3 min
+2026-12-01 19:34:19 [   41.1 min] fit lr G0_G1_GO_G2     b_7_30   f2 n_train 1200105 (pos 7129) fit 10s pred 4s n_iter 49 | rec@1% 0.427 PR 0.0544 calib 0.99 train 1.01 | RSS 4.39 GB | 89/108, ETA fits 3 min
+2026-12-01 19:34:38 [   41.4 min] fit lr G0_G1_GO_G2     b_30_60  f2 n_train 1064601 (pos 7997) fit 10s pred 4s n_iter 56 | rec@1% 0.322 PR 0.0338 calib 0.98 train 1.00 | RSS 4.38 GB | 90/108, ETA fits 3 min
+2026-12-01 19:34:39 [   41.4 min] fold 0: train rows 8577115, held-out 4260537, frequent models 29 + other
+2026-12-01 19:35:14 [   42.0 min] fit lr G0_G1_GO_G2_G3  b_0_7    f0 n_train 1306731 (pos 2276) fit 23s pred 6s n_iter 98 | rec@1% 0.587 PR 0.0808 calib 1.04 train 1.00 | RSS 4.38 GB | 91/108, ETA fits 3 min
+2026-12-01 19:35:46 [   42.5 min] fit lr G0_G1_GO_G2_G3  b_7_30   f0 n_train 1206505 (pos 7189) fit 21s pred 6s n_iter 99 | rec@1% 0.463 PR 0.0897 calib 1.00 train 1.00 | RSS 4.39 GB | 92/108, ETA fits 3 min
+2026-12-01 19:36:16 [   43.0 min] fit lr G0_G1_GO_G2_G3  b_30_60  f0 n_train 1070274 (pos 8029) fit 19s pred 6s n_iter 98 | rec@1% 0.373 PR 0.0483 calib 0.99 train 1.00 | RSS 4.38 GB | 93/108, ETA fits 3 min
+2026-12-01 19:36:17 [   43.0 min] fold 1: train rows 8521982, held-out 4315670, frequent models 29 + other
+2026-12-01 19:36:52 [   43.6 min] fit lr G0_G1_GO_G2_G3  b_0_7    f1 n_train 1290791 (pos 2366) fit 22s pred 6s n_iter 95 | rec@1% 0.575 PR 0.0585 calib 1.28 train 1.00 | RSS 4.33 GB | 94/108, ETA fits 3 min
+2026-12-01 19:37:25 [   44.2 min] fit lr G0_G1_GO_G2_G3  b_7_30   f1 n_train 1192146 (pos 7482) fit 22s pred 6s n_iter 103 | rec@1% 0.463 PR 0.0865 calib 1.23 train 1.00 | RSS 4.36 GB | 95/108, ETA fits 3 min
+2026-12-01 19:37:59 [   44.7 min] fit lr G0_G1_GO_G2_G3  b_30_60  f1 n_train 1057625 (pos 8346) fit 22s pred 6s n_iter 118 | rec@1% 0.379 PR 0.0469 calib 1.23 train 1.01 | RSS 4.39 GB | 96/108, ETA fits 2 min
+2026-12-01 19:38:00 [   44.8 min] fold 2: train rows 8576207, held-out 4261445, frequent models 29 + other
+2026-12-01 19:38:35 [   45.3 min] fit lr G0_G1_GO_G2_G3  b_0_7    f2 n_train 1299840 (pos 2234) fit 23s pred 6s n_iter 98 | rec@1% 0.583 PR 0.0556 calib 1.11 train 0.99 | RSS 4.39 GB | 97/108, ETA fits 2 min
+2026-12-01 19:39:11 [   45.9 min] fit lr G0_G1_GO_G2_G3  b_7_30   f2 n_train 1200105 (pos 7129) fit 24s pred 6s n_iter 118 | rec@1% 0.479 PR 0.0800 calib 1.03 train 1.01 | RSS 4.39 GB | 98/108, ETA fits 2 min
+2026-12-01 19:39:45 [   46.5 min] fit lr G0_G1_GO_G2_G3  b_30_60  f2 n_train 1064601 (pos 7997) fit 23s pred 6s n_iter 124 | rec@1% 0.377 PR 0.0481 calib 1.02 train 1.00 | RSS 4.41 GB | 99/108, ETA fits 2 min
+2026-12-01 19:39:46 [   46.5 min] fold 0: train rows 8577115, held-out 4260537, frequent models 29 + other
+2026-12-01 19:40:00 [   46.7 min] fit lr G2_G3           b_0_7    f0 n_train 1306731 (pos 2276) fit 8s pred 2s n_iter 39 | rec@1% 0.572 PR 0.0636 calib 1.01 train 0.99 | RSS 4.38 GB | 100/108, ETA fits 2 min
+2026-12-01 19:40:16 [   47.0 min] fit lr G2_G3           b_7_30   f0 n_train 1206505 (pos 7189) fit 11s pred 2s n_iter 72 | rec@1% 0.439 PR 0.0742 calib 0.98 train 1.00 | RSS 4.31 GB | 101/108, ETA fits 2 min
+2026-12-01 19:40:31 [   47.3 min] fit lr G2_G3           b_30_60  f0 n_train 1070274 (pos 8029) fit 9s pred 2s n_iter 57 | rec@1% 0.348 PR 0.0432 calib 0.97 train 1.00 | RSS 4.36 GB | 102/108, ETA fits 1 min
+2026-12-01 19:40:32 [   47.3 min] fold 1: train rows 8521982, held-out 4315670, frequent models 29 + other
+2026-12-01 19:40:47 [   47.5 min] fit lr G2_G3           b_0_7    f1 n_train 1290791 (pos 2366) fit 10s pred 3s n_iter 55 | rec@1% 0.564 PR 0.0499 calib 1.19 train 1.00 | RSS 4.35 GB | 103/108, ETA fits 1 min
+2026-12-01 19:41:03 [   47.8 min] fit lr G2_G3           b_7_30   f1 n_train 1192146 (pos 7482) fit 11s pred 2s n_iter 64 | rec@1% 0.448 PR 0.0718 calib 1.19 train 0.99 | RSS 4.37 GB | 104/108, ETA fits 1 min
+2026-12-01 19:41:18 [   48.1 min] fit lr G2_G3           b_30_60  f1 n_train 1057625 (pos 8346) fit 9s pred 3s n_iter 61 | rec@1% 0.353 PR 0.0435 calib 1.20 train 1.01 | RSS 4.39 GB | 105/108, ETA fits 1 min
+2026-12-01 19:41:19 [   48.1 min] fold 2: train rows 8576207, held-out 4261445, frequent models 29 + other
+2026-12-01 19:41:33 [   48.3 min] fit lr G2_G3           b_0_7    f2 n_train 1299840 (pos 2234) fit 8s pred 2s n_iter 42 | rec@1% 0.576 PR 0.0600 calib 0.99 train 0.99 | RSS 4.36 GB | 106/108, ETA fits 0 min
+2026-12-01 19:41:47 [   48.5 min] fit lr G2_G3           b_7_30   f2 n_train 1200105 (pos 7129) fit 8s pred 2s n_iter 48 | rec@1% 0.459 PR 0.0745 calib 0.98 train 1.02 | RSS 4.31 GB | 107/108, ETA fits 0 min
+2026-12-01 19:42:01 [   48.8 min] fit lr G2_G3           b_30_60  f2 n_train 1064601 (pos 7997) fit 9s pred 2s n_iter 60 | rec@1% 0.369 PR 0.0460 calib 0.96 train 1.00 | RSS 4.37 GB | 108/108, ETA fits 0 min
+2026-12-01 19:42:01 [   48.8 min] fits done, peak RSS 6.21 GB
+2026-12-01 19:42:11 [   48.9 min] scorers: ['gb:G0', 'gb:G0_G1', 'gb:G0_G1_GO', 'gb:G0_G1_GO_G2', 'gb:G0_G1_GO_G2_G3', 'gb:G2_G3', 'lr:G0', 'lr:G0_G1', 'lr:G0_G1_GO', 'lr:G0_G1_GO_G2', 'lr:G0_G1_GO_G2_G3', 'lr:G2_G3', 'Taxa_model_edat', 'R1_regla_backblaze', 'R2_pujada_7d']
+2026-12-01 19:42:30 [   49.2 min] wrote oof_base.parquet and oof_<model>.parquet
+2026-12-01 19:42:32 [   49.3 min] point_metrics checked against cv.evaluate_scores: {'pr_auc': (0.11334993034805277, 0.11334993034805277), 'roc_auc': (0.8589450640129753, 0.858945064012975), 'recall@1%': (np.float64(0.4662204559715541), np.float64(0.4662204559715541))}
+2026-12-01 19:42:48 [   49.6 min] fold metrics all y_7: 16s
+2026-12-01 19:43:05 [   49.8 min] fold metrics all y_30: 17s
+2026-12-01 19:43:22 [   50.1 min] fold metrics all y_60: 17s
+2026-12-01 19:43:22 [   50.1 min] fold metrics all b_0_7: 0s
+2026-12-01 19:43:37 [   50.4 min] fold metrics all b_7_30: 14s
+2026-12-01 19:43:49 [   50.6 min] fold metrics all b_30_60: 13s
+2026-12-01 19:44:03 [   50.8 min] fold metrics clean_L y_7: 14s
+2026-12-01 19:44:18 [   51.1 min] fold metrics clean_L y_30: 15s
+2026-12-01 19:44:34 [   51.3 min] fold metrics clean_L y_60: 15s
+2026-12-01 19:44:34 [   51.3 min] fold metrics clean_L b_0_7: 0s
+2026-12-01 19:44:47 [   51.5 min] fold metrics clean_L b_7_30: 13s
+2026-12-01 19:44:58 [   51.7 min] fold metrics clean_L b_30_60: 11s
+2026-12-01 19:44:58 [   51.7 min] check vs out/cv final b1 (gb, all features): max |diff| {'recall@1%': 0.0, 'pr_auc': 1.2711634922446535e-07} over 18 folds
+2026-12-01 19:44:58 [   51.7 min] check vs out/cv final b1 (lr, all features): max |diff| {'recall@1%': 0.0, 'pr_auc': 9.187852312297906e-09} over 18 folds
+2026-12-01 19:44:59 [   51.7 min] E1 all y_7 (mean over folds):
+            scorer  rec@0.1%       rec@1%   gain rec@1%     PR  gain PR  calib
+             gb:G0     0.013 0.086+-0.013               0.0024      NaN   0.99
+          gb:G0_G1     0.078 0.213+-0.006 +0.127+-0.011 0.0073   0.0048   1.04
+       gb:G0_G1_GO     0.148 0.300+-0.002 +0.087+-0.004 0.0261   0.0188   1.05
+    gb:G0_G1_GO_G2     0.257 0.576+-0.011 +0.276+-0.012 0.0628   0.0367   1.27
+ gb:G0_G1_GO_G2_G3     0.340 0.645+-0.004 +0.069+-0.014 0.0935   0.0308   1.16
+          gb:G2_G3     0.290 0.613+-0.011               0.0707      NaN   1.05
+             lr:G0     0.008 0.056+-0.011               0.0012      NaN   1.02
+          lr:G0_G1     0.028 0.105+-0.015 +0.050+-0.004 0.0017   0.0005   1.05
+       lr:G0_G1_GO     0.090 0.181+-0.013 +0.076+-0.005 0.0068   0.0051   1.09
+    lr:G0_G1_GO_G2     0.218 0.516+-0.010 +0.335+-0.023 0.0376   0.0308   1.12
+ lr:G0_G1_GO_G2_G3     0.291 0.582+-0.006 +0.065+-0.011 0.0650   0.0273   1.14
+          lr:G2_G3     0.239 0.571+-0.006               0.0579      NaN   1.06
+   Taxa_model_edat     0.007 0.066+-0.007               0.0008      NaN   1.00
+R1_regla_backblaze     0.092 0.382+-0.011               0.0091      NaN    NaN
+      R2_pujada_7d     0.213 0.501+-0.006               0.0317      NaN    NaN
+2026-12-01 19:44:59 [   51.7 min] E1 all y_30 (mean over folds):
+            scorer  rec@0.1%       rec@1%   gain rec@1%     PR  gain PR  calib
+             gb:G0     0.009 0.077+-0.012               0.0046      NaN   0.99
+          gb:G0_G1     0.060 0.172+-0.005 +0.094+-0.008 0.0162   0.0117   1.02
+       gb:G0_G1_GO     0.087 0.217+-0.003 +0.046+-0.005 0.0403   0.0241   1.02
+    gb:G0_G1_GO_G2     0.171 0.494+-0.012 +0.277+-0.015 0.1130   0.0726   1.23
+ gb:G0_G1_GO_G2_G3     0.225 0.546+-0.009 +0.051+-0.004 0.1668   0.0538   1.15
+          gb:G2_G3     0.199 0.531+-0.012               0.1379      NaN   1.03
+             lr:G0     0.008 0.058+-0.011               0.0035      NaN   1.01
+          lr:G0_G1     0.031 0.111+-0.016 +0.053+-0.005 0.0079   0.0044   1.02
+       lr:G0_G1_GO     0.059 0.141+-0.012 +0.030+-0.004 0.0154   0.0075   1.03
+    lr:G0_G1_GO_G2     0.141 0.438+-0.012 +0.297+-0.024 0.0808   0.0654   1.07
+ lr:G0_G1_GO_G2_G3     0.193 0.492+-0.009 +0.054+-0.006 0.1258   0.0450   1.07
+          lr:G2_G3     0.168 0.475+-0.010               0.1104      NaN   1.03
+   Taxa_model_edat     0.007 0.064+-0.009               0.0035      NaN   1.00
+R1_regla_backblaze     0.066 0.336+-0.008               0.0272      NaN    NaN
+      R2_pujada_7d     0.149 0.406+-0.009               0.0641      NaN    NaN
+2026-12-01 19:44:59 [   51.7 min] E1 all y_60 (mean over folds):
+            scorer  rec@0.1%       rec@1%   gain rec@1%     PR  gain PR  calib
+             gb:G0     0.008 0.076+-0.014               0.0084      NaN   0.99
+          gb:G0_G1     0.046 0.153+-0.010 +0.077+-0.004 0.0224   0.0139   1.01
+       gb:G0_G1_GO     0.062 0.178+-0.011 +0.025+-0.004 0.0396   0.0172   1.02
+    gb:G0_G1_GO_G2     0.128 0.432+-0.012 +0.254+-0.024 0.1376   0.0980   1.16
+ gb:G0_G1_GO_G2_G3     0.168 0.484+-0.011 +0.052+-0.003 0.1894   0.0518   1.11
+          gb:G2_G3     0.154 0.471+-0.014               0.1660      NaN   1.02
+             lr:G0     0.008 0.062+-0.012               0.0073      NaN   1.01
+          lr:G0_G1     0.024 0.102+-0.017 +0.040+-0.005 0.0132   0.0059   1.01
+       lr:G0_G1_GO     0.037 0.117+-0.015 +0.015+-0.002 0.0169   0.0037   1.02
+    lr:G0_G1_GO_G2     0.101 0.377+-0.004 +0.260+-0.019 0.0967   0.0797   1.04
+ lr:G0_G1_GO_G2_G3     0.139 0.432+-0.008 +0.055+-0.005 0.1440   0.0473   1.04
+          lr:G2_G3     0.126 0.413+-0.012               0.1309      NaN   1.02
+   Taxa_model_edat     0.007 0.065+-0.009               0.0071      NaN   1.01
+R1_regla_backblaze     0.050 0.298+-0.005               0.0407      NaN    NaN
+      R2_pujada_7d     0.115 0.350+-0.008               0.0769      NaN    NaN
+2026-12-01 19:44:59 [   51.7 min] E1 all b_0_7 (mean over folds):
+            scorer  rec@0.1%       rec@1%   gain rec@1%     PR  gain PR  calib
+             gb:G0     0.013 0.086+-0.013               0.0024      NaN   0.99
+          gb:G0_G1     0.078 0.213+-0.006 +0.127+-0.011 0.0073   0.0048   1.04
+       gb:G0_G1_GO     0.148 0.300+-0.002 +0.087+-0.004 0.0261   0.0188   1.05
+    gb:G0_G1_GO_G2     0.257 0.576+-0.011 +0.276+-0.012 0.0628   0.0367   1.27
+ gb:G0_G1_GO_G2_G3     0.340 0.645+-0.004 +0.069+-0.014 0.0935   0.0308   1.16
+          gb:G2_G3     0.290 0.613+-0.011               0.0707      NaN   1.05
+             lr:G0     0.008 0.056+-0.011               0.0012      NaN   1.02
+          lr:G0_G1     0.028 0.105+-0.015 +0.050+-0.004 0.0017   0.0005   1.05
+       lr:G0_G1_GO     0.090 0.181+-0.013 +0.076+-0.005 0.0068   0.0051   1.09
+    lr:G0_G1_GO_G2     0.218 0.516+-0.010 +0.335+-0.023 0.0376   0.0308   1.12
+ lr:G0_G1_GO_G2_G3     0.291 0.582+-0.006 +0.065+-0.011 0.0650   0.0273   1.14
+          lr:G2_G3     0.239 0.571+-0.006               0.0579      NaN   1.06
+   Taxa_model_edat     0.007 0.066+-0.007               0.0008      NaN   1.00
+R1_regla_backblaze     0.092 0.382+-0.011               0.0091      NaN    NaN
+      R2_pujada_7d     0.213 0.501+-0.006               0.0317      NaN    NaN
+2026-12-01 19:44:59 [   51.7 min] E1 all b_7_30 (mean over folds):
+            scorer  rec@0.1%       rec@1%   gain rec@1%     PR  gain PR  calib
+             gb:G0     0.008 0.078+-0.012               0.0032      NaN   0.99
+          gb:G0_G1     0.054 0.162+-0.005 +0.083+-0.007 0.0109   0.0076   1.02
+       gb:G0_G1_GO     0.074 0.198+-0.003 +0.036+-0.003 0.0251   0.0143   1.02
+    gb:G0_G1_GO_G2     0.150 0.469+-0.016 +0.272+-0.019 0.0714   0.0462   1.24
+ gb:G0_G1_GO_G2_G3     0.200 0.516+-0.010 +0.047+-0.007 0.1087   0.0373   1.16
+          gb:G2_G3     0.174 0.505+-0.010               0.0883      NaN   1.03
+             lr:G0     0.008 0.058+-0.011               0.0027      NaN   1.01
+          lr:G0_G1     0.030 0.108+-0.015 +0.051+-0.005 0.0061   0.0034   1.02
+       lr:G0_G1_GO     0.052 0.131+-0.009 +0.023+-0.006 0.0112   0.0051   1.03
+    lr:G0_G1_GO_G2     0.127 0.419+-0.009 +0.287+-0.018 0.0548   0.0436   1.08
+ lr:G0_G1_GO_G2_G3     0.176 0.469+-0.009 +0.050+-0.006 0.0854   0.0306   1.09
+          lr:G2_G3     0.153 0.449+-0.010               0.0735      NaN   1.05
+   Taxa_model_edat     0.007 0.062+-0.008               0.0027      NaN   1.00
+R1_regla_backblaze     0.058 0.324+-0.006               0.0189      NaN    NaN
+      R2_pujada_7d     0.136 0.377+-0.009               0.0414      NaN    NaN
+2026-12-01 19:44:59 [   51.7 min] E1 all b_30_60 (mean over folds):
+            scorer  rec@0.1%       rec@1%   gain rec@1%     PR  gain PR  calib
+             gb:G0     0.009 0.080+-0.018               0.0041      NaN   0.99
+          gb:G0_G1     0.033 0.130+-0.019 +0.050+-0.006 0.0087   0.0045   1.00
+       gb:G0_G1_GO     0.037 0.143+-0.019 +0.013+-0.002 0.0099   0.0012   1.00
+    gb:G0_G1_GO_G2     0.093 0.374+-0.004 +0.232+-0.016 0.0444   0.0345   1.14
+ gb:G0_G1_GO_G2_G3     0.123 0.422+-0.008 +0.048+-0.008 0.0601   0.0157   1.11
+          gb:G2_G3     0.111 0.411+-0.009               0.0524      NaN   1.01
+             lr:G0     0.009 0.064+-0.012               0.0037      NaN   1.00
+          lr:G0_G1     0.020 0.094+-0.015 +0.030+-0.002 0.0059   0.0022   1.01
+       lr:G0_G1_GO     0.024 0.099+-0.012 +0.005+-0.002 0.0063   0.0004   1.02
+    lr:G0_G1_GO_G2     0.075 0.326+-0.005 +0.227+-0.009 0.0323   0.0259   1.06
+ lr:G0_G1_GO_G2_G3     0.104 0.376+-0.003 +0.051+-0.004 0.0478   0.0155   1.08
+          lr:G2_G3     0.095 0.357+-0.011               0.0442      NaN   1.04
+   Taxa_model_edat     0.007 0.065+-0.009               0.0036      NaN   1.00
+R1_regla_backblaze     0.035 0.264+-0.005               0.0154      NaN    NaN
+      R2_pujada_7d     0.093 0.290+-0.004               0.0242      NaN    NaN
+2026-12-01 19:44:59 [   51.7 min] E1 clean_L y_7 (mean over folds):
+            scorer  rec@0.1%       rec@1%   gain rec@1%     PR  gain PR  calib
+             gb:G0     0.035 0.247+-0.032               0.0064      NaN   3.22
+          gb:G0_G1     0.046 0.286+-0.006 +0.040+-0.035 0.0029  -0.0035   3.15
+       gb:G0_G1_GO     0.045 0.283+-0.015 -0.003+-0.012 0.0045   0.0016   2.99
+    gb:G0_G1_GO_G2     0.056 0.294+-0.022 +0.010+-0.007 0.0048   0.0003   1.11
+ gb:G0_G1_GO_G2_G3     0.066 0.297+-0.024 +0.003+-0.003 0.0053   0.0006   1.15
+          gb:G2_G3     0.018 0.148+-0.014               0.0004      NaN   1.03
+             lr:G0     0.026 0.170+-0.033               0.0024      NaN   3.37
+          lr:G0_G1     0.017 0.215+-0.022 +0.045+-0.016 0.0008  -0.0017   3.37
+       lr:G0_G1_GO     0.013 0.129+-0.026 -0.086+-0.007 0.0005  -0.0002   3.33
+    lr:G0_G1_GO_G2     0.022 0.247+-0.046 +0.118+-0.028 0.0010   0.0004   1.58
+ lr:G0_G1_GO_G2_G3     0.018 0.245+-0.034 -0.002+-0.012 0.0009  -0.0000   1.55
+          lr:G2_G3     0.014 0.139+-0.023               0.0004      NaN   1.56
+   Taxa_model_edat     0.023 0.157+-0.019               0.0006      NaN   3.27
+R1_regla_backblaze     0.001 0.010+-0.000               0.0001      NaN    NaN
+      R2_pujada_7d     0.001 0.010+-0.000               0.0001      NaN    NaN
+2026-12-01 19:44:59 [   51.7 min] E1 clean_L y_30 (mean over folds):
+            scorer  rec@0.1%       rec@1%   gain rec@1%     PR  gain PR  calib
+             gb:G0     0.020 0.204+-0.029               0.0048      NaN   2.79
+          gb:G0_G1     0.041 0.234+-0.008 +0.030+-0.024 0.0067   0.0019   2.73
+       gb:G0_G1_GO     0.036 0.236+-0.002 +0.001+-0.009 0.0070   0.0002   2.68
+    gb:G0_G1_GO_G2     0.047 0.251+-0.019 +0.015+-0.017 0.0083   0.0013   1.09
+ gb:G0_G1_GO_G2_G3     0.046 0.264+-0.018 +0.013+-0.004 0.0090   0.0007   1.10
+          gb:G2_G3     0.025 0.144+-0.008               0.0021      NaN   1.02
+             lr:G0     0.022 0.155+-0.031               0.0034      NaN   2.90
+          lr:G0_G1     0.014 0.211+-0.017 +0.055+-0.014 0.0039   0.0005   2.85
+       lr:G0_G1_GO     0.013 0.158+-0.022 -0.053+-0.006 0.0028  -0.0011   2.83
+    lr:G0_G1_GO_G2     0.016 0.211+-0.025 +0.053+-0.006 0.0040   0.0012   1.39
+ lr:G0_G1_GO_G2_G3     0.015 0.208+-0.021 -0.003+-0.008 0.0041   0.0000   1.39
+          lr:G2_G3     0.015 0.134+-0.011               0.0019      NaN   1.39
+   Taxa_model_edat     0.021 0.158+-0.026               0.0028      NaN   2.84
+R1_regla_backblaze     0.001 0.010+-0.000               0.0004      NaN    NaN
+      R2_pujada_7d     0.001 0.010+-0.000               0.0004      NaN    NaN
+2026-12-01 19:44:59 [   51.7 min] E1 clean_L y_60 (mean over folds):
+            scorer  rec@0.1%       rec@1%   gain rec@1%     PR  gain PR  calib
+             gb:G0     0.018 0.189+-0.022               0.0076      NaN   2.49
+          gb:G0_G1     0.032 0.214+-0.011 +0.026+-0.017 0.0114   0.0038   2.45
+       gb:G0_G1_GO     0.031 0.214+-0.013 -0.001+-0.010 0.0115   0.0001   2.43
+    gb:G0_G1_GO_G2     0.033 0.222+-0.013 +0.008+-0.005 0.0133   0.0019   1.07
+ gb:G0_G1_GO_G2_G3     0.036 0.223+-0.014 +0.001+-0.003 0.0146   0.0012   1.07
+          gb:G2_G3     0.013 0.125+-0.008               0.0037      NaN   1.03
+             lr:G0     0.021 0.147+-0.030               0.0070      NaN   2.57
+          lr:G0_G1     0.014 0.188+-0.022 +0.040+-0.008 0.0074   0.0003   2.54
+       lr:G0_G1_GO     0.011 0.162+-0.025 -0.026+-0.003 0.0061  -0.0012   2.53
+    lr:G0_G1_GO_G2     0.013 0.192+-0.026 +0.030+-0.006 0.0077   0.0016   1.33
+ lr:G0_G1_GO_G2_G3     0.013 0.191+-0.024 -0.001+-0.002 0.0079   0.0002   1.32
+          lr:G2_G3     0.012 0.124+-0.008               0.0036      NaN   1.33
+   Taxa_model_edat     0.019 0.153+-0.025               0.0057      NaN   2.54
+R1_regla_backblaze     0.001 0.010+-0.000               0.0009      NaN    NaN
+      R2_pujada_7d     0.001 0.010+-0.000               0.0009      NaN    NaN
+2026-12-01 19:44:59 [   51.7 min] E1 clean_L b_0_7 (mean over folds):
+            scorer  rec@0.1%       rec@1%   gain rec@1%     PR  gain PR  calib
+             gb:G0     0.035 0.247+-0.032               0.0064      NaN   3.22
+          gb:G0_G1     0.046 0.286+-0.006 +0.040+-0.035 0.0029  -0.0035   3.15
+       gb:G0_G1_GO     0.045 0.283+-0.015 -0.003+-0.012 0.0045   0.0016   2.99
+    gb:G0_G1_GO_G2     0.056 0.294+-0.022 +0.010+-0.007 0.0048   0.0003   1.11
+ gb:G0_G1_GO_G2_G3     0.066 0.297+-0.024 +0.003+-0.003 0.0053   0.0006   1.15
+          gb:G2_G3     0.018 0.148+-0.014               0.0004      NaN   1.03
+             lr:G0     0.026 0.170+-0.033               0.0024      NaN   3.37
+          lr:G0_G1     0.017 0.215+-0.022 +0.045+-0.016 0.0008  -0.0017   3.37
+       lr:G0_G1_GO     0.013 0.129+-0.026 -0.086+-0.007 0.0005  -0.0002   3.33
+    lr:G0_G1_GO_G2     0.022 0.247+-0.046 +0.118+-0.028 0.0010   0.0004   1.58
+ lr:G0_G1_GO_G2_G3     0.018 0.245+-0.034 -0.002+-0.012 0.0009  -0.0000   1.55
+          lr:G2_G3     0.014 0.139+-0.023               0.0004      NaN   1.56
+   Taxa_model_edat     0.023 0.157+-0.019               0.0006      NaN   3.27
+R1_regla_backblaze     0.001 0.010+-0.000               0.0001      NaN    NaN
+      R2_pujada_7d     0.001 0.010+-0.000               0.0001      NaN    NaN
+2026-12-01 19:44:59 [   51.7 min] E1 clean_L b_7_30 (mean over folds):
+            scorer  rec@0.1%       rec@1%   gain rec@1%     PR  gain PR  calib
+             gb:G0     0.019 0.198+-0.023               0.0028      NaN   2.68
+          gb:G0_G1     0.036 0.221+-0.010 +0.023+-0.023 0.0045   0.0018   2.63
+       gb:G0_G1_GO     0.033 0.226+-0.003 +0.005+-0.013 0.0047   0.0001   2.59
+    gb:G0_G1_GO_G2     0.045 0.241+-0.018 +0.015+-0.019 0.0055   0.0008   1.08
+ gb:G0_G1_GO_G2_G3     0.042 0.250+-0.013 +0.009+-0.005 0.0057   0.0002   1.08
+          gb:G2_G3     0.025 0.140+-0.008               0.0016      NaN   1.01
+             lr:G0     0.022 0.148+-0.029               0.0025      NaN   2.77
+          lr:G0_G1     0.013 0.203+-0.016 +0.054+-0.015 0.0031   0.0006   2.72
+       lr:G0_G1_GO     0.015 0.160+-0.019 -0.043+-0.003 0.0023  -0.0008   2.72
+    lr:G0_G1_GO_G2     0.014 0.204+-0.023 +0.044+-0.006 0.0030   0.0008   1.35
+ lr:G0_G1_GO_G2_G3     0.013 0.199+-0.017 -0.005+-0.009 0.0031   0.0001   1.35
+          lr:G2_G3     0.015 0.128+-0.009               0.0015      NaN   1.35
+   Taxa_model_edat     0.020 0.158+-0.024               0.0022      NaN   2.72
+R1_regla_backblaze     0.001 0.010+-0.000               0.0003      NaN    NaN
+      R2_pujada_7d     0.001 0.010+-0.000               0.0003      NaN    NaN
+2026-12-01 19:44:59 [   51.7 min] E1 clean_L b_30_60 (mean over folds):
+            scorer  rec@0.1%       rec@1%   gain rec@1%     PR  gain PR  calib
+             gb:G0     0.019 0.179+-0.024               0.0037      NaN   2.24
+          gb:G0_G1     0.030 0.194+-0.028 +0.016+-0.017 0.0056   0.0019   2.21
+       gb:G0_G1_GO     0.029 0.200+-0.024 +0.006+-0.012 0.0055  -0.0001   2.21
+    gb:G0_G1_GO_G2     0.025 0.202+-0.017 +0.002+-0.007 0.0062   0.0007   1.05
+ gb:G0_G1_GO_G2_G3     0.032 0.203+-0.019 +0.001+-0.005 0.0068   0.0006   1.05
+          gb:G2_G3     0.011 0.117+-0.011               0.0019      NaN   1.02
+             lr:G0     0.020 0.138+-0.029               0.0034      NaN   2.29
+          lr:G0_G1     0.011 0.167+-0.022 +0.029+-0.013 0.0034   0.0000   2.28
+       lr:G0_G1_GO     0.011 0.155+-0.025 -0.012+-0.003 0.0032  -0.0002   2.28
+    lr:G0_G1_GO_G2     0.014 0.177+-0.023 +0.023+-0.015 0.0038   0.0006   1.26
+ lr:G0_G1_GO_G2_G3     0.014 0.181+-0.027 +0.004+-0.004 0.0038   0.0001   1.26
+          lr:G2_G3     0.011 0.115+-0.009               0.0018      NaN   1.26
+   Taxa_model_edat     0.018 0.148+-0.023               0.0029      NaN   2.28
+R1_regla_backblaze     0.001 0.010+-0.000               0.0005      NaN    NaN
+      R2_pujada_7d     0.001 0.010+-0.000               0.0005      NaN    NaN
+2026-12-01 19:46:26 [   53.2 min] pooled all y_7: 12832864 rows, 344790 drives, 15 scorers, bootstrap 1000 in 87s, RSS 4.74 GB
+2026-12-01 19:47:49 [   54.6 min] pooled all y_30: 11809571 rows, 343218 drives, 15 scorers, bootstrap 1000 in 83s, RSS 4.78 GB
+2026-12-01 19:49:10 [   55.9 min] pooled all y_60: 10472176 rows, 332046 drives, 15 scorers, bootstrap 1000 in 80s, RSS 4.75 GB
+2026-12-01 19:50:29 [   57.2 min] pooled all b_7_30: 11806433 rows, 343141 drives, 15 scorers, bootstrap 1000 in 79s, RSS 4.74 GB
+2026-12-01 19:51:40 [   58.4 min] pooled all b_30_60: 10459793 rows, 331627 drives, 15 scorers, bootstrap 1000 in 71s, RSS 4.65 GB
+2026-12-01 19:52:51 [   59.6 min] pooled clean_L y_7: 11866483 rows, 322988 drives, 15 scorers, bootstrap 1000 in 70s, RSS 4.72 GB
+2026-12-01 19:54:05 [   60.8 min] pooled clean_L y_30: 10923135 rows, 321406 drives, 15 scorers, bootstrap 1000 in 74s, RSS 4.65 GB
+2026-12-01 19:55:13 [   62.0 min] pooled clean_L y_60: 9689946 rows, 310318 drives, 15 scorers, bootstrap 1000 in 69s, RSS 4.62 GB
+2026-12-01 19:56:23 [   63.1 min] pooled clean_L b_7_30: 10922298 rows, 321381 drives, 15 scorers, bootstrap 1000 in 70s, RSS 4.66 GB
+2026-12-01 19:57:26 [   64.2 min] pooled clean_L b_30_60: 9686119 rows, 310193 drives, 15 scorers, bootstrap 1000 in 63s, RSS 4.62 GB
+2026-12-01 19:57:26 [   64.2 min] contrasts all y_30:
+                     contrast    metric  fold_mean_diff  fold_sd_diff  pooled_estimate  ci_low  ci_high
+                  gb:G0_G1-G0 recall@1%          0.0942        0.0078           0.0959  0.0846   0.1068
+                  gb:G0_G1-G0    pr_auc          0.0117        0.0026           0.0115  0.0093   0.0141
+            gb:G0_G1_GO-G0_G1 recall@1%          0.0457        0.0053           0.0448  0.0382   0.0522
+            gb:G0_G1_GO-G0_G1    pr_auc          0.0241        0.0022           0.0237  0.0198   0.0276
+      gb:G0_G1_GO_G2-G0_G1_GO recall@1%          0.2770        0.0147           0.2767  0.2595   0.2939
+      gb:G0_G1_GO_G2-G0_G1_GO    pr_auc          0.0726        0.0151           0.0688  0.0617   0.0768
+gb:G0_G1_GO_G2_G3-G0_G1_GO_G2 recall@1%          0.0514        0.0036           0.0520  0.0425   0.0607
+gb:G0_G1_GO_G2_G3-G0_G1_GO_G2    pr_auc          0.0538        0.0055           0.0561  0.0488   0.0628
+        gb:G0-Taxa_model_edat recall@1%          0.0138        0.0047           0.0119  0.0067   0.0167
+        gb:G0-Taxa_model_edat    pr_auc          0.0010        0.0004           0.0008  0.0005   0.0012
+   gb:G0_G1_GO_G2_G3-G0_G1_GO recall@1%          0.3284        0.0113           0.3288  0.3123   0.3455
+   gb:G0_G1_GO_G2_G3-G0_G1_GO    pr_auc          0.1264        0.0164           0.1249  0.1156   0.1346
+      gb:G0_G1_GO_G2_G3-G2_G3 recall@1%          0.0150        0.0054           0.0142  0.0070   0.0211
+      gb:G0_G1_GO_G2_G3-G2_G3    pr_auc          0.0289        0.0095           0.0271  0.0212   0.0337
+        gb:G2_G3-R2_pujada_7d recall@1%          0.1249        0.0042           0.1249  0.1161   0.1343
+        gb:G2_G3-R2_pujada_7d    pr_auc          0.0738        0.0020           0.0732  0.0668   0.0795
+                  lr:G0_G1-G0 recall@1%          0.0528        0.0048           0.0513  0.0435   0.0592
+                  lr:G0_G1-G0    pr_auc          0.0044        0.0012           0.0042  0.0032   0.0055
+            lr:G0_G1_GO-G0_G1 recall@1%          0.0300        0.0039           0.0294  0.0218   0.0370
+            lr:G0_G1_GO-G0_G1    pr_auc          0.0075        0.0021           0.0067  0.0051   0.0086
+      lr:G0_G1_GO_G2-G0_G1_GO recall@1%          0.2968        0.0235           0.2964  0.2800   0.3124
+      lr:G0_G1_GO_G2-G0_G1_GO    pr_auc          0.0654        0.0050           0.0619  0.0558   0.0700
+lr:G0_G1_GO_G2_G3-G0_G1_GO_G2 recall@1%          0.0541        0.0057           0.0544  0.0469   0.0619
+lr:G0_G1_GO_G2_G3-G0_G1_GO_G2    pr_auc          0.0450        0.0064           0.0447  0.0394   0.0509
+        lr:G0-Taxa_model_edat recall@1%         -0.0053        0.0026          -0.0034 -0.0085   0.0016
+        lr:G0-Taxa_model_edat    pr_auc         -0.0000        0.0001          -0.0001 -0.0002   0.0000
+   lr:G0_G1_GO_G2_G3-G0_G1_GO recall@1%          0.3509        0.0211           0.3508  0.3337   0.3668
+   lr:G0_G1_GO_G2_G3-G0_G1_GO    pr_auc          0.1103        0.0065           0.1066  0.0971   0.1186
+      lr:G0_G1_GO_G2_G3-G2_G3 recall@1%          0.0169        0.0039           0.0180  0.0124   0.0237
+      lr:G0_G1_GO_G2_G3-G2_G3    pr_auc          0.0153        0.0096           0.0113  0.0040   0.0200
+        lr:G2_G3-R2_pujada_7d recall@1%          0.0691        0.0033           0.0678  0.0576   0.0788
+        lr:G2_G3-R2_pujada_7d    pr_auc          0.0463        0.0015           0.0456  0.0405   0.0513
+2026-12-01 19:57:26 [   64.2 min] contrasts clean_L y_30:
+                     contrast    metric  fold_mean_diff  fold_sd_diff  pooled_estimate  ci_low  ci_high
+                  gb:G0_G1-G0 recall@1%          0.0301        0.0242           0.0299  0.0110   0.0498
+                  gb:G0_G1-G0    pr_auc          0.0019        0.0025           0.0023  0.0012   0.0034
+            gb:G0_G1_GO-G0_G1 recall@1%          0.0011        0.0094           0.0023 -0.0065   0.0106
+            gb:G0_G1_GO-G0_G1    pr_auc          0.0002        0.0006           0.0003 -0.0007   0.0016
+      gb:G0_G1_GO_G2-G0_G1_GO recall@1%          0.0151        0.0174           0.0136  0.0002   0.0268
+      gb:G0_G1_GO_G2-G0_G1_GO    pr_auc          0.0013        0.0014           0.0010 -0.0003   0.0023
+gb:G0_G1_GO_G2_G3-G0_G1_GO_G2 recall@1%          0.0132        0.0038           0.0149  0.0059   0.0237
+gb:G0_G1_GO_G2_G3-G0_G1_GO_G2    pr_auc          0.0007        0.0012           0.0000 -0.0006   0.0007
+        gb:G0-Taxa_model_edat recall@1%          0.0461        0.0216           0.0489  0.0343   0.0635
+        gb:G0-Taxa_model_edat    pr_auc          0.0020        0.0010           0.0014  0.0006   0.0029
+   gb:G0_G1_GO_G2_G3-G0_G1_GO recall@1%          0.0283        0.0172           0.0285  0.0136   0.0438
+   gb:G0_G1_GO_G2_G3-G0_G1_GO    pr_auc          0.0020        0.0004           0.0011 -0.0004   0.0025
+      gb:G0_G1_GO_G2_G3-G2_G3 recall@1%          0.1197        0.0106           0.1245  0.1034   0.1447
+      gb:G0_G1_GO_G2_G3-G2_G3    pr_auc          0.0069        0.0015           0.0056  0.0043   0.0072
+        gb:G2_G3-R2_pujada_7d recall@1%          0.1341        0.0085           0.1290  0.1102   0.1492
+        gb:G2_G3-R2_pujada_7d    pr_auc          0.0017        0.0002           0.0017  0.0014   0.0021
+                  lr:G0_G1-G0 recall@1%          0.0553        0.0144           0.0467  0.0308   0.0631
+                  lr:G0_G1-G0    pr_auc          0.0005        0.0004           0.0005  0.0000   0.0011
+            lr:G0_G1_GO-G0_G1 recall@1%         -0.0528        0.0056          -0.0525 -0.0669  -0.0384
+            lr:G0_G1_GO-G0_G1    pr_auc         -0.0011        0.0007          -0.0008 -0.0013  -0.0006
+      lr:G0_G1_GO_G2-G0_G1_GO recall@1%          0.0533        0.0055           0.0552  0.0377   0.0733
+      lr:G0_G1_GO_G2-G0_G1_GO    pr_auc          0.0012        0.0003           0.0012  0.0009   0.0015
+lr:G0_G1_GO_G2_G3-G0_G1_GO_G2 recall@1%         -0.0030        0.0078          -0.0068 -0.0122  -0.0014
+lr:G0_G1_GO_G2_G3-G0_G1_GO_G2    pr_auc          0.0000        0.0001           0.0000 -0.0000   0.0001
+        lr:G0-Taxa_model_edat recall@1%         -0.0028        0.0151           0.0129  0.0025   0.0228
+        lr:G0-Taxa_model_edat    pr_auc          0.0006        0.0004           0.0005  0.0002   0.0009
+   lr:G0_G1_GO_G2_G3-G0_G1_GO recall@1%          0.0503        0.0104           0.0484  0.0317   0.0657
+   lr:G0_G1_GO_G2_G3-G0_G1_GO    pr_auc          0.0013        0.0003           0.0012  0.0009   0.0015
+      lr:G0_G1_GO_G2_G3-G2_G3 recall@1%          0.0746        0.0101           0.0789  0.0600   0.0985
+      lr:G0_G1_GO_G2_G3-G2_G3    pr_auc          0.0022        0.0004           0.0021  0.0017   0.0026
+        lr:G2_G3-R2_pujada_7d recall@1%          0.1236        0.0114           0.1206  0.1019   0.1395
+        lr:G2_G3-R2_pujada_7d    pr_auc          0.0015        0.0002           0.0015  0.0012   0.0018
+2026-12-01 19:57:26 [   64.2 min] E2 clean failures (recall with the global 1 % budget):
+            scorer  target  recall@1%_all  n_pos_clean_L  recall@1%_clean_L  n_pos_clean_failure  recall@1%_clean_failure
+             gb:G0     y_7          0.087            929              0.235                  818                    0.263
+          gb:G0_G1     y_7          0.210            929              0.254                  818                    0.281
+       gb:G0_G1_GO     y_7          0.297            929              0.248                  818                    0.270
+    gb:G0_G1_GO_G2     y_7          0.575            929              0.044                  818                    0.059
+ gb:G0_G1_GO_G2_G3     y_7          0.639            929              0.107                  818                    0.129
+          gb:G2_G3     y_7          0.612            929              0.000                  818                    0.010
+             lr:G0     y_7          0.060            929              0.183                  818                    0.207
+          lr:G0_G1     y_7          0.103            929              0.178                  818                    0.200
+       lr:G0_G1_GO     y_7          0.183            929              0.098                  818                    0.106
+    lr:G0_G1_GO_G2     y_7          0.518            929              0.008                  818                    0.016
+ lr:G0_G1_GO_G2_G3     y_7          0.581            929              0.015                  818                    0.024
+          lr:G2_G3     y_7          0.570            929              0.000                  818                    0.007
+   Taxa_model_edat     y_7          0.065            929              0.148                  818                    0.166
+R1_regla_backblaze     y_7          0.382            929              0.000                  818                    0.009
+      R2_pujada_7d     y_7          0.501            929              0.003                  818                    0.013
+             gb:G0    y_30          0.076           4382              0.185                 3244                    0.245
+          gb:G0_G1    y_30          0.172           4382              0.208                 3244                    0.259
+       gb:G0_G1_GO    y_30          0.217           4382              0.204                 3244                    0.248
+    gb:G0_G1_GO_G2    y_30          0.493           4382              0.028                 3244                    0.042
+ gb:G0_G1_GO_G2_G3    y_30          0.545           4382              0.053                 3244                    0.078
+          gb:G2_G3    y_30          0.531           4382              0.000                 3244                    0.007
+             lr:G0    y_30          0.060           4382              0.164                 3244                    0.218
+          lr:G0_G1    y_30          0.112           4382              0.187                 3244                    0.239
+       lr:G0_G1_GO    y_30          0.141           4382              0.136                 3244                    0.167
+    lr:G0_G1_GO_G2    y_30          0.438           4382              0.001                 3244                    0.007
+ lr:G0_G1_GO_G2_G3    y_30          0.492           4382              0.004                 3244                    0.013
+          lr:G2_G3    y_30          0.474           4382              0.000                 3244                    0.006
+   Taxa_model_edat    y_30          0.064           4382              0.149                 3244                    0.197
+R1_regla_backblaze    y_30          0.336           4382              0.000                 3244                    0.007
+      R2_pujada_7d    y_30          0.406           4382              0.003                 3244                    0.009
+             gb:G0    y_60          0.075           8582              0.171                 5701                    0.250
+          gb:G0_G1    y_60          0.152           8582              0.194                 5701                    0.258
+       gb:G0_G1_GO    y_60          0.178           8582              0.188                 5701                    0.246
+    gb:G0_G1_GO_G2    y_60          0.433           8582              0.008                 5701                    0.015
+ gb:G0_G1_GO_G2_G3    y_60          0.484           8582              0.035                 5701                    0.057
+          gb:G2_G3    y_60          0.472           8582              0.000                 5701                    0.005
+             lr:G0    y_60          0.066           8582              0.157                 5701                    0.232
+          lr:G0_G1    y_60          0.102           8582              0.167                 5701                    0.236
+       lr:G0_G1_GO    y_60          0.117           8582              0.145                 5701                    0.202
+    lr:G0_G1_GO_G2    y_60          0.377           8582              0.001                 5701                    0.005
+ lr:G0_G1_GO_G2_G3    y_60          0.431           8582              0.001                 5701                    0.007
+          lr:G2_G3    y_60          0.411           8582              0.000                 5701                    0.004
+   Taxa_model_edat    y_60          0.064           8582              0.138                 5701                    0.204
+R1_regla_backblaze    y_60          0.298           8582              0.000                 5701                    0.006
+      R2_pujada_7d    y_60          0.350           8582              0.003                 5701                    0.008
+             gb:G0   b_0_7          0.087            929              0.235                  818                    0.263
+          gb:G0_G1   b_0_7          0.210            929              0.254                  818                    0.281
+       gb:G0_G1_GO   b_0_7          0.297            929              0.248                  818                    0.270
+    gb:G0_G1_GO_G2   b_0_7          0.575            929              0.044                  818                    0.059
+ gb:G0_G1_GO_G2_G3   b_0_7          0.639            929              0.107                  818                    0.129
+          gb:G2_G3   b_0_7          0.612            929              0.000                  818                    0.010
+             lr:G0   b_0_7          0.060            929              0.183                  818                    0.207
+          lr:G0_G1   b_0_7          0.103            929              0.178                  818                    0.200
+       lr:G0_G1_GO   b_0_7          0.183            929              0.098                  818                    0.106
+    lr:G0_G1_GO_G2   b_0_7          0.518            929              0.008                  818                    0.016
+ lr:G0_G1_GO_G2_G3   b_0_7          0.581            929              0.015                  818                    0.024
+          lr:G2_G3   b_0_7          0.570            929              0.000                  818                    0.007
+   Taxa_model_edat   b_0_7          0.065            929              0.148                  818                    0.166
+R1_regla_backblaze   b_0_7          0.382            929              0.000                  818                    0.009
+      R2_pujada_7d   b_0_7          0.501            929              0.003                  818                    0.013
+             gb:G0  b_7_30          0.077           3545              0.188                 2511                    0.260
+          gb:G0_G1  b_7_30          0.162           3545              0.199                 2511                    0.254
+       gb:G0_G1_GO  b_7_30          0.196           3545              0.196                 2511                    0.242
+    gb:G0_G1_GO_G2  b_7_30          0.467           3545              0.032                 2511                    0.047
+ gb:G0_G1_GO_G2_G3  b_7_30          0.518           3545              0.050                 2511                    0.078
+          gb:G2_G3  b_7_30          0.505           3545              0.000                 2511                    0.007
+             lr:G0  b_7_30          0.060           3545              0.155                 2511                    0.215
+          lr:G0_G1  b_7_30          0.111           3545              0.186                 2511                    0.247
+       lr:G0_G1_GO  b_7_30          0.131           3545              0.142                 2511                    0.179
+    lr:G0_G1_GO_G2  b_7_30          0.418           3545              0.001                 2511                    0.007
+ lr:G0_G1_GO_G2_G3  b_7_30          0.470           3545              0.003                 2511                    0.013
+          lr:G2_G3  b_7_30          0.447           3545              0.000                 2511                    0.006
+   Taxa_model_edat  b_7_30          0.062           3545              0.141                 2511                    0.195
+R1_regla_backblaze  b_7_30          0.324           3545              0.000                 2511                    0.007
+      R2_pujada_7d  b_7_30          0.378           3545              0.003                 2511                    0.009
+             gb:G0 b_30_60          0.079           4755              0.169                 2925                    0.268
+          gb:G0_G1 b_30_60          0.129           4755              0.182                 2925                    0.257
+       gb:G0_G1_GO b_30_60          0.142           4755              0.181                 2925                    0.250
+    gb:G0_G1_GO_G2 b_30_60          0.372           4755              0.007                 2925                    0.014
+ gb:G0_G1_GO_G2_G3 b_30_60          0.421           4755              0.035                 2925                    0.061
+          gb:G2_G3 b_30_60          0.410           4755              0.000                 2925                    0.003
+             lr:G0 b_30_60          0.068           4755              0.147                 2925                    0.234
+          lr:G0_G1 b_30_60          0.094           4755              0.152                 2925                    0.233
+       lr:G0_G1_GO b_30_60          0.098           4755              0.138                 2925                    0.211
+    lr:G0_G1_GO_G2 b_30_60          0.323           4755              0.001                 2925                    0.003
+ lr:G0_G1_GO_G2_G3 b_30_60          0.376           4755              0.002                 2925                    0.005
+          lr:G2_G3 b_30_60          0.356           4755              0.000                 2925                    0.001
+   Taxa_model_edat b_30_60          0.062           4755              0.130                 2925                    0.207
+R1_regla_backblaze b_30_60          0.264           4755              0.000                 2925                    0.004
+      R2_pujada_7d b_30_60          0.290           4755              0.004                 2925                    0.007
+2026-12-01 19:57:26 [   64.2 min] done, peak RSS 8.8 GB
