@@ -27,3 +27,6 @@ __pycache__/
 
 # Memòria cau de marimo.
 __marimo__/
+
+# Models refets pels notebooks (notebooks/08_interpretabilitat.py): grans, es tornen a generar.
+dataset/backblaze/out/models/
