@@ -70,7 +70,22 @@ def _(mo):
 
     **Les xifres dels comentaris escrits a mà corresponen a l'execució de l'1-12-2026.** Les taules i
     figures es recalculen, però si es torna a executar `test_eval.py` cal revisar el text.
+
+    **Random forest (bloc 3):** s'afegeix amb `test_eval.py ... --models gb,lr,rf` sobre el mateix
+    `out/test/` (GB i logística no es tornen a ajustar). **Només formulació b1** (franges i
+    acumulat), per limitar el temps: no hi ha «RF · a». Quan hi és, surt a les taules i figures; els
+    comentaris escrits a mà només parlen de GB i logística.
     """)
+    return
+
+
+@app.cell
+def _(HAS_RF, mo):
+    mo.callout(mo.md("Hi ha resultats del **random forest** al test: surt a les taules i figures."),
+               kind="success") if HAS_RF else mo.callout(mo.md(
+        "**Encara no hi ha resultats del random forest** a `out/test/` (cal executar "
+        "`cv_models.py --models rf` i després `test_eval.py --models gb,lr,rf` al homelab). "
+        "El notebook mostra només GB, logística i les regles."), kind="warn")
     return
 
 
@@ -98,10 +113,16 @@ def _(Path, json, mo, pd):
     TARGET_LABEL = {"y_7": "Falla en ≤ 7 dies", "y_30": "Falla en ≤ 30 dies",
                     "y_60": "Falla en ≤ 60 dies"}
     SCORER_LABEL = {"gb_a": "GB · a", "gb_b1": "GB · b1", "lr_a": "Logística · a",
-                    "lr_b1": "Logística · b1", "R1_regla_backblaze": "R1 · comptadors > 0",
+                    "lr_b1": "Logística · b1", "rf_b1": "RF · b1",
+                    "R1_regla_backblaze": "R1 · comptadors > 0",
                     "R2_pujada_7d": "R2 · pujada en 7 dies", "R3_suma_log1p": "R3 · suma log1p",
                     "Taxa_model_edat": "Taxa per model i edat"}
-    SCORERS = list(SCORER_LABEL)
+    MODEL_NAME = {"gb": "GB", "lr": "Logística", "rf": "Random forest"}
+    # rf is added later (test_eval.py --models gb,lr,rf on the same out dir): optional everywhere
+    # rf only has formulation b1 (bands): rf_b1, never rf_a
+    HAS_RF = bool((metrics.scorer == "rf_b1").any())
+    MODELS = ["gb", "lr"] + (["rf"] if HAS_RF else [])
+    SCORERS = [_s for _s in SCORER_LABEL if (metrics.scorer == _s).any()]
     # Segments with fewer positive drives than this are flagged as "few positives" in the tables
     # (the script only skips the bootstrap below 20 positive drives).
     FEW_POS_DRIVES = 100
@@ -110,7 +131,10 @@ def _(Path, json, mo, pd):
         CV,
         FEW_POS_DRIVES,
         H,
+        HAS_RF,
         HORIZONS,
+        MODELS,
+        MODEL_NAME,
         SCORERS,
         SCORER_LABEL,
         SEGMENTS,
@@ -133,7 +157,7 @@ def _(Path, json, mo, pd):
 @app.cell
 def _(plt):
     # Same palette and rcParams as notebook 05: GB blue, logistic aqua, rules in neutral inks.
-    COLOR = {"gb": "#2a78d6", "lr": "#1baf7a", "accent": "#eb6834",
+    COLOR = {"gb": "#2a78d6", "lr": "#1baf7a", "rf": "#8a5cd6", "accent": "#eb6834",
              "R1_regla_backblaze": "#8a8984", "R2_pujada_7d": "#0b0b0b"}
     INK, INK2, MUTED, GRID = "#0b0b0b", "#52514e", "#8a8984", "#e4e3df"
     SURFACE = "#fcfcfb"
@@ -400,7 +424,9 @@ def _(FEW_POS_DRIVES, HORIZONS, SEGMENTS, SEGMENT_LABEL, boot, mo, pd, with_ci):
     _names = {"gb_a-lr_a": "GB − logística (a)", "gb_b1-lr_b1": "GB − logística (b1)",
               "gb_a-best_baseline": "GB a − millor regla", "gb_b1-best_baseline": "GB b1 − millor regla",
               "lr_b1-best_baseline": "Logística b1 − millor regla",
-              "gb_b1-gb_a": "GB b1 − GB a", "lr_b1-lr_a": "Logística b1 − logística a"}
+              "gb_b1-gb_a": "GB b1 − GB a", "lr_b1-lr_a": "Logística b1 − logística a",
+              # random forest (only when test_eval.py was run with rf; bands / b1 only)
+              "gb_b1-rf_b1": "GB − RF (b1)", "rf_b1-best_baseline": "RF b1 − millor regla"}
     _tabs = {}
     diff_tables = {}
     for _s in SEGMENTS:
@@ -417,7 +443,8 @@ def _(FEW_POS_DRIVES, HORIZONS, SEGMENTS, SEGMENT_LABEL, boot, mo, pd, with_ci):
                     _row[f"Δ {_ml} (punts) [IC 95 %]"] = with_ci(_r.estimate, _r.ci_low, _r.ci_high, 1, 100)
                     _row[f"IC exclou 0 ({_ml})"] = ("sí" if (_r.ci_low > 0 or _r.ci_high < 0) else "no")
                     _row["discs positius"] = int(_r.n_pos_drives)
-                _rows.append(_row)
+                if len(_row) > 2:   # comparisons absent from this run (e.g. no rf) are left out
+                    _rows.append(_row)
         _t = pd.DataFrame(_rows)
         diff_tables[_s] = _t
         _few = _t["discs positius"].min() < FEW_POS_DRIVES
@@ -469,7 +496,7 @@ def _(mo):
 
 
 @app.cell
-def _(H, TEST, np, pq):
+def _(H, HAS_RF, TEST, np, pq):
     def _read(name, cols):
         return pq.read_table(TEST / name, columns=cols)
 
@@ -477,9 +504,11 @@ def _(H, TEST, np, pq):
     _lr_b1 = _read("test_pred_lr_b1.parquet", ["date"] + [f"cum_{h}" for h in H])
     _gb_a = _read("test_pred_gb_a.parquet", ["date"] + [f"p_{h}" for h in H])
     _base = _read("test_baselines.parquet", ["date", "R1_regla_backblaze", "R2_pujada_7d"])
+    _rf_b1 = (_read("test_pred_rf_b1.parquet", ["date"] + [f"cum_{h}" for h in H])
+              if HAS_RF and (TEST / "test_pred_rf_b1.parquet").exists() else None)
     # every file is written by test_eval.py from the same test-row order; check it on the dates
     _d0 = _gb_b1["date"]
-    for _t in (_lr_b1, _gb_a, _base):
+    for _t in (_lr_b1, _gb_a, _base) + ((_rf_b1,) if _rf_b1 is not None else ()):
         assert _t["date"].equals(_d0)
     _day = (_d0.to_numpy().astype("datetime64[D]") - np.datetime64("2025-01-01")).astype(np.int16)
     test_pred = {"day": _day}
@@ -488,21 +517,25 @@ def _(H, TEST, np, pq):
         test_pred[("gb_b1", _h)] = _gb_b1[f"cum_{_h}"].to_numpy(zero_copy_only=False)
         test_pred[("lr_b1", _h)] = _lr_b1[f"cum_{_h}"].to_numpy(zero_copy_only=False)
         test_pred[("gb_a", _h)] = _gb_a[f"p_{_h}"].to_numpy(zero_copy_only=False)
+        if _rf_b1 is not None:
+            test_pred[("rf_b1", _h)] = _rf_b1[f"cum_{_h}"].to_numpy(zero_copy_only=False)
     for _r in ("R1_regla_backblaze", "R2_pujada_7d"):
         test_pred[_r] = _base[_r].to_numpy(zero_copy_only=False)
-    del _gb_b1, _lr_b1, _gb_a, _base
-    return (test_pred,)
+    budget_scorers = ["gb_b1", "lr_b1"] + (["rf_b1"] if _rf_b1 is not None else []) + [
+        "gb_a", "R1_regla_backblaze", "R2_pujada_7d"]
+    del _gb_b1, _lr_b1, _gb_a, _base, _rf_b1
+    return budget_scorers, test_pred
 
 
 @app.cell
-def _(H, cvm, metrics, np, pd, test_pred):
+def _(H, budget_scorers, cvm, metrics, np, pd, test_pred):
     BUDGETS = list(cvm.BUDGETS)
     _rows = []
     for _h in H:
         _y = test_pred[f"y_{_h}"]
         _k = ~np.isnan(_y)
-        for _sc in ("gb_b1", "lr_b1", "gb_a", "R1_regla_backblaze", "R2_pujada_7d"):
-            _s = test_pred[(_sc, _h)] if _sc[:2] in ("gb", "lr") else test_pred[_sc]
+        for _sc in budget_scorers:
+            _s = test_pred[(_sc, _h)] if _sc[:2] in ("gb", "lr", "rf") else test_pred[_sc]
             _bm = cvm.budget_metrics(_y[_k], _s[_k], test_pred["day"][_k], BUDGETS)
             for _b, _v in _bm.items():
                 _rows.append({"scorer": _sc, "target": f"y_{_h}", "budget_pct": _b,
@@ -511,7 +544,9 @@ def _(H, cvm, metrics, np, pd, test_pred):
     # consistency with test_eval.py (same function, same rows): recall@1 % must match test_metrics.csv
     _chk = budget_test[budget_test.budget_pct == 1.0].merge(
         metrics[metrics.segment == "all"][["scorer", "target", "recall@1%"]], on=["scorer", "target"])
-    assert len(_chk) == 15 and np.allclose(_chk.recall, _chk["recall@1%"], rtol=1e-6), _chk
+    # (the parquet holds float32 probabilities: rounding can merge a few near-ties, hence rtol 1e-4)
+    assert len(_chk) == len(H) * len(budget_scorers) and np.allclose(
+        _chk.recall, _chk["recall@1%"], rtol=1e-4), _chk
     return BUDGETS, budget_test
 
 
@@ -551,7 +586,7 @@ def _(
         budget_axis(_ax)
         _c = _cvb[_cvb.target == _t]
         _ax.plot(_c.budget_pct, _c.recall, "--", color=COLOR["gb"], lw=1.1, alpha=0.8, label="GB b1 · validació creuada")
-        for _sc in ("gb_b1", "lr_b1"):
+        for _sc in [s for s in ("gb_b1", "lr_b1", "rf_b1") if (budget_test.scorer == s).any()]:
             _d = budget_test[(budget_test.scorer == _sc) & (budget_test.target == _t)]
             _ax.plot(_d.budget_pct, _d.recall, "-o", color=COLOR[_sc[:2]], ms=4.5, mec=SURFACE, mew=1,
                      label=SCORER_LABEL[_sc] + " · test")
@@ -563,7 +598,7 @@ def _(
         _ax.set_title(TARGET_LABEL[_t])
         _ax.set_xlabel("% de discs amb alerta per dimecres")
     _axes[0].set_ylabel("recall (fracció de fallades detectades)")
-    _fig.legend(*_axes[0].get_legend_handles_labels(), loc="lower center", ncol=5, bbox_to_anchor=(0.5, -0.05))
+    _fig.legend(*_axes[0].get_legend_handles_labels(), loc="lower center", ncol=6, bbox_to_anchor=(0.5, -0.05))
     _fig.suptitle("Al test, el GB domina a tots els pressupostos i queda per sobre de la seva pròpia validació creuada",
                   x=0.01, ha="left", fontsize=12, fontweight="bold")
     _fig.tight_layout(rect=(0, 0.06, 1, 1))
@@ -621,6 +656,7 @@ def _(mo):
 @app.cell
 def _(
     COLOR,
+    HAS_RF,
     HORIZONS,
     INK2,
     MUTED,
@@ -635,11 +671,13 @@ def _(
 ):
     _fig, _axes = plt.subplots(2, 3, figsize=(14, 7), sharex=True)
     _start = pd.Timestamp("2026-01-21")
+    _rf = (("rf_b1", "-o"),) if HAS_RF else ()
     for _j, _t in enumerate(HORIZONS):
         _ax = _axes[0, _j]
-        for _sc, _st in (("gb_b1", "-o"), ("lr_b1", "-o"), ("R2_pujada_7d", "--D"), ("R1_regla_backblaze", ":s")):
+        for _sc, _st in (("gb_b1", "-o"), ("lr_b1", "-o")) + _rf + (("R2_pujada_7d", "--D"),
+                                                                    ("R1_regla_backblaze", ":s")):
             _d = by_date[(by_date.scorer == _sc) & (by_date.target == _t)].sort_values("date")
-            _col = COLOR[_sc[:2]] if _sc[:2] in ("gb", "lr") else COLOR[_sc]
+            _col = COLOR[_sc[:2]] if _sc[:2] in ("gb", "lr", "rf") else COLOR[_sc]
             _ax.plot(_d.date, _d["recall@1%"], _st, color=_col, ms=4, mec=SURFACE, mew=0.8,
                      lw=2 if _sc == "gb_b1" else 1.3, label=SCORER_LABEL[_sc])
             if _sc == "gb_b1":
@@ -651,9 +689,9 @@ def _(
         _ax.set_title(TARGET_LABEL[_t])
         _ax2 = _axes[1, _j]
         _ax2.axhline(1, color=MUTED, lw=1)
-        for _sc, _st in (("gb_a", "--"), ("gb_b1", "-o"), ("lr_b1", "-o"), ("Taxa_model_edat", ":")):
+        for _sc, _st in (("gb_a", "--"), ("gb_b1", "-o"), ("lr_b1", "-o")) + _rf + (("Taxa_model_edat", ":"),):
             _d = by_date[(by_date.scorer == _sc) & (by_date.target == _t)].sort_values("date")
-            _col = COLOR[_sc[:2]] if _sc[:2] in ("gb", "lr") else INK2
+            _col = COLOR[_sc[:2]] if _sc[:2] in ("gb", "lr", "rf") else INK2
             _ax2.plot(_d.date, _d.calib_ratio, _st, color=_col, ms=4, mec=SURFACE, mew=0.8,
                       lw=2 if _sc == "gb_b1" else 1.2, label=SCORER_LABEL[_sc])
         _ax2.axvline(_start, color=MUTED, lw=1)
@@ -674,10 +712,10 @@ def _(
 
 
 @app.cell
-def _(HORIZONS, SCORER_LABEL, by_date, mo, num, pd):
+def _(HAS_RF, HORIZONS, SCORER_LABEL, by_date, mo, num, pd):
     _rows = []
     for _t in HORIZONS:
-        for _sc in ("gb_b1", "lr_b1", "R2_pujada_7d"):
+        for _sc in ("gb_b1", "lr_b1") + (("rf_b1",) if HAS_RF else ()) + ("R2_pujada_7d",):
             _d = by_date[(by_date.scorer == _sc) & (by_date.target == _t)].sort_values("date")
             _r = _d["recall@1%"]
             _first = _d.date < pd.Timestamp("2026-01-21")
@@ -727,17 +765,20 @@ def _(mo):
 
 
 @app.cell
-def _(HORIZONS, base_sel, cv_summary, metrics, mo, num, pd):
+def _(HORIZONS, MODELS, MODEL_NAME, base_sel, cv_summary, metrics, mo, num, pd):
     _fin = cv_summary[(cv_summary.stage == "final") & cv_summary.target.isin(HORIZONS)]
     _form = {"a": "a", "b1_cum": "b1"}
     _rows = []
     for _t in HORIZONS:
-        for _m in ("gb", "lr"):
+        for _m in MODELS:
             for _f, _fl in _form.items():
-                _cvr = _fin[(_fin.model == _m) & (_fin.formulation == _f) & (_fin.target == _t)].iloc[0]
+                _cvr = _fin[(_fin.model == _m) & (_fin.formulation == _f) & (_fin.target == _t)]
                 _te = metrics[(metrics.segment == "all") & (metrics.scorer == f"{_m}_{_fl}")
-                              & (metrics.target == _t)].iloc[0]
-                _rows.append({"objectiu": _t, "mètode": f"{'GB' if _m == 'gb' else 'Logística'} · {_fl}",
+                              & (metrics.target == _t)]
+                if _cvr.empty or _te.empty:   # rf: no formulation a
+                    continue
+                _cvr, _te = _cvr.iloc[0], _te.iloc[0]
+                _rows.append({"objectiu": _t, "mètode": f"{MODEL_NAME[_m]} · {_fl}",
                               "recall@1 % CV": _cvr["recall@1%"], "recall@1 % test": _te["recall@1%"],
                               "PR-AUC CV": _cvr.pr_auc, "PR-AUC test": _te.pr_auc,
                               "calib. CV": _cvr.calib_ratio, "calib. test": _te.calib_ratio})
@@ -1020,16 +1061,16 @@ def _(mo):
 
 
 @app.cell
-def _(cv_run_info, e4_test, mo, num, pd):
+def _(MODEL_NAME, cv_run_info, e4_test, mo, num, pd):
     _cv = cv_run_info["e4_monotonicity"]
     _rows = []
     for _, _r in e4_test.iterrows():
-        _c = _cv[f"{_r.model}_{_r.formulation}"]
-        _rows.append({"model": "GB" if _r.model == "gb" else "Logística", "formulació": _r.formulation,
+        _c = _cv.get(f"{_r.model}_{_r.formulation}", {})
+        _rows.append({"model": MODEL_NAME[_r.model], "formulació": _r.formulation,
                       "% files que baixen (test)": num(100 * _r.share_rows_decreasing, 2),
                       "% discs amb alguna corba que baixa (test)": num(100 * _r.share_drives_decreasing, 2),
-                      "% files (CV)": num(100 * _c["share_rows_decreasing"], 2),
-                      "% discs (CV)": num(100 * _c["share_drives_decreasing"], 2)})
+                      "% files (CV)": num(100 * _c.get("share_rows_decreasing", float("nan")), 2),
+                      "% discs (CV)": num(100 * _c.get("share_drives_decreasing", float("nan")), 2)})
     mo.ui.table(pd.DataFrame(_rows), selection=None)
     return
 
@@ -1090,21 +1131,21 @@ def _(mo):
 
 
 @app.cell
-def _(HORIZONS, SCORER_LABEL, cv_summary, metrics, mo, num, pd):
+def _(HAS_RF, HORIZONS, SCORER_LABEL, cv_summary, metrics, mo, num, pd):
     _fin = cv_summary[(cv_summary.stage == "final")].set_index(["model", "formulation", "target"])
     _rows = []
     for _t in HORIZONS:
-        for _sc in ("gb_a", "gb_b1", "lr_a", "lr_b1", "Taxa_model_edat"):
+        for _sc in ("gb_a", "gb_b1", "lr_a", "lr_b1") + (("rf_b1",) if HAS_RF else ()) + ("Taxa_model_edat",):
             _m = metrics[(metrics.segment == "all") & (metrics.scorer == _sc) & (metrics.target == _t)].iloc[0]
             _cv = None
-            if _sc[:2] in ("gb", "lr"):
+            if _sc[:2] in ("gb", "lr", "rf"):
                 _f = "a" if _sc.endswith("_a") else "b1_cum"
                 _cv = _fin.loc[(_sc[:2], _f, _t), "calib_ratio"]
             _rows.append({"objectiu": _t, "mètode": SCORER_LABEL[_sc],
                           "prob. mitjana (%)": num(100 * _m.mean_pred, 3), "taxa observada (%)": num(100 * _m.obs_rate, 3),
                           "calib. test": num(_m.calib_ratio, 2), "calib. CV": num(_cv, 2),
                           "fallades previstes / observades": f"{_m.mean_pred * _m.n_eval:,.0f} / {_m.n_pos:,}".replace(",", ".")})
-    mo.ui.table(pd.DataFrame(_rows), selection=None, page_size=15)
+    mo.ui.table(pd.DataFrame(_rows), selection=None, page_size=21)
     return
 
 

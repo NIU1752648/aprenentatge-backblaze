@@ -44,7 +44,22 @@ def _(mo):
 
     El notebook només llegeix `out/cv/` i `out/baselines_dev.csv`. Es pot passar un altre directori
     amb `-- --data <dir>`. Les prediccions fora de fold (`oof_*.parquet`) són opcionals.
+
+    **Random forest (bloc 3):** s'afegeix després amb `cv_models.py --models rf` al mateix directori
+    (`max_features` = sqrt, `min_samples_leaf` ∈ {100, 1000}; 300 arbres, cada arbre amb un 30 % de
+    les files). **Només formulació b1** (franges 0–7, 7–30 i 30–60 dies i acumulat de franges), per
+    limitar el temps d'execució: el RF no té model per horitzó (a). Les taules i figures l'inclouen
+    quan hi és; els comentaris escrits a mà són de l'execució de GB i logística.
     """)
+    return
+
+
+@app.cell
+def _(HAS_RF, mo):
+    mo.callout(mo.md("Hi ha resultats del **random forest** en aquest directori: surt a les taules i figures."),
+               kind="success") if HAS_RF else mo.callout(mo.md(
+        "**Encara no hi ha resultats del random forest** a `out/cv/` (cal executar "
+        "`cv_models.py ... --models rf` al homelab). El notebook mostra només GB i logística."), kind="warn")
     return
 
 
@@ -66,7 +81,10 @@ def _(Path, json, mo, pd):
     TARGET_LABEL = {"y_7": "Falla en ≤ 7 dies", "y_30": "Falla en ≤ 30 dies",
                     "y_60": "Falla en ≤ 60 dies", "b_0_7": "Franja 0–7 dies",
                     "b_7_30": "Franja 7–30 dies", "b_30_60": "Franja 30–60 dies"}
-    MODEL_LABEL = {"gb": "Gradient boosting", "lr": "Logística"}
+    MODEL_LABEL = {"gb": "Gradient boosting", "lr": "Logística", "rf": "Random forest"}
+    # models with results in this cv dir (rf is added later with cv_models.py --models rf)
+    MODELS = [_m for _m in ("gb", "lr", "rf") if _m in best_configs["choices"]]
+    HAS_RF = "rf" in MODELS
     BASELINE_LABEL = {"R1_regla_backblaze": "R1 · comptadors > 0",
                       "R2_pujada_7d": "R2 · pujada en 7 dies",
                       "R3_suma_log1p": "R3 · suma log1p",
@@ -78,7 +96,9 @@ def _(Path, json, mo, pd):
         BUDGETS,
         CV,
         GRID_TARGETS,
+        HAS_RF,
         HORIZONS,
+        MODELS,
         MODEL_LABEL,
         TARGET_LABEL,
         baselines,
@@ -93,8 +113,8 @@ def _(Path, json, mo, pd):
 @app.cell
 def _(plt):
     # Same palette and rcParams as notebook 02 (dataviz reference palette): GB blue, logistic
-    # aqua; rule-based references in neutral inks with their own markers and direct labels.
-    COLOR = {"gb": "#2a78d6", "lr": "#1baf7a", "accent": "#eb6834"}
+    # aqua, random forest violet; rule-based references in neutral inks with their own markers.
+    COLOR = {"gb": "#2a78d6", "lr": "#1baf7a", "rf": "#8a5cd6", "accent": "#eb6834"}
     INK, INK2, MUTED, GRID = "#0b0b0b", "#52514e", "#8a8984", "#e4e3df"
     SURFACE = "#fcfcfb"
     plt.rcParams.update({
@@ -213,7 +233,7 @@ def _(BASELINE_LABEL, HORIZONS, MODEL_LABEL, TARGET_LABEL, baselines, mo, pd, su
 
 
 @app.cell
-def _(HORIZONS, mo, model_vs_rules):
+def _(HAS_RF, HORIZONS, mo, model_vs_rules):
     def _get(h, prefix):
         _d = model_vs_rules[(model_vs_rules.objectiu == h) & model_vs_rules.mètode.str.startswith(prefix)]
         return _d.iloc[0]
@@ -231,6 +251,12 @@ def _(HORIZONS, mo, model_vs_rules):
             f"R2 {_c(_r2['recall@1 %'])} → el GB guanya {_c(_gb['guany (punts)'], 1)} punts a la "
             f"millor regla i {_c(100 * (_gb['recall@1 %'] - _lr['recall@1 %']), 1)} a la logística. "
             f"Amb el 0,1 %: GB {_c(_gb['recall@0,1 %'])} contra R2 {_c(_r2['recall@0,1 %'])}.")
+        if HAS_RF:
+            _rf = _get(_h, "Random forest · b1")
+            _lines.append(
+                f"  - Random forest (b1, acumulat de franges): recall@1 % {_c(_rf['recall@1 %'])}, "
+                f"{_c(_rf['guany (punts)'], 1)} punts sobre la millor regla; GB (a) − RF (b1) = "
+                f"{_c(100 * (_gb['recall@1 %'] - _rf['recall@1 %']), 1)} punts.")
     mo.md("\n".join(_lines))
     return
 
@@ -301,6 +327,7 @@ def _(
     COLOR,
     HORIZONS,
     INK2,
+    MODELS,
     MODEL_LABEL,
     TARGET_LABEL,
     baselines,
@@ -314,10 +341,12 @@ def _(
     for _row, (_targets, _forms) in enumerate(((HORIZONS, ("a", "b1_cum")), (BANDS, ("b1",)))):
         for _ax, _t in zip(_axes[_row], _targets):
             budget_axis(_ax)
-            for _m in ("gb", "lr"):
+            for _m in MODELS:
                 for _f in _forms:
                     _d = budget_stats[(budget_stats.model == _m) & (budget_stats.formulation == _f)
                                       & (budget_stats.target == _t)].sort_values("budget_pct")
+                    if _d.empty:   # e.g. rf has no formulation a
+                        continue
                     _ls = "--" if _f == "b1_cum" else "-"
                     if _f != "b1_cum":
                         _ax.fill_between(_d.budget_pct, _d.recall - _d.recall_sd,
@@ -407,6 +436,7 @@ def _(folds, json, summary):
     grid["min_samples_leaf"] = _p.map(lambda d: d.get("min_samples_leaf"))
     grid["C"] = _p.map(lambda d: d.get("C"))
     grid["penalty"] = _p.map(lambda d: d.get("penalty"))
+    grid["max_features"] = _p.map(lambda d: d.get("max_features"))
     grid_folds = folds[folds.stage == "grid"].copy()
     return grid, grid_folds
 
@@ -487,6 +517,55 @@ def _(COLOR, GRID_TARGETS, INK, MUTED, TARGET_LABEL, best_configs, grid, plt):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
+    **Random forest.** Recall@1 % segons `min_samples_leaf` (100 o 1000 files per fulla), amb
+    `max_features` = sqrt (≈ 6 de 46 variables per partició). 300 arbres fixos, cada un amb un 30 %
+    de les files d'entrenament. Només franges (formulació b1).
+    """)
+    return
+
+
+@app.cell
+def _(COLOR, GRID_TARGETS, HAS_RF, INK, MUTED, TARGET_LABEL, best_configs, grid, mo, plt):
+    mo.stop(not HAS_RF, mo.md("_Encara no hi ha resultats del random forest._"))
+    _targets = [t for t in GRID_TARGETS if t in best_configs["choices"]["rf"]]
+    _fig, _axes = plt.subplots(1, len(_targets), figsize=(3 * len(_targets) + 1, 3.6), squeeze=False)
+    _axes = _axes[0]
+    _leaves = [100, 1000]
+    _mfs = [v for v in ("sqrt", 0.3) if (grid[grid.model == "rf"].max_features.astype(str) == str(v)).any()]
+    for _ax, _t in zip(_axes, _targets):
+        _c = best_configs["choices"]["rf"][_t]
+        _g = grid[(grid.model == "rf") & (grid.target == _t)]
+        _ax.axhline(_c["threshold"], color=MUTED, ls="--", lw=1)
+        for _i, (_mf, _ls) in enumerate(zip(_mfs, ("-", "--"))):
+            _d = _g[_g.max_features.astype(str) == str(_mf)].sort_values("min_samples_leaf")
+            _x = [_leaves.index(v) + (_i - 0.5) * 0.06 for v in _d.min_samples_leaf]
+            _ax.errorbar(_x, _d["recall@1%"], yerr=_d["recall@1%_sd"], color=COLOR["rf"], ls=_ls, lw=1.6,
+                         marker="o", ms=5, mec="#fcfcfb", mew=1, capsize=0, elinewidth=1,
+                         label=f"max_features {_mf}".replace(".", ","))
+            for _xi, (_, _r) in zip(_x, _d.iterrows()):
+                if _r.config_id == _c["one_sd"]["config_id"]:
+                    _ax.scatter(_xi, _r["recall@1%"], s=120, facecolor="none", edgecolor=INK, lw=1.4, zorder=5)
+                if _r.config_id == _c["best"]["config_id"]:
+                    _ax.scatter(_xi, _r["recall@1%"] + 0.012, marker="*", s=70, color=INK, zorder=5)
+        _ax.set_xticks(range(2), [str(v) for v in _leaves])
+        _ax.set_xlim(-0.5, 1.5)
+        _ax.set_xlabel("min_samples_leaf")
+        _ax.set_title(TARGET_LABEL[_t])
+        _ax.grid(axis="x", visible=False)
+        _ax.margins(y=0.25)
+    _axes[0].set_ylabel("recall@1 %")
+    _fig.legend(*_axes[0].get_legend_handles_labels(), loc="lower center", ncol=2,
+                bbox_to_anchor=(0.5, -0.07))
+    _fig.suptitle("Random forest (franges): recall@1 % de la graella (anell: 1-DE, estrella: millor)",
+                  x=0.01, ha="left", fontsize=12, fontweight="bold")
+    _fig.tight_layout(rect=(0, 0.05, 1, 1))
+    _fig
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     **Quant importa la graella.** Per a cada model i objectiu: rang de recall@1 % entre totes les
     configuracions (en punts) comparat amb la sd entre folds de la millor, i quantes configuracions
     passen el llindar 1-DE. A la logística s'exclou L1 al rang «sense L1».
@@ -495,10 +574,12 @@ def _(mo):
 
 
 @app.cell
-def _(GRID_TARGETS, MODEL_LABEL, TARGET_LABEL, best_configs, grid, mo, pd):
+def _(GRID_TARGETS, MODELS, MODEL_LABEL, TARGET_LABEL, best_configs, grid, mo, pd):
     _rows = []
-    for _m in ("gb", "lr"):
+    for _m in MODELS:
         for _t in GRID_TARGETS:
+            if _t not in best_configs["choices"][_m]:   # rf: bands only
+                continue
             _g = grid[(grid.model == _m) & (grid.target == _t)]
             _c = best_configs["choices"][_m][_t]
             _r = {"model": MODEL_LABEL[_m], "objectiu": TARGET_LABEL[_t],
@@ -548,11 +629,13 @@ def _(mo):
 
 
 @app.cell
-def _(COLOR, GRID_TARGETS, INK2, MUTED, SURFACE, grid_folds, np, plt):
-    _fig, _axes = plt.subplots(1, 3, figsize=(14, 3.8))
+def _(COLOR, GRID_TARGETS, HAS_RF, INK2, MUTED, SURFACE, grid_folds, np, plt):
     _fam = {"GB": grid_folds.model == "gb",
             "Logística L2": grid_folds.config_id.str.startswith("lr_l2"),
             "Logística L1": grid_folds.config_id.str.startswith("lr_l1")}
+    if HAS_RF:
+        _fam["Random forest"] = grid_folds.model == "rf"
+    _fig, _axes = plt.subplots(1, len(_fam), figsize=(14 * len(_fam) / 3, 3.8))
     _rng = np.random.default_rng(0)
     for _ax, (_name, _mask) in zip(_axes, _fam.items()):
         _d = grid_folds[_mask & grid_folds.target.isin(GRID_TARGETS)]
@@ -566,8 +649,9 @@ def _(COLOR, GRID_TARGETS, INK2, MUTED, SURFACE, grid_folds, np, plt):
                         color=COLOR["accent"] if _fo == 1 else ("#8a8984" if _fo == 0 else "#52514e"),
                         label=f"fold {_fo}")
         _ax.set_yscale("log")
-        if _name == "Logística L1":
-            _ax.set_yticks([0.67, 1, 1.5, 2, 5, 10, 20], ["0,67", "1", "1,5", "2", "5", "10", "20"])
+        if _name in ("Logística L1", "Random forest"):
+            _ax.set_yticks([0.5, 0.67, 1, 1.5, 2, 5, 10, 20],
+                           ["0,5", "0,67", "1", "1,5", "2", "5", "10", "20"])
         else:
             _ax.set_ylim(0.8, 1.6)
             _ax.set_yticks([0.8, 0.9, 1, 1.2, 1.4], ["0,8", "0,9", "1", "1,2", "1,4"])
@@ -592,7 +676,7 @@ def _(COLOR, GRID_TARGETS, INK2, MUTED, SURFACE, grid_folds, np, plt):
 @app.cell
 def _(grid_folds, mo, pd):
     _d = grid_folds.assign(
-        familia=grid_folds.model.map({"gb": "GB"}).fillna(
+        familia=grid_folds.model.map({"gb": "GB", "rf": "Random forest"}).fillna(
             grid_folds.config_id.str.slice(0, 5).map({"lr_l2": "Logística L2", "lr_l1": "Logística L1"})),
         train_ratio=grid_folds.train_mean_q / grid_folds.train_pos_rate)
     _t = (_d.groupby(["familia", "fold"])
@@ -675,6 +759,8 @@ def _(HORIZONS, MODEL_LABEL, folds, mo, pd):
                & folds.formulation.isin(["a", "b1_cum"])]
     _rows = []
     for (_m, _t), _d in _f.groupby(["model", "target"]):
+        if set(_d.formulation) != {"a", "b1_cum"}:   # rf: no formulation a
+            continue
         _p = _d.pivot_table(index="fold", columns="formulation",
                             values=["recall@0.1%", "recall@1%", "pr_auc", "calib_ratio"])
         _row = {"model": MODEL_LABEL[_m], "objectiu": _t}
@@ -727,9 +813,10 @@ def _(mo):
 
 
 @app.cell
-def _(CV, mo):
-    oof_paths = {(_m, _f): CV / f"oof_{_m}_{_f}.parquet" for _m in ("gb", "lr") for _f in ("a", "b1")}
-    oof_models = [_m for _m in ("gb", "lr")
+def _(CV, MODELS, mo):
+    # out-of-fold examples compare a and b1, so only models with both formulations (not rf)
+    oof_paths = {(_m, _f): CV / f"oof_{_m}_{_f}.parquet" for _m in MODELS if _m != "rf" for _f in ("a", "b1")}
+    oof_models = [_m for _m in MODELS if _m != "rf"
                   if oof_paths[(_m, "a")].exists() and oof_paths[(_m, "b1")].exists()]
     _missing = [p.name for p in oof_paths.values() if not p.exists()]
     if oof_models:

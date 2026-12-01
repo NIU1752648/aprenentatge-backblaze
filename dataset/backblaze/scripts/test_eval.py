@@ -4,8 +4,10 @@ What it does
 ------------
 1. Reads the configurations chosen by the cross-validation (<cv dir>/best_configs.json, the
    "one_sd" choice of every model and target): formulation (a) y_7, y_30, y_60 and (b1) bands
-   b_0_7, b_7_30, b_30_60, for gradient boosting (gb) and logistic regression (lr). The negative
-   drive fraction and date step of the CV are reused (15 %, 1).
+   b_0_7, b_7_30, b_30_60, for gradient boosting (gb), logistic regression (lr) and, when the CV
+   has it, random forest (rf, bands / formulation b1 only: cv_models.MODEL_FORMULATIONS; so there
+   is no rf_a scorer, no test_pred_rf_a.parquet and no rf_b1 - rf_a or gb_a - rf_a difference). The
+   negative drive fraction and date step of the CV are reused (15 %, 1).
 2. Loads the 40 development landmarks and the 17 test landmarks (split == "test",
    2026-01-07 .. 2026-04-29) into one table with shared category codes. Files are selected by file
    name; every row read is asserted to have the expected split. The 8 gap dates are never read.
@@ -36,7 +38,7 @@ What it does
 7. Metrics (evaluate_scores of cv_models.py): recall / precision with an alert budget per date
    (0.01 .. 10 %), PR-AUC, ROC-AUC, log loss, mean predicted vs observed. Formulation (b1) is also
    scored as a cumulative probability 1 - prod(1 - h_k) at 7 / 30 / 60 on the y_t labels
-   ("gb_b1", "lr_b1"). Segments: all test rows; "new_drives" (drives never present in a
+   ("gb_b1", "lr_b1", "rf_b1"). Segments: all test rows; "new_drives" (drives never present in a
    development landmark, i.e. never in the training population); "from_2026-01-21". Point metrics
    also per test date.
 8. Drive bootstrap (paired: the same drive resample for every scorer of a segment and target):
@@ -46,14 +48,20 @@ What it does
    rows (top 1 % of each date by score, fractional credit for ties) and resamples drives: it
    measures the variability due to which drives / failures are in the test set, not the
    variability of the per-date 1 % threshold (second order with ~3,400 alerts per date).
-   95 % percentile intervals for every scorer and for the differences gb - lr, gb - best baseline,
-   lr - best baseline (formulations a and b1) and gb_b1 - gb_a.
+   95 % percentile intervals for every scorer and for the differences gb - lr, gb - rf,
+   <model> - best baseline (formulations a and b1) and <model>_b1 - <model>_a.
 9. E4 on test: share of rows / drives whose cumulative curve decreases (7 > 30 or 30 > 60) for
    (a) and (b1).
 
 Resume: each fit's test predictions go to tmp/pred_*.parquet and each bootstrap's replicates to
 tmp/boot_*.parquet as soon as they are computed; a restart skips them. A restart with other
-settings in the same out dir is refused.
+settings in the same out dir is refused, except that models can be ADDED: the models of the earlier
+run are always kept (also with --models rf alone), their configs must be unchanged, their fits are
+read from tmp/pred_*.parquet (or, if tmp/ is gone, recovered from test_pred_<model>_*.parquet and
+the pi of fits.csv by inverting the pi correction; float32, logged) and never refitted. Cached
+bootstrap replicates get the new scorers' columns computed with the same seed, hence the same drive
+resamples (the pairing with the earlier scorers is kept). fits.csv has a fixed column set
+(FITS_COLS; an older file with other columns is rewritten with them).
 
 Outputs in <out dir> (meant to be committed: CSV / JSON / log; git-ignored: the parquet files)
   test_metrics.csv, test_metrics_by_date.csv, test_bootstrap_ci.csv, baselines_dev_selection.csv,
@@ -62,9 +70,11 @@ Outputs in <out dir> (meant to be committed: CSV / JSON / log; git-ignored: the 
 
 Usage (from dataset/backblaze/):
   uv run python -I scripts/test_eval.py <landmarks dir> <data dir> <cv dir> <out dir>
-        [--jobs N] [--models gb,lr] [--n-boot 1000] [--max-mem-gb 12] [--quick]
+        [--jobs N] [--models gb,lr,rf] [--n-boot 1000] [--max-mem-gb 12] [--quick]
 Homelab command:
   uv run python -I scripts/test_eval.py out/landmarks data out/cv out/test --jobs 4
+Adding the random forest to an existing out/test (after cv_models.py --models rf on out/cv):
+  uv run python -I scripts/test_eval.py out/landmarks data out/cv out/test --jobs 4 --models gb,lr,rf
 Smoke test (3 development dates, 2 test dates, 50 resamples; use another out dir):
   uv run python -I scripts/test_eval.py out/landmarks data out/cv out/test_quick --quick
 Expected on the homelab (4 threads, 15 GB): loading ~3-5 min; 10 fits on ~1.9 M training rows
@@ -73,6 +83,10 @@ bootstrap B = 1000, 3 segments x 3 horizons x 8 scorers ~15-25 min. Total ~40-60
 Memory: features of dev + test (18.7 M rows x 44 float32) ~3.3 GB + labels ~0.6 GB + one fit
 (logistic ~1.3 kB per training row ~2.5 GB) ~ peak 7-9 GB. --max-mem-gb stops before a fit whose
 estimate exceeds the limit (only where the current RSS can be read: Linux /proc).
+Random forest added to an existing run (gb / lr cached): 3 rf band fits on ~1.9 M rows (~1.7x a CV
+fold: ~15 min each with leaf 100, ~9 min with leaf 1000, extrapolated from the local benchmark in
+cv_models.py) + scoring 5.8 M test rows (~1-2 min each) + loading (~4 min) + the bootstrap of the
+rf_b1 scorer (~3 min): ~0.5-1 h. Memory: features ~3.3 GB + one rf fit (~0.6 GB) ~ peak 5-6 GB.
 """
 import argparse
 import importlib.util
@@ -114,11 +128,17 @@ BOOT_BUDGET = 1.0                                 # recall@1 % in the bootstrap
 CI_LEVEL = 0.95
 MIN_SEGMENT_POS_DRIVES = 20                       # below this a segment is flagged / not bootstrapped
 MODEL_AGE_SMOOTHING = 10.0
+RF_MEM_PER_ROW = 500.0    # rf: training design + trees, measured ~+0.2-0.3 GB on 1.1 M rows (with margin)
 # Extra memory per training row during a fit (learning_curve.py, measured on the full dev data)
-MEM_PER_ROW = {"gb": 700.0, "lr": 1300.0}
+MEM_PER_ROW = {"gb": 700.0, "lr": 1300.0, "rf": RF_MEM_PER_ROW}
 BANDS = ("b_0_7", "b_7_30", "b_30_60")
 BASELINES = ("R1_regla_backblaze", "R2_pujada_7d", "R3_suma_log1p", "Taxa_model_edat")
-PROBABILISTIC = {"gb_a", "lr_a", "gb_b1", "lr_b1", "Taxa_model_edat"}
+MODELS = cv.MODEL_ORDER                           # gb, lr, rf
+PROBABILISTIC = {f"{m}_{f}" for m in MODELS for f in ("a", "b1")} | {"Taxa_model_edat"}
+# fits.csv always has these columns (tree_* only for rf, NaN otherwise)
+FITS_COLS = ["model", "target", "config_id", "params", "reused_from", "n_iter", "converged", "warnings",
+             "n_train", "n_train_pos", "n_val", "pi", "fit_s", "predict_s", "train_mean_q", "train_pos_rate",
+             "rss_gb_after", "est_mem_gb", "tree_depth_mean", "tree_leaves_mean", "tree_nodes_total"]
 
 
 def current_rss_gb():
@@ -248,15 +268,16 @@ def main(argv=None):
     ap.add_argument("cv_dir", help="directory with best_configs.json of cv_models.py")
     ap.add_argument("out_dir")
     ap.add_argument("--jobs", type=int, default=os.cpu_count())
-    ap.add_argument("--models", default="gb,lr")
+    ap.add_argument("--models", default="gb,lr", help="comma list of gb, lr, rf; models of an earlier run in "
+                    "the same out dir are kept (their cached predictions are reused, not refitted)")
     ap.add_argument("--n-boot", type=int, default=None, help=f"drive resamples (default {DEFAULT_N_BOOT}, "
                                                              f"{QUICK_N_BOOT} with --quick)")
     ap.add_argument("--max-mem-gb", type=float, default=12.0,
                     help="stop before a fit whose estimated memory exceeds this (Linux only)")
     ap.add_argument("--quick", action="store_true", help="3 development dates, 2 test dates, 50 resamples")
     args = ap.parse_args(argv)
-    models = [m.strip() for m in args.models.split(",") if m.strip()]
-    assert set(models) <= {"gb", "lr"} and models, models
+    requested = [m.strip() for m in args.models.split(",") if m.strip()]
+    assert set(requested) <= set(MODELS) and requested, requested
     n_boot = args.n_boot or (QUICK_N_BOOT if args.quick else DEFAULT_N_BOOT)
 
     from threadpoolctl import threadpool_limits
@@ -268,19 +289,34 @@ def main(argv=None):
 
     with open(os.path.join(args.cv_dir, "best_configs.json"), encoding="utf-8") as fh:
         best = json.load(fh)
-    choice = {m: {t: best["choices"][m][t]["one_sd"] for t in cv.TARGETS} for m in models}
     neg_frac, date_step = float(best["neg_drive_frac"]), int(best["date_step"])
 
     info_path = os.path.join(out, "run_info.json")
-    settings = {"quick": args.quick, "models": models, "n_boot": n_boot, "neg_drive_frac": neg_frac,
-                "date_step": date_step, "train_label_cutoff": str(cv.CUTOFF), "test_label_cutoff": str(DATA_LAST),
-                "seed": cv.SEED, "configs": {m: {t: c["config_id"] for t, c in choice[m].items()} for m in models}}
     info = {}
     if os.path.exists(info_path):
         with open(info_path, encoding="utf-8") as fh:
             info = json.load(fh)
-        if info.get("settings") != settings:
-            sys.exit(f"{out} holds a run with other settings {info.get('settings')}; use another out dir")
+    old = info.get("settings")
+    # models of an earlier run in this out dir are kept (evaluated again from their cached fits)
+    models = [m for m in MODELS if m in requested or m in (old or {}).get("models", [])]
+    missing = [m for m in models if m not in best["choices"]]
+    if missing:
+        sys.exit(f"{args.cv_dir}/best_configs.json has no choice for {missing}; run cv_models.py --models "
+                 f"{','.join(missing)} on that cv dir first")
+    # each model only has its own targets (cv.MODEL_FORMULATIONS: rf -> bands only)
+    choice = {m: {t: best["choices"][m][t]["one_sd"] for t in cv.model_targets(m)} for m in models}
+    settings = {"quick": args.quick, "models": models, "n_boot": n_boot, "neg_drive_frac": neg_frac,
+                "date_step": date_step, "train_label_cutoff": str(cv.CUTOFF), "test_label_cutoff": str(DATA_LAST),
+                "seed": cv.SEED, "configs": {m: {t: c["config_id"] for t, c in choice[m].items()} for m in models}}
+    added = []
+    if old is not None and old != settings:
+        # allowed: only models added; everything else and the configs of the earlier models identical
+        def strip(d):
+            return {k: v for k, v in d.items() if k not in ("models", "configs")}
+        same_old = all(old.get("configs", {}).get(m) == settings["configs"][m] for m in old.get("models", []))
+        if strip(old) != strip(settings) or not same_old:
+            sys.exit(f"{out} holds a run with other settings {old}; use another out dir")
+        added = [m for m in models if m not in old.get("models", [])]
     info.setdefault("runs", []).append({"start": datetime.now().isoformat(timespec="seconds"),
                                         "argv": sys.argv, "args": vars(args)})
     info.update({"settings": settings, "git": cv._git_info(), "versions": cv._versions(),
@@ -291,7 +327,9 @@ def main(argv=None):
                                "level": CI_LEVEL, "seed": f"default_rng([{cv.SEED}, segment, horizon])",
                                "recall": "alert set fixed on the original test rows (top 1 % per date)"}})
     cv._write_json(info_path, info)
-    log(f"start: models {models}, jobs {args.jobs}, quick {args.quick}, n_boot {n_boot}, neg_drive_frac "
+    if added:
+        log(f"models added to an existing run: {added} (kept, from cached predictions: {old.get('models')})")
+    log(f"start: models {models} (requested {requested}), jobs {args.jobs}, quick {args.quick}, n_boot {n_boot}, neg_drive_frac "
         f"{neg_frac}, date_step {date_step}")
     for m in models:
         log(f"configs {m}: " + ", ".join(f"{t} {c['config_id']}" for t, c in choice[m].items()))
@@ -351,9 +389,42 @@ def main(argv=None):
     def pred_path(m, t, cid):
         return os.path.join(out, "tmp", f"pred_{m}_{t}_{cid}.parquet")
 
+    def recover_from_outputs(m, t, cid):
+        """Uncorrected q of an earlier run whose tmp/ prediction is gone: inverts the pi correction
+        of the stored corrected probability (test_pred_<m>_<a|b1>.parquet, float32) with the pi of
+        fits.csv. The row order is checked against the current test rows. None if not possible."""
+        form = cv.TARGETS[t][0]
+        fp = os.path.join(out, f"test_pred_{m}_{form}.parquet")
+        col = f"p_{t[2:]}" if form == "a" else f"h_{t[2:]}"
+        if not (os.path.exists(fp) and os.path.exists(fits_path)):
+            return None
+        F = pd.read_csv(fits_path)
+        F = F[(F.model == m) & (F.target == t) & (F.config_id == cid)]
+        if F.empty:
+            return None
+        tp = pd.read_parquet(fp, columns=["date", "serial_number", col])
+        same = (len(tp) == len(test_rows)
+                and (tp.serial_number.astype(str).to_numpy() == status_dev.serial[data.drive[test_rows]]).all()
+                and ((tp.date - pd.Timestamp(cv.DAY0)).dt.days.to_numpy() == data.day[test_rows]).all())
+        if not same:
+            return None
+        pi = float(F.pi.iloc[-1])
+        pc = tp[col].to_numpy(np.float64)
+        return pc / (pi + pc - pc * pi), pi
+
+    def append_fit_row(row):
+        """Append to fits.csv with the fixed FITS_COLS (an older file with other columns is rewritten)."""
+        new = pd.DataFrame([{c: row.get(c, np.nan) for c in FITS_COLS}])
+        if os.path.exists(fits_path):
+            if list(pd.read_csv(fits_path, nrows=0).columns) != FITS_COLS:
+                pd.read_csv(fits_path).reindex(columns=FITS_COLS).to_csv(fits_path, index=False)
+            new.to_csv(fits_path, mode="a", header=False, index=False)
+        else:
+            new.to_csv(fits_path, index=False)
+
     for m in models:
         y7_fit = None
-        for t in cv.TARGETS:
+        for t in cv.model_targets(m):
             cid = choice[m][t]["config_id"]
             path = pred_path(m, t, cid)
             if os.path.exists(path):
@@ -361,6 +432,13 @@ def main(argv=None):
                 assert len(tp) == len(test_rows)
                 q_test[(m, t)], pi_of[(m, t)] = tp.q.to_numpy(np.float64), float(tp.pi.iloc[0])
                 log(f"fit {m} {t} {cid}: cached")
+                continue
+            rec = recover_from_outputs(m, t, cid)
+            if rec is not None:
+                q_test[(m, t)], pi_of[(m, t)] = rec
+                pd.DataFrame({"q": rec[0], "pi": np.float64(rec[1])}).to_parquet(path)
+                log(f"fit {m} {t} {cid}: tmp prediction missing, recovered from test_pred_{m}_* (float32) "
+                    "and fits.csv; not refitted")
                 continue
             reuse = (t == "b_0_7" and y7_fit is not None and y7_fit[0] == cid
                      and np.array_equal(y_dev["y_7"], y_dev["b_0_7"], equal_nan=True))
@@ -377,7 +455,8 @@ def main(argv=None):
                 ytr = y_dev[t][rows].astype(np.int8)
                 val = hashes.inner[data.drive[rows]]
                 t0 = time.time()
-                model, finfo = cv.fit_model(m, choice[m][t]["params"], Xtr, ytr, val, features)
+                model, finfo = cv.fit_model(m, choice[m][t]["params"], Xtr, ytr, val, features,
+                                            n_jobs=args.jobs)
                 fit_s = time.time() - t0
                 del Xtr
                 t1 = time.time()
@@ -393,10 +472,9 @@ def main(argv=None):
             if t == "y_7":
                 y7_fit = (cid, q, pi, finfo)
             q_test[(m, t)], pi_of[(m, t)] = q, pi
-            # fixed column set, so rows appended to fits.csv always match its header
-            row = {"model": m, "target": t, "config_id": cid, "params": json.dumps(choice[m][t]["params"]),
-                   "reused_from": "", **finfo}
-            pd.DataFrame([row]).to_csv(fits_path, mode="a", header=not os.path.exists(fits_path), index=False)
+            # fixed column set (FITS_COLS), so rows appended to fits.csv always match its header
+            append_fit_row({"model": m, "target": t, "config_id": cid,
+                            "params": json.dumps(choice[m][t]["params"]), "reused_from": "", **finfo})
             yk = y_test[t]
             ok = ~np.isnan(yk)
             p = cv.correct_probability(q, pi)
@@ -410,12 +488,13 @@ def main(argv=None):
     # --- scores on test (corrected probabilities) and baselines
     scores = {}     # (scorer, target) -> score on every test row
     for m in models:
-        p = {t: cv.correct_probability(q_test[(m, t)], pi_of[(m, t)]) for t in cv.TARGETS}
+        p = {t: cv.correct_probability(q_test[(m, t)], pi_of[(m, t)]) for t in cv.model_targets(m)}
         cum = {7: p["b_0_7"]}
         cum[30] = 1 - (1 - p["b_0_7"]) * (1 - p["b_7_30"])
         cum[60] = 1 - (1 - cum[30]) * (1 - p["b_30_60"])
         for h in cv.HORIZONS:
-            scores[(f"{m}_a", f"y_{h}")] = p[f"y_{h}"]
+            if "a" in cv.MODEL_FORMULATIONS[m]:
+                scores[(f"{m}_a", f"y_{h}")] = p[f"y_{h}"]
             scores[(f"{m}_b1", f"y_{h}")] = cum[h]
         for b in BANDS:
             scores[(f"{m}_b1", b)] = p[b]
@@ -486,7 +565,7 @@ def main(argv=None):
                 for c in ("log_loss", "mean_pred", "calib_ratio"):
                     met[c] = np.nan
             met_rows.append({"segment": sname, "scorer": scorer, "formulation": scorer.split("_")[-1]
-                             if scorer[:2] in ("gb", "lr") else "baseline", "target": t,
+                             if scorer[:2] in MODELS else "baseline", "target": t,
                              "n_eval": int(k.sum()), "n_pos": n_pos, "n_drives": int(len(np.unique(tdrive[k]))),
                              "n_pos_drives": int(len(np.unique(tdrive[k & (y == 1)]))),
                              "n_dates": int(len(np.unique(tday[k]))),
@@ -513,7 +592,7 @@ def main(argv=None):
     # --- E4 on test
     e4 = []
     for m in models:
-        for form in ("a", "b1"):
+        for form in cv.MODEL_FORMULATIONS[m]:
             c7, c30, c60 = (scores[(f"{m}_{form}", f"y_{h}")] for h in cv.HORIZONS)
             dec = (c7 > c30) | (c30 > c60)
             by_drive = pd.Series(dec).groupby(tdrive).any()
@@ -527,9 +606,10 @@ def main(argv=None):
             "serial_number": status_dev.serial[tdrive], "new_drive": segments["new_drives"]}
     ylab = {f"y_{h}": y_test[f"y_{h}"] for h in cv.HORIZONS}
     for m in models:
-        pd.DataFrame({**base, **ylab, **{f"p_{h}": scores[(f"{m}_a", f"y_{h}")].astype(np.float32)
-                                         for h in cv.HORIZONS}}).to_parquet(
-            os.path.join(out, f"test_pred_{m}_a.parquet"), compression="zstd", index=False)
+        if "a" in cv.MODEL_FORMULATIONS[m]:
+            pd.DataFrame({**base, **ylab, **{f"p_{h}": scores[(f"{m}_a", f"y_{h}")].astype(np.float32)
+                                             for h in cv.HORIZONS}}).to_parquet(
+                os.path.join(out, f"test_pred_{m}_a.parquet"), compression="zstd", index=False)
         pd.DataFrame({**base, **ylab, **{b: y_test[b] for b in BANDS},
                       **{f"h_{b[2:]}": scores[(f"{m}_b1", b)].astype(np.float32) for b in BANDS},
                       **{f"cum_{h}": scores[(f"{m}_b1", f"y_{h}")].astype(np.float32) for h in cv.HORIZONS}}
@@ -541,7 +621,7 @@ def main(argv=None):
     log("wrote test_pred_*.parquet and test_baselines.parquet")
 
     # --- drive bootstrap
-    scorers = [f"{m}_{f}" for m in models for f in ("a", "b1")] + list(BASELINES)
+    scorers = [f"{m}_{f}" for m in models for f in cv.MODEL_FORMULATIONS[m]] + list(BASELINES)
     lo_q, hi_q = (1 - CI_LEVEL) / 2, 1 - (1 - CI_LEVEL) / 2
     ci_rows = []
     for si, (sname, smask) in enumerate(segments.items()):
@@ -557,14 +637,18 @@ def main(argv=None):
                 log(f"bootstrap {sname} {t}: only {n_pos_drives} positive drives, skipped")
                 continue
             path = os.path.join(out, "tmp", f"boot_{sname}_{t}.parquet")
-            if os.path.exists(path):
-                reps = pd.read_parquet(path)
+            cached = pd.read_parquet(path) if os.path.exists(path) else None
+            todo = [sc for sc in scorers if cached is None or f"{sc}|pr_auc" not in cached.columns]
+            if not todo:
+                reps = cached
                 log(f"bootstrap {sname} {t}: cached")
             else:
+                # The drive weights W depend only on the seed, n_boot and the drives of the segment, so
+                # scorers added later (e.g. rf) get exactly the same resamples: the pairing is kept.
                 t0 = time.time()
                 mats, rec_num = {}, {}
                 npos_d = np.bincount(u, weights=yk, minlength=nd)
-                for sc in scorers:
+                for sc in todo:
                     s = scores[(sc, t)][k]
                     assert np.isfinite(s).all(), sc
                     mats[sc] = ap_matrices(s, yk, u, nd)
@@ -577,29 +661,37 @@ def main(argv=None):
                     assert np.isclose(ap1, pt.pr_auc, rtol=1e-6, atol=1e-9), (sc, ap1, pt.pr_auc)
                     assert np.isclose(rec_num[sc].sum() / npos_d.sum(), pt["recall@1%"], rtol=1e-9), sc
                 rng = np.random.default_rng([cv.SEED, si, hi])
-                res = {f"{sc}|{mt}": [] for sc in scorers for mt in ("pr_auc", "recall@1%")}
+                res = {f"{sc}|{mt}": [] for sc in todo for mt in ("pr_auc", "recall@1%")}
                 for b0 in range(0, n_boot, BOOT_CHUNK):
                     nb = min(BOOT_CHUNK, n_boot - b0)
                     W = np.empty((nd, nb), np.float32)
                     for j in range(nb):
                         W[:, j] = np.bincount(rng.integers(0, nd, nd), minlength=nd)
                     den = npos_d @ W
-                    for sc in scorers:
+                    for sc in todo:
                         res[f"{sc}|pr_auc"].append(ap_weighted(*mats[sc], W))
                         res[f"{sc}|recall@1%"].append((rec_num[sc] @ W) / den)
                 reps = pd.DataFrame({c: np.concatenate(v) for c, v in res.items()})
+                if cached is not None:
+                    assert len(cached) == len(reps), (len(cached), len(reps))
+                    reps = pd.concat([cached, reps], axis=1)
                 reps.to_parquet(path)
                 del mats
                 log(f"bootstrap {sname} {t}: {n_boot} resamples of {nd} drives ({n_pos_drives} positive) "
+                    f"for {todo}{' (added to the cached replicates)' if cached is not None else ''} "
                     f"in {time.time() - t0:.0f}s, RSS {current_rss_gb():.2f} GB")
             pt = M[(M.segment == sname) & (M.target == t)].set_index("scorer")
             comps = {sc: (sc, None) for sc in scorers}
+            # only comparisons whose two scorers exist (rf has no formulation a)
             for m in models:
-                for f in ("a", "b1"):
-                    if "gb" in models and "lr" in models and m == "gb":
-                        comps[f"gb_{f}-lr_{f}"] = ("gb_" + f, "lr_" + f)
+                for f in cv.MODEL_FORMULATIONS[m]:
+                    if m == "gb":
+                        for other in ("lr", "rf"):
+                            if f"{other}_{f}" in scorers:
+                                comps[f"gb_{f}-{other}_{f}"] = ("gb_" + f, f"{other}_{f}")
                     comps[f"{m}_{f}-best_baseline"] = (f"{m}_{f}", "BEST")
-                comps[f"{m}_b1-{m}_a"] = (f"{m}_b1", f"{m}_a")
+                if f"{m}_a" in scorers:
+                    comps[f"{m}_b1-{m}_a"] = (f"{m}_b1", f"{m}_a")
             for mt in ("pr_auc", "recall@1%"):
                 bb = best_base[t][mt]
                 for name, (s1, s2) in comps.items():
