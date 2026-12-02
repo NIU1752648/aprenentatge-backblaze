@@ -178,6 +178,52 @@ Notebook `notebooks/06_test.py`. Recall@1 % a tot el test (17 dates, 7-1 – 29-
 - Mètodes (GB b1, avaluats a març–abril): Platt ajustat a les OOF del desenvolupament baixa la ràtio a 1,36 / 1,14 / 1,10 i millora la log loss un 1,5–3,3 % (IC exclou 0). El recalibratge temporal (gener–febrer → març–abril) sobrecorregeix (0,71–0,81). La isotònica crea empats i baixa una mica la PR-AUC.
 - **Decisió:** probabilitats del GB b1 amb Platt del desenvolupament per franja i acumulada refeta (`out/test/test_pred_calibrated.parquet`, columnes `gb_h_*` i `gb_cum_*`; no es versiona; s'escriu amb `uv run marimo export ... -- --write 1`). L'excés que queda (1,52 / 1,29 / 1,20 a tot el test) es presenta com a deriva. En producció: vigilar setmanalment la ràtio a 7 dies com a alarma i reentrenar. El calibratge no canvia les alertes.
 
+## Fitxers de prediccions al test
+
+Tots són a `out/test/` i no es versionen. Tenen una fila per disc i data de test (17 dimecres del 7-1 al 29-4-2026, 5.826.781 files, també les d'etiqueta desconeguda), en el mateix ordre i amb les claus `date` i `serial_number`. Les probabilitats són `float32`.
+
+**Columnes comunes** (als tres fitxers de `test_eval.py`):
+
+| Columna | Contingut |
+| --- | --- |
+| `date` | Data de referència L |
+| `serial_number` | Disc |
+| `new_drive` | `True` si el disc no apareix a cap data de desenvolupament |
+| `y_7`, `y_30`, `y_60` | 1 si el disc falla dins de (L, L+t]; NaN si surt de les dades abans de L+t sense fallar (s'exclou d'aquell horitzó) |
+
+**`test_pred_gb_b1.parquet`** (i `test_pred_rf_b1.parquet`, `test_pred_lr_b1.parquet`, amb les mateixes columnes). Model per franges sense calibrar:
+
+| Columna | Contingut |
+| --- | --- |
+| `b_0_7`, `b_7_30`, `b_30_60` | Etiqueta de franja: 1 si falla dins de la franja havent arribat viu al començament; NaN si ja ha fallat abans o si l'etiqueta és desconeguda |
+| `h_0_7`, `h_7_30`, `h_30_60` | Probabilitat condicional de cada franja (sense calibrar, corregida pel mostreig) |
+| `cum_7`, `cum_30`, `cum_60` | Probabilitat acumulada de fallar abans de L+t, `1 − Π(1 − h)`. No baixa mai amb t |
+
+**`test_pred_gb_a.parquet`** (i `test_pred_lr_a.parquet`): `p_7`, `p_30`, `p_60`, un model independent per horitzó. No es fa servir per a la presentació.
+
+**`test_baselines.parquet`.** Regles simples (bloc 4) calculades als mateixos discs:
+
+| Columna | Contingut |
+| --- | --- |
+| `R1_regla_backblaze` | Nombre dels cinc comptadors d'error (SMART 5, 187, 188, 197, 198) > 0 a L (0–5) |
+| `R2_pujada_7d` | Nombre de comptadors amb `d7_*` > 0, és a dir, que han pujat la setmana anterior (0–5). La millor regla a tots els horitzons |
+| `R3_suma_log1p` | Suma de `log1p` dels cinc comptadors |
+| `Taxa_model_edat_7/30/60` | Taxa de fallada suavitzada per model i any d'edat, ajustada al desenvolupament |
+
+A les regles, un comptador absent compta com a 0. Les regles tenen molts empats (el 92 % dels discs tenen R3 = 0), així que per fer grups de risc cal desempatar.
+
+**`test_pred_calibrated.parquet`** (`notebooks/07_calibratge.py` amb `-- --write 1`). Mateixes files i ordre, sense `new_drive` ni etiquetes (s'uneix per `date` i `serial_number`):
+
+| Columna | Contingut |
+| --- | --- |
+| `gb_h_0_7/7_30/30_60`, `gb_cum_7/30/60` | **Les que s'han de fer servir.** GB b1 amb Platt ajustat a les OOF del desenvolupament per franja i acumulada refeta. No fa servir cap dada del test |
+| `gb_p_7/30/60` | GB formulació a, mateix Platt |
+| `lr_p_*`, `lr_h_*`, `lr_cum_*` | El mateix per a la logística |
+| `gb_tmp_h_*`, `gb_tmp_cum_*` | Sensibilitat descartada: Platt temporal amb ajust creuat entre gener–febrer i març–abril del test (sobrecorregeix) |
+| `tmp_fit` | Bloc de dates amb què s'ha ajustat cada fila de `gb_tmp_*` |
+
+El calibratge no canvia l'ordre dels discs: per fer grups de risc es pot fer servir `cum_*` o `gb_cum_*` indistintament. Per comparar probabilitats amb taxes observades, `gb_cum_*`, recordant que al test encara queda un excés (1,52 / 1,29 / 1,20 a tot el test, més alt al gener) que es presenta com a deriva.
+
 ## Separació entre entrenament i test
 
 Implementada a `test_eval.py` (1-12-2026). De l'última data de desenvolupament (5-11-2025) a la primera de test (7-1-2026) hi ha 63 dies; del tall de les etiquetes (16-11-2025), 52, però cap fallada comptada a l'entrenament cau en una finestra d'etiqueta de test. El segment des del 21-1-2026 (66 dies des del tall) serveix també de sensibilitat per a les festes. Proposta original:
