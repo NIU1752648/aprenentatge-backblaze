@@ -1,0 +1,5 @@
+risk_group,franja_risc,initial_n,alive_60d_pct,alive_120d_pct,alive_174d_pct
+top_0_1pct,"el 0,1 % amb més risc",338,71.68,45.69,38.42
+0_1_to_1pct,"del 0,1 % a l'1 %",3033,91.91,81.41,78.33
+1_to_10pct,de l'1 % al 10 %,30337,99.4,98.18,97.71
+rest_90pct,la resta,303369,99.95,99.86,99.8

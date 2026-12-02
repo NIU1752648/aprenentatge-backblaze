@@ -1,11 +1,8 @@
 from pathlib import Path
 import time
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
-
-ERR_IDS = ["5", "187", "188", "197", "198"]
-COUNTERS = [f"smart_{i}_raw" for i in ERR_IDS]
 
 GROUP_ORDER = [
     "top_0_1pct",
@@ -24,8 +21,7 @@ GROUP_LABELS = {
 
 def assign_risk_groups(scores: np.ndarray | pd.Series) -> pd.Categorical:
     """
-    Divideix els discs en 4 grups de risc segons el percentil de puntuació
-    (assumint que la puntuació ja és contínua o ja té desempat aplicat):
+    Divideix els discs en 4 grups de risc segons el percentil de puntuació:
       - 'top_0_1pct': el 0,1 % amb més risc (percentil >= 99.9)
       - '0_1_to_1pct': del 0,1 % a l'1 % (percentil [99.0, 99.9))
       - '1_to_10pct': de l'1 % al 10 % (percentil [90.0, 99.0))
@@ -43,28 +39,60 @@ def assign_risk_groups(scores: np.ndarray | pd.Series) -> pd.Categorical:
     return pd.Categorical(groups, categories=GROUP_ORDER, ordered=True)
 
 
+def load_calibrated_predictions(
+    preds_path: Path,
+    ref_date: str = "2026-01-07",
+    score_col: str = "gb_cum_60",
+) -> pd.DataFrame:
+    """
+    Carrega test_pred_calibrated.parquet i filtra per la data de referència indicada.
+    """
+    if not preds_path.exists():
+        raise FileNotFoundError(f"No s'ha trobat el fitxer de prediccions calibrades: {preds_path}")
+
+    df = pd.read_parquet(preds_path)
+    required_cols = {"date", "serial_number", score_col}
+    missing = required_cols - set(df.columns)
+    if missing:
+        raise KeyError(
+            f"Falten columnes a {preds_path.name}: {sorted(missing)}. "
+            f"Columnes disponibles: {list(df.columns)}"
+        )
+
+    dates_str = pd.to_datetime(df["date"], errors="coerce").dt.strftime("%Y-%m-%d")
+    filtered = df.loc[dates_str == ref_date, ["date", "serial_number", score_col]].copy()
+    if filtered.empty:
+        available_dates = sorted(dates_str.dropna().unique().tolist())
+        raise ValueError(
+            f"No hi ha files per a la data '{ref_date}' a {preds_path.name}. "
+            f"Dates disponibles: {available_dates}"
+        )
+
+    return filtered
+
+
 def prepare_survival_df(
     drives_df: pd.DataFrame,
-    landmark_df: pd.DataFrame,
+    scores_df: pd.DataFrame,
     score_col: str,
     start_date: str = "2026-01-07",
     end_date: str = "2026-06-30",
     max_days: int = 174,
 ) -> pd.DataFrame:
     """
-    Prepara la taula de supervivència a partir de drives.parquet i del fitxer landmark.
+    Prepara la taula de supervivència creuant les prediccions calibrades amb drives.parquet.
       - temps: dies des de start_date fins a fail_date (si falla) o fins a last_seen (si no).
       - event: 1 si falla dins la finestra [0, max_days], 0 altrament (censurat o viu al final).
     """
     t0 = pd.Timestamp(start_date)
     t_end = pd.Timestamp(end_date)
 
-    lm = (
-        landmark_df[["serial_number", score_col]]
+    sc = (
+        scores_df[["serial_number", score_col]]
         .drop_duplicates(subset=["serial_number"])
         .copy()
     )
-    df = lm.merge(drives_df, on="serial_number", how="inner")
+    df = sc.merge(drives_df, on="serial_number", how="inner")
 
     fail_dt = pd.to_datetime(df["fail_date"], errors="coerce")
     last_seen_dt = pd.to_datetime(df["last_seen"], errors="coerce")
@@ -177,7 +205,8 @@ def summarize_horizons(
 def plot_km_curves(
     curves: dict[str, pd.DataFrame],
     out_path: Path,
-    title: str = "Supervivència observada per grup de risc (Kaplan-Meier, 7-1-2026 – 30-6-2026)",
+    start_date: str = "2026-01-07",
+    title: str = "Supervivència observada per grup de risc (GB b1 calibrat, Kaplan-Meier)",
 ) -> None:
     """Dibuixa i desa les corbes conjuntes sense mostrar finestra interactiva."""
     plt.figure(figsize=(9.5, 5.2))
@@ -194,7 +223,7 @@ def plot_km_curves(
     for h in (60, 120, 174):
         plt.axvline(h, linestyle="--", linewidth=0.8, alpha=0.5)
 
-    plt.xlabel("Dies des del 7-1-2026")
+    plt.xlabel(f"Dies des del {start_date}")
     plt.ylabel("Discs que segueixen vius (%)")
     plt.title(title)
     plt.ylim(0, 102)
@@ -208,7 +237,8 @@ def plot_km_curves(
 def save_individual_km_plots(
     curves: dict[str, pd.DataFrame],
     figures_dir: Path,
-    prefix: str = "kaplan_meier",
+    start_date: str = "2026-01-07",
+    prefix: str = "kaplan_meier_gb_b1_cal",
 ) -> list[Path]:
     """Desa un gràfic individual per a cada grup de risc dins figures_dir."""
     saved_paths: list[Path] = []
@@ -239,9 +269,9 @@ def save_individual_km_plots(
                 fontsize=8.5,
             )
 
-        plt.xlabel("Dies des del 7-1-2026")
+        plt.xlabel(f"Dies des del {start_date}")
         plt.ylabel("Discs que segueixen vius (%)")
-        plt.title(f"Supervivència de Kaplan-Meier — {label_txt}")
+        plt.title(f"Supervivència de Kaplan-Meier (GB b1 calibrat) — {label_txt}")
         plt.ylim(0, 104)
         plt.xlim(0, int(cdf["day"].max()))
         plt.grid(True, alpha=0.25)
@@ -256,41 +286,41 @@ def save_individual_km_plots(
 
 def main() -> None:
     t0 = time.perf_counter()
-    print("[km] Iniciant càlcul de corbes de Kaplan-Meier...", flush=True)
+    print("[km] Iniciant càlcul de corbes de Kaplan-Meier amb GB b1 calibrat...", flush=True)
+
+    start_date = "2026-01-07"
+    end_date = "2026-06-30"
+    max_days = 174
+    score_col = "gb_cum_60"  # també pots fer servir "gb_cum_30" segons l'horitzó d'aplicació
 
     base_dir = Path(__file__).resolve().parent.parent
-    landmarks_dir = base_dir / "out/landmarks"
-    drives_path = base_dir / "data"
+    drives_path = base_dir / "data" / "drives.parquet"
+    preds_path = base_dir / "out" / "test" / "test_pred_calibrated.parquet"
     out_dir = base_dir / "out"
     figures_dir = out_dir / "figures"
     out_dir.mkdir(parents=True, exist_ok=True)
     figures_dir.mkdir(parents=True, exist_ok=True)
 
-    print(f"[km] Carregant inventari de discs des de {drives_path / 'drives.parquet'}...", flush=True)
-    drives = pd.read_parquet(drives_path / "drives.parquet")
+    print(f"[km] Carregant inventari de discs des de {drives_path}...", flush=True)
+    drives = pd.read_parquet(drives_path)
     print(f"[km] Inventari carregat: {len(drives):,} discs ({time.perf_counter() - t0:.1f} s)", flush=True)
 
-    target_landmark = landmarks_dir / "L=2026-01-07.parquet"
-    landmark_file = target_landmark if target_landmark.exists() else sorted(landmarks_dir.glob("*.parquet"))[0]
-    print(f"[km] Carregant fitxer landmark: {landmark_file.name}...", flush=True)
-    landmark = pd.read_parquet(landmark_file)
-    print(f"[km] Landmark carregat: {len(landmark):,} files ({time.perf_counter() - t0:.1f} s)", flush=True)
-
-    # Mentre no hi hagi prediccions del model, fem servir R3 (suma de log1p dels comptadors)
-    if "r3_score" not in landmark.columns:
-        print("[km] Calculant puntuació R3 (suma de log1p dels comptadors)...", flush=True)
-        landmark["r3_score"] = np.log1p(
-            landmark[COUNTERS].fillna(0).clip(lower=0)
-        ).sum(axis=1)
+    print(f"[km] Carregant prediccions calibrades ({score_col}) per a {start_date} des de {preds_path}...", flush=True)
+    preds_df = load_calibrated_predictions(
+        preds_path=preds_path,
+        ref_date=start_date,
+        score_col=score_col,
+    )
+    print(f"[km] Prediccions carregades: {len(preds_df):,} files ({time.perf_counter() - t0:.1f} s)", flush=True)
 
     print("[km] Preparant taula de supervivència i assignant grups de risc...", flush=True)
     surv_df = prepare_survival_df(
         drives_df=drives,
-        landmark_df=landmark,
-        score_col="r3_score",
-        start_date="2026-01-07",
-        end_date="2026-06-30",
-        max_days=174,
+        scores_df=preds_df,
+        score_col=score_col,
+        start_date=start_date,
+        end_date=end_date,
+        max_days=max_days,
     )
     n_events = int(surv_df["event"].sum())
     n_non_events = len(surv_df) - n_events
@@ -301,7 +331,7 @@ def main() -> None:
     )
 
     print("[km] Calculant corbes de Kaplan-Meier per grup...", flush=True)
-    km_curves = compute_km_by_group(surv_df, max_days=174)
+    km_curves = compute_km_by_group(surv_df, max_days=max_days)
     summary = summarize_horizons(km_curves, horizons=(60, 120, 174))
     curves_df = pd.concat(
         [
@@ -314,8 +344,8 @@ def main() -> None:
         ignore_index=True,
     )
 
-    out_summary_csv = out_dir / "kaplan_meier_resum.csv"
-    out_curves_csv = out_dir / "kaplan_meier_corbes.csv"
+    out_summary_csv = out_dir / "kaplan_meier_resum_gb_b1_cal.csv"
+    out_curves_csv = out_dir / "kaplan_meier_corbes_gb_b1_cal.csv"
     print(f"[km] Desant CSV de resum a {out_summary_csv} i corbes a {out_curves_csv}...", flush=True)
     summary.to_csv(out_summary_csv, index=False)
     curves_df.to_csv(out_curves_csv, index=False)
@@ -323,16 +353,22 @@ def main() -> None:
     print("\n[km] Resum als 60, 120 i 174 dies:", flush=True)
     print(summary.to_string(index=False), flush=True)
 
-    out_fig = figures_dir / "kaplan_meier_grups_risc.png"
+    out_fig = figures_dir / "kaplan_meier_grups_risc_gb_b1_cal.png"
     print(f"[km] Desant gràfic conjunt a {out_fig}...", flush=True)
     plot_km_curves(
         km_curves,
         out_path=out_fig,
-        title="Supervivència observada per grup de risc (Kaplan-Meier, 7-1-2026 – 30-6-2026)",
+        start_date=start_date,
+        title=f"Supervivència observada per grup de risc (GB b1 calibrat, {start_date} – {end_date})",
     )
 
     print("[km] Desant gràfics individuals per grup...", flush=True)
-    indiv_paths = save_individual_km_plots(km_curves, figures_dir=figures_dir)
+    indiv_paths = save_individual_km_plots(
+        km_curves,
+        figures_dir=figures_dir,
+        start_date=start_date,
+        prefix="kaplan_meier_gb_b1_cal",
+    )
     for p in indiv_paths:
         print(f"[km]   -> {p.name}", flush=True)
 
