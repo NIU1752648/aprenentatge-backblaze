@@ -1,0 +1,100 @@
+2026-12-01 21:16:08 [    0.0 min] start: models ['rf'], jobs 4, quick False, neg_drive_frac 0.15, date_step 1, cutoff 2025-11-16
+2026-12-01 21:16:08 [    0.0 min] drives 372456, failures <= cutoff 4024
+2026-12-01 21:16:09 [    0.0 min]   loaded 2025-02-05 rows 306465
+2026-12-01 21:16:10 [    0.0 min]   loaded 2025-02-12 rows 310081
+2026-12-01 21:16:10 [    0.0 min]   loaded 2025-02-19 rows 311266
+2026-12-01 21:16:11 [    0.1 min]   loaded 2025-02-26 rows 311275
+2026-12-01 21:16:12 [    0.1 min]   loaded 2025-03-05 rows 313671
+2026-12-01 21:16:13 [    0.1 min]   loaded 2025-03-12 rows 313682
+2026-12-01 21:16:14 [    0.1 min]   loaded 2025-03-19 rows 311557
+2026-12-01 21:16:15 [    0.1 min]   loaded 2025-03-26 rows 310611
+2026-12-01 21:16:15 [    0.1 min]   loaded 2025-04-02 rows 313003
+2026-12-01 21:16:16 [    0.1 min]   loaded 2025-04-09 rows 314200
+2026-12-01 21:16:17 [    0.2 min]   loaded 2025-04-16 rows 314200
+2026-12-01 21:16:18 [    0.2 min]   loaded 2025-04-23 rows 315390
+2026-12-01 21:16:19 [    0.2 min]   loaded 2025-04-30 rows 315399
+2026-12-01 21:16:19 [    0.2 min]   loaded 2025-05-07 rows 316593
+2026-12-01 21:16:20 [    0.2 min]   loaded 2025-05-14 rows 316599
+2026-12-01 21:16:21 [    0.2 min]   loaded 2025-05-21 rows 317720
+2026-12-01 21:16:22 [    0.2 min]   loaded 2025-05-28 rows 318924
+2026-12-01 21:16:23 [    0.3 min]   loaded 2025-06-04 rows 320117
+2026-12-01 21:16:24 [    0.3 min]   loaded 2025-06-11 rows 320127
+2026-12-01 21:16:24 [    0.3 min]   loaded 2025-06-18 rows 321322
+2026-12-01 21:16:25 [    0.3 min]   loaded 2025-06-25 rows 321387
+2026-12-01 21:16:26 [    0.3 min]   loaded 2025-07-02 rows 322575
+2026-12-01 21:16:27 [    0.3 min]   loaded 2025-07-09 rows 322585
+2026-12-01 21:16:28 [    0.3 min]   loaded 2025-07-16 rows 322566
+2026-12-01 21:16:29 [    0.4 min]   loaded 2025-07-23 rows 322518
+2026-12-01 21:16:29 [    0.4 min]   loaded 2025-07-30 rows 322542
+2026-12-01 21:16:30 [    0.4 min]   loaded 2025-08-06 rows 323700
+2026-12-01 21:16:31 [    0.4 min]   loaded 2025-08-13 rows 323553
+2026-12-01 21:16:32 [    0.4 min]   loaded 2025-08-20 rows 325046
+2026-12-01 21:16:33 [    0.4 min]   loaded 2025-08-27 rows 326143
+2026-12-01 21:16:34 [    0.4 min]   loaded 2025-09-03 rows 324916
+2026-12-01 21:16:34 [    0.4 min]   loaded 2025-09-10 rows 324897
+2026-12-01 21:16:35 [    0.5 min]   loaded 2025-09-17 rows 327982
+2026-12-01 21:16:36 [    0.5 min]   loaded 2025-09-24 rows 329204
+2026-12-01 21:16:37 [    0.5 min]   loaded 2025-10-01 rows 330940
+2026-12-01 21:16:38 [    0.5 min]   loaded 2025-10-08 rows 332134
+2026-12-01 21:16:39 [    0.5 min]   loaded 2025-10-15 rows 334526
+2026-12-01 21:16:40 [    0.5 min]   loaded 2025-10-22 rows 335625
+2026-12-01 21:16:41 [    0.6 min]   loaded 2025-10-29 rows 335705
+2026-12-01 21:16:41 [    0.6 min]   loaded 2025-11-05 rows 336906
+2026-12-01 21:16:41 [    0.6 min] dev rows 12837652, dates 40 (2025-02-05 .. 2025-11-05), X (12837652, 44) 2.10 GB, models 80
+2026-12-01 21:16:51 [    0.7 min] labels y_7: in scope 12837652, out of scope 0, differ from stored 338: {'0->0': 12829426, '0->1': 0, '0->nan': 338, '1->0': 0, '1->1': 3438, '1->nan': 0, 'nan->0': 0, 'nan->1': 0, 'nan->nan': 4450}
+2026-12-01 21:16:51 [    0.7 min] labels y_30: in scope 11829416, out of scope 1008236, differ from stored 434: {'0->0': 11795533, '0->1': 0, '0->nan': 434, '1->0': 0, '1->1': 14038, '1->nan': 0, 'nan->0': 0, 'nan->1': 0, 'nan->nan': 19411}
+2026-12-01 21:16:51 [    0.7 min] labels y_60: in scope 10502612, out of scope 2335040, differ from stored 633: {'0->0': 10447607, '0->1': 0, '0->nan': 633, '1->0': 0, '1->1': 24569, '1->nan': 0, 'nan->0': 0, 'nan->1': 0, 'nan->nan': 29803}
+2026-12-01 21:16:53 [    0.8 min] target y_7: known 12832864, positives 3438, dates 40
+2026-12-01 21:16:53 [    0.8 min] target y_30: known 11809571, positives 14038, dates 37
+2026-12-01 21:16:53 [    0.8 min] target y_60: known 10472176, positives 24569, dates 33
+2026-12-01 21:16:53 [    0.8 min] target b_0_7: known 12832864, positives 3438, dates 40
+2026-12-01 21:16:53 [    0.8 min] target b_7_30: known 11806433, positives 10900, dates 37
+2026-12-01 21:16:53 [    0.8 min] target b_30_60: known 10459793, positives 12186, dates 33
+2026-12-01 21:16:53 [    0.8 min] grid fits: 18 total, 18 to do {'rf': 18}; estimate 3.0 h grid + 1.8 h final stage (full data, 8 threads calibration; quick runs are much faster)
+2026-12-01 21:16:53 [    0.8 min] b_0_7 labels identical to y_7: True (fits reused)
+2026-12-01 21:16:54 [    0.8 min] fold 0: train rows 8577115, held-out rows 4260537, frequent models 29 + other
+2026-12-01 21:21:34 [    5.4 min] grid f0 b_0_7    rf_mfsqrt_m100           n_train 1306731 (pos 2276, pi 0.1522) fit 241s pred 26s n_iter 300 | rec@1% 0.652 rec@0.1% 0.320 PR 0.0777 calib held-out 0.92 train 1.00 | trees depth 39.5 leaves 251 | 1 done, ETA grid 1.26 h
+2026-12-01 21:24:35 [    8.5 min] grid f0 b_0_7    rf_mfsqrt_m1000          n_train 1306731 (pos 2276, pi 0.1522) fit 151s pred 20s n_iter 300 | rec@1% 0.597 rec@0.1% 0.191 PR 0.0324 calib held-out 0.94 train 1.00 | trees depth 23.9 leaves 90 | 2 done, ETA grid 0.98 h
+2026-12-01 21:28:35 [   12.5 min] grid f0 b_7_30   rf_mfsqrt_m100           n_train 1206505 (pos 7189, pi 0.1522) fit 205s pred 25s n_iter 300 | rec@1% 0.511 rec@0.1% 0.194 PR 0.1006 calib held-out 0.92 train 1.00 | trees depth 40.5 leaves 443 | 3 done, ETA grid 0.93 h
+2026-12-01 21:31:13 [   15.1 min] grid f0 b_7_30   rf_mfsqrt_m1000          n_train 1206505 (pos 7189, pi 0.1522) fit 131s pred 18s n_iter 300 | rec@1% 0.474 rec@0.1% 0.129 PR 0.0604 calib held-out 0.92 train 1.00 | trees depth 23.9 leaves 117 | 4 done, ETA grid 0.79 h
+2026-12-01 21:34:11 [   18.1 min] grid f0 b_30_60  rf_mfsqrt_m100           n_train 1070274 (pos 8029, pi 0.1522) fit 150s pred 20s n_iter 300 | rec@1% 0.425 rec@0.1% 0.117 PR 0.0623 calib held-out 0.94 train 1.00 | trees depth 36.0 leaves 478 | 5 done, ETA grid 0.71 h
+2026-12-01 21:36:15 [   20.1 min] grid f0 b_30_60  rf_mfsqrt_m1000          n_train 1070274 (pos 8029, pi 0.1522) fit 100s pred 16s n_iter 300 | rec@1% 0.381 rec@0.1% 0.076 PR 0.0371 calib held-out 0.93 train 1.00 | trees depth 21.4 leaves 114 | 6 done, ETA grid 0.61 h
+2026-12-01 21:36:15 [   20.1 min] fold 0 done, peak RSS 4.53 GB
+2026-12-01 21:36:16 [   20.1 min] fold 1: train rows 8521982, held-out rows 4315670, frequent models 29 + other
+2026-12-01 21:40:52 [   24.7 min] grid f1 b_0_7    rf_mfsqrt_m100           n_train 1290791 (pos 2366, pi 0.1513) fit 238s pred 27s n_iter 300 | rec@1% 0.644 rec@0.1% 0.258 PR 0.0626 calib held-out 1.12 train 1.00 | trees depth 39.5 leaves 251 | 7 done, ETA grid 0.60 h
+2026-12-01 21:43:51 [   27.7 min] grid f1 b_0_7    rf_mfsqrt_m1000          n_train 1290791 (pos 2366, pi 0.1513) fit 149s pred 20s n_iter 300 | rec@1% 0.572 rec@0.1% 0.153 PR 0.0204 calib held-out 1.14 train 1.00 | trees depth 24.4 leaves 89 | 8 done, ETA grid 0.53 h
+2026-12-01 21:47:39 [   31.5 min] grid f1 b_7_30   rf_mfsqrt_m100           n_train 1192146 (pos 7482, pi 0.1513) fit 194s pred 24s n_iter 300 | rec@1% 0.520 rec@0.1% 0.177 PR 0.0888 calib held-out 1.12 train 1.00 | trees depth 39.5 leaves 442 | 9 done, ETA grid 0.49 h
+2026-12-01 21:50:12 [   34.1 min] grid f1 b_7_30   rf_mfsqrt_m1000          n_train 1192146 (pos 7482, pi 0.1513) fit 125s pred 19s n_iter 300 | rec@1% 0.473 rec@0.1% 0.115 PR 0.0471 calib held-out 1.10 train 1.00 | trees depth 23.2 leaves 115 | 10 done, ETA grid 0.42 h
+2026-12-01 21:53:05 [   37.0 min] grid f1 b_30_60  rf_mfsqrt_m100           n_train 1057625 (pos 8346, pi 0.1513) fit 145s pred 20s n_iter 300 | rec@1% 0.428 rec@0.1% 0.121 PR 0.0567 calib held-out 1.12 train 1.00 | trees depth 35.5 leaves 469 | 11 done, ETA grid 0.36 h
+2026-12-01 21:55:07 [   39.0 min] grid f1 b_30_60  rf_mfsqrt_m1000          n_train 1057625 (pos 8346, pi 0.1513) fit 99s pred 16s n_iter 300 | rec@1% 0.382 rec@0.1% 0.090 PR 0.0386 calib held-out 1.10 train 1.00 | trees depth 20.9 leaves 111 | 12 done, ETA grid 0.30 h
+2026-12-01 21:55:07 [   39.0 min] fold 1 done, peak RSS 4.53 GB
+2026-12-01 21:55:08 [   39.0 min] fold 2: train rows 8576207, held-out rows 4261445, frequent models 29 + other
+2026-12-01 21:59:51 [   43.7 min] grid f2 b_0_7    rf_mfsqrt_m100           n_train 1299840 (pos 2234, pi 0.1514) fit 242s pred 29s n_iter 300 | rec@1% 0.645 rec@0.1% 0.306 PR 0.0762 calib held-out 0.88 train 1.00 | trees depth 39.7 leaves 248 | 13 done, ETA grid 0.26 h
+2026-12-01 22:02:53 [   46.8 min] grid f2 b_0_7    rf_mfsqrt_m1000          n_train 1299840 (pos 2234, pi 0.1514) fit 152s pred 20s n_iter 300 | rec@1% 0.602 rec@0.1% 0.203 PR 0.0324 calib held-out 0.89 train 1.00 | trees depth 23.9 leaves 89 | 14 done, ETA grid 0.21 h
+2026-12-01 22:06:42 [   50.6 min] grid f2 b_7_30   rf_mfsqrt_m100           n_train 1200105 (pos 7129, pi 0.1514) fit 195s pred 23s n_iter 300 | rec@1% 0.535 rec@0.1% 0.198 PR 0.1023 calib held-out 0.90 train 1.00 | trees depth 39.0 leaves 435 | 15 done, ETA grid 0.16 h
+2026-12-01 22:09:15 [   53.1 min] grid f2 b_7_30   rf_mfsqrt_m1000          n_train 1200105 (pos 7129, pi 0.1514) fit 126s pred 18s n_iter 300 | rec@1% 0.491 rec@0.1% 0.132 PR 0.0597 calib held-out 0.90 train 1.00 | trees depth 23.3 leaves 116 | 16 done, ETA grid 0.10 h
+2026-12-01 22:12:07 [   56.0 min] grid f2 b_30_60  rf_mfsqrt_m100           n_train 1064601 (pos 7997, pi 0.1514) fit 144s pred 19s n_iter 300 | rec@1% 0.429 rec@0.1% 0.128 PR 0.0690 calib held-out 0.93 train 1.00 | trees depth 34.7 leaves 455 | 17 done, ETA grid 0.05 h
+2026-12-01 22:14:09 [   58.0 min] grid f2 b_30_60  rf_mfsqrt_m1000          n_train 1064601 (pos 7997, pi 0.1514) fit 100s pred 16s n_iter 300 | rec@1% 0.398 rec@0.1% 0.085 PR 0.0416 calib held-out 0.92 train 1.00 | trees depth 20.9 leaves 110 | 18 done, ETA grid 0.00 h
+2026-12-01 22:14:09 [   58.0 min] fold 2 done, peak RSS 4.53 GB
+2026-12-01 22:14:09 [   58.0 min] best_configs.json: kept the entries of ['gb', 'lr'], updated ['rf']
+2026-12-01 22:14:09 [   58.0 min] choice rf b_0_7: best rf_mfsqrt_m100 (0.647 +- 0.005), one-SD rf_mfsqrt_m100 (0.647)
+2026-12-01 22:14:09 [   58.0 min] choice rf b_7_30: best rf_mfsqrt_m100 (0.522 +- 0.012), one-SD rf_mfsqrt_m100 (0.522)
+2026-12-01 22:14:09 [   58.0 min] choice rf b_30_60: best rf_mfsqrt_m100 (0.427 +- 0.002), one-SD rf_mfsqrt_m100 (0.427)
+2026-12-01 22:14:10 [   58.0 min] fold 0: train rows 8577115, held-out rows 4260537, frequent models 29 + other
+2026-12-01 22:18:50 [   62.7 min] final f0 b_0_7    rf_mfsqrt_m100           n_train 1306731 (pos 2276, pi 0.1522) fit 241s pred 26s n_iter 300 | rec@1% 0.652 rec@0.1% 0.320 PR 0.0777 calib held-out 0.92 train 1.00 | trees depth 39.5 leaves 251
+2026-12-01 22:22:53 [   66.8 min] final f0 b_7_30   rf_mfsqrt_m100           n_train 1206505 (pos 7189, pi 0.1522) fit 205s pred 26s n_iter 300 | rec@1% 0.511 rec@0.1% 0.194 PR 0.1006 calib held-out 0.92 train 1.00 | trees depth 40.5 leaves 443
+2026-12-01 22:25:55 [   69.8 min] final f0 b_30_60  rf_mfsqrt_m100           n_train 1070274 (pos 8029, pi 0.1522) fit 149s pred 24s n_iter 300 | rec@1% 0.425 rec@0.1% 0.117 PR 0.0623 calib held-out 0.94 train 1.00 | trees depth 36.0 leaves 478
+2026-12-01 22:25:55 [   69.8 min] fold 0 done, peak RSS 4.53 GB
+2026-12-01 22:25:56 [   69.8 min] fold 1: train rows 8521982, held-out rows 4315670, frequent models 29 + other
+2026-12-01 22:30:31 [   74.4 min] final f1 b_0_7    rf_mfsqrt_m100           n_train 1290791 (pos 2366, pi 0.1513) fit 236s pred 27s n_iter 300 | rec@1% 0.644 rec@0.1% 0.258 PR 0.0626 calib held-out 1.12 train 1.00 | trees depth 39.5 leaves 251
+2026-12-01 22:34:21 [   78.2 min] final f1 b_7_30   rf_mfsqrt_m100           n_train 1192146 (pos 7482, pi 0.1513) fit 193s pred 26s n_iter 300 | rec@1% 0.520 rec@0.1% 0.177 PR 0.0888 calib held-out 1.12 train 1.00 | trees depth 39.5 leaves 442
+2026-12-01 22:37:19 [   81.2 min] final f1 b_30_60  rf_mfsqrt_m100           n_train 1057625 (pos 8346, pi 0.1513) fit 145s pred 24s n_iter 300 | rec@1% 0.428 rec@0.1% 0.121 PR 0.0567 calib held-out 1.12 train 1.00 | trees depth 35.5 leaves 469
+2026-12-01 22:37:19 [   81.2 min] fold 1 done, peak RSS 4.53 GB
+2026-12-01 22:37:20 [   81.2 min] fold 2: train rows 8576207, held-out rows 4261445, frequent models 29 + other
+2026-12-01 22:41:58 [   85.8 min] final f2 b_0_7    rf_mfsqrt_m100           n_train 1299840 (pos 2234, pi 0.1514) fit 239s pred 27s n_iter 300 | rec@1% 0.645 rec@0.1% 0.306 PR 0.0762 calib held-out 0.88 train 1.00 | trees depth 39.7 leaves 248
+2026-12-01 22:45:48 [   89.7 min] final f2 b_7_30   rf_mfsqrt_m100           n_train 1200105 (pos 7129, pi 0.1514) fit 194s pred 26s n_iter 300 | rec@1% 0.535 rec@0.1% 0.198 PR 0.1023 calib held-out 0.90 train 1.00 | trees depth 39.0 leaves 435
+2026-12-01 22:48:44 [   92.6 min] final f2 b_30_60  rf_mfsqrt_m100           n_train 1064601 (pos 7997, pi 0.1514) fit 143s pred 23s n_iter 300 | rec@1% 0.429 rec@0.1% 0.128 PR 0.0690 calib held-out 0.93 train 1.00 | trees depth 34.7 leaves 455
+2026-12-01 22:48:44 [   92.6 min] fold 2 done, peak RSS 4.53 GB
+2026-12-01 22:49:13 [   93.1 min] E4 rf b1: rows with decreasing cumulative 0.0002, drives 0.0010
+2026-12-01 22:49:19 [   93.2 min] wrote oof_rf_b1.parquet
+2026-12-01 22:49:19 [   93.2 min] done

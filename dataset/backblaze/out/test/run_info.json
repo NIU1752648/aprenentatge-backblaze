@@ -24,13 +24,41 @@
       },
       "end": "2026-12-01T17:14:52",
       "peak_rss_gb": 7.77
+    },
+    {
+      "start": "2026-12-01T22:49:21",
+      "argv": [
+        "scripts/test_eval.py",
+        "out/landmarks",
+        "data",
+        "out/cv",
+        "out/test",
+        "--jobs",
+        "4",
+        "--models",
+        "gb,lr,rf"
+      ],
+      "args": {
+        "landmarks_dir": "out/landmarks",
+        "data_dir": "data",
+        "cv_dir": "out/cv",
+        "out_dir": "out/test",
+        "jobs": 4,
+        "models": "gb,lr,rf",
+        "n_boot": null,
+        "max_mem_gb": 12.0,
+        "quick": false
+      },
+      "end": "2026-12-01T23:18:05",
+      "peak_rss_gb": 9.18
     }
   ],
   "settings": {
     "quick": false,
     "models": [
       "gb",
-      "lr"
+      "lr",
+      "rf"
     ],
     "n_boot": 1000,
     "neg_drive_frac": 0.15,
@@ -54,12 +82,17 @@
         "b_0_7": "lr_l2_C0.01",
         "b_7_30": "lr_l2_C0.01",
         "b_30_60": "lr_l2_C0.01"
+      },
+      "rf": {
+        "b_0_7": "rf_mfsqrt_m100",
+        "b_7_30": "rf_mfsqrt_m100",
+        "b_30_60": "rf_mfsqrt_m100"
       }
     }
   },
   "git": {
-    "commit": "57f1272921018219661df4fde3f54111581076ad",
-    "dirty": false
+    "commit": "37b3c29aa848a27e349ebd3019f5bf4e4c4eb30e",
+    "dirty": true
   },
   "versions": {
     "python": "3.14.4",
@@ -191,6 +224,35 @@
         },
         "recall@1%": 0.37647629988144465,
         "mean_n_iter": 113.33333333333333
+      }
+    },
+    "rf": {
+      "b_0_7": {
+        "config_id": "rf_mfsqrt_m100",
+        "params": {
+          "max_features": "sqrt",
+          "min_samples_leaf": 100
+        },
+        "recall@1%": 0.6471097112205454,
+        "mean_n_iter": 300.0
+      },
+      "b_7_30": {
+        "config_id": "rf_mfsqrt_m100",
+        "params": {
+          "max_features": "sqrt",
+          "min_samples_leaf": 100
+        },
+        "recall@1%": 0.5221703565327122,
+        "mean_n_iter": 300.0
+      },
+      "b_30_60": {
+        "config_id": "rf_mfsqrt_m100",
+        "params": {
+          "max_features": "sqrt",
+          "min_samples_leaf": 100
+        },
+        "recall@1%": 0.42721576950424406,
+        "mean_n_iter": 300.0
       }
     }
   },
@@ -465,6 +527,14 @@
     },
     {
       "model": "lr",
+      "formulation": "b1",
+      "rows": 5826781,
+      "share_rows_decreasing": 0.0,
+      "drives": 357113,
+      "share_drives_decreasing": 0.0
+    },
+    {
+      "model": "rf",
       "formulation": "b1",
       "rows": 5826781,
       "share_rows_decreasing": 0.0,

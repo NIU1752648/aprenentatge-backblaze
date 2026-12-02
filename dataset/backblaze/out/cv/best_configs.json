@@ -294,6 +294,77 @@
         "threshold": 0.37346372272556516,
         "n_candidates": 3
       }
+    },
+    "rf": {
+      "b_0_7": {
+        "best": {
+          "config_id": "rf_mfsqrt_m100",
+          "params": {
+            "max_features": "sqrt",
+            "min_samples_leaf": 100
+          },
+          "recall@1%": 0.6471097112205454,
+          "recall@1%_sd": 0.004593924161260445,
+          "mean_n_iter": 300.0
+        },
+        "one_sd": {
+          "config_id": "rf_mfsqrt_m100",
+          "params": {
+            "max_features": "sqrt",
+            "min_samples_leaf": 100
+          },
+          "recall@1%": 0.6471097112205454,
+          "mean_n_iter": 300.0
+        },
+        "threshold": 0.6425157870592849,
+        "n_candidates": 1
+      },
+      "b_7_30": {
+        "best": {
+          "config_id": "rf_mfsqrt_m100",
+          "params": {
+            "max_features": "sqrt",
+            "min_samples_leaf": 100
+          },
+          "recall@1%": 0.5221703565327122,
+          "recall@1%_sd": 0.011834751168888534,
+          "mean_n_iter": 300.0
+        },
+        "one_sd": {
+          "config_id": "rf_mfsqrt_m100",
+          "params": {
+            "max_features": "sqrt",
+            "min_samples_leaf": 100
+          },
+          "recall@1%": 0.5221703565327122,
+          "mean_n_iter": 300.0
+        },
+        "threshold": 0.5103356053638236,
+        "n_candidates": 1
+      },
+      "b_30_60": {
+        "best": {
+          "config_id": "rf_mfsqrt_m100",
+          "params": {
+            "max_features": "sqrt",
+            "min_samples_leaf": 100
+          },
+          "recall@1%": 0.42721576950424406,
+          "recall@1%_sd": 0.0024596413211616926,
+          "mean_n_iter": 300.0
+        },
+        "one_sd": {
+          "config_id": "rf_mfsqrt_m100",
+          "params": {
+            "max_features": "sqrt",
+            "min_samples_leaf": 100
+          },
+          "recall@1%": 0.42721576950424406,
+          "mean_n_iter": 300.0
+        },
+        "threshold": 0.4247561281830824,
+        "n_candidates": 1
+      }
     }
   }
 }

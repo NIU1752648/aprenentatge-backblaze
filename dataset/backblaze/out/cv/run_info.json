@@ -22,6 +22,31 @@
       },
       "end": "2026-11-25T17:07:36",
       "peak_rss_gb": 6.48
+    },
+    {
+      "start": "2026-12-01T21:16:08",
+      "argv": [
+        "scripts/cv_models.py",
+        "out/landmarks",
+        "data",
+        "out/cv",
+        "--jobs",
+        "4",
+        "--models",
+        "rf"
+      ],
+      "args": {
+        "landmarks_dir": "out/landmarks",
+        "data_dir": "data",
+        "out_dir": "out/cv",
+        "jobs": 4,
+        "models": "rf",
+        "neg_drive_frac": 0.15,
+        "date_step": 1,
+        "quick": false
+      },
+      "end": "2026-12-01T22:49:19",
+      "peak_rss_gb": 5.81
     }
   ],
   "settings": {
@@ -34,7 +59,7 @@
     "seed": 0
   },
   "git": {
-    "commit": "c88a5608d588bbdaf4556b3433c0a41cbf98dbed",
+    "commit": "3e8eebf4a926605c6f1ca3291784e3a499d48acc",
     "dirty": false
   },
   "versions": {
@@ -250,6 +275,16 @@
         "penalty": "l1",
         "C": 0.1
       }
+    ],
+    "rf": [
+      {
+        "max_features": "sqrt",
+        "min_samples_leaf": 100
+      },
+      {
+        "max_features": "sqrt",
+        "min_samples_leaf": 1000
+      }
     ]
   },
   "gb_fixed": {
@@ -411,6 +446,31 @@
       "share_rows_decreasing": 2.726355255618395e-06,
       "share_drives_decreasing": 1.1597665389957001e-05,
       "rows": 12837652
+    },
+    "rf_b1": {
+      "share_rows_decreasing": 0.0002132009809893585,
+      "share_drives_decreasing": 0.0009858015581463452,
+      "rows": 12837652
     }
+  },
+  "rf_fixed": {
+    "n_estimators": 300,
+    "max_samples": 0.3,
+    "max_depth": null,
+    "bootstrap": true,
+    "criterion": "gini"
+  },
+  "model_formulations": {
+    "gb": [
+      "a",
+      "b1"
+    ],
+    "lr": [
+      "a",
+      "b1"
+    ],
+    "rf": [
+      "b1"
+    ]
   }
 }
