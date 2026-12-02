@@ -1,6 +1,6 @@
 # Context: processament de dades de Backblaze
 
-Estat a 1-12-2026. L'estudi de viabilitat i els resultats són a `../estudi_backblaze.md`. Aquest fitxer recull com estan processades les dades i què queda pendent.
+Estat a 2-12-2026. L'estudi de viabilitat i els resultats són a `../estudi_backblaze.md`. Aquest fitxer recull com estan processades les dades i què queda pendent.
 
 ## Objectiu del projecte
 
@@ -209,10 +209,9 @@ Implementada a `test_eval.py` (1-12-2026). De l'última data de desenvolupament 
 - [x] Executar `test_eval.py` al homelab. Fet l'1-12-2026.
 - [x] Calibrar les probabilitats (Platt del desenvolupament). 1-12-2026.
 - [x] E1 (escala de variables, `feature_ladder.py`): `out/ladder/`, 1-12-2026. Comptadors (G2+G3) afegeixen +33 punts de recall@1 % a 30 dies; la resta, a sobre dels comptadors, +1,4. Només G2+G3 amb GB supera R2 en +12,5. Als discs nets amb pressupost propi de l'1 %, GB 0,26 contra 0,16 de la taxa per model i edat. Pendent: definició estricta de disc net (cinc comptadors presents i a 0) i notebook `04_senyal.py`.
-- [ ] Random forest mínim (només b1, sqrt × fulla 100/1000): CV i després test encadenats al homelab des de l'1-12-2026 ~22:15 (logs `out/cv/stdout_rf.txt` i `out/test/stdout_rf.txt`; ~4–5 h). En acabar: commit dels CSV des del homelab i portar `oof_rf_b1.parquet` i `test_pred_rf_b1.parquet`.
+- [x] Random forest mínim (només b1, sqrt × fulla 100/1000), CV i test al homelab, 2-12-2026 (CV 93 min, test 29 min, pic 9,2 GB). One-SD: fulla 100, la vora de la graella. CV recall@1 % acumulat 0,647 / 0,545 / 0,483 (GB 0,645 / 0,546 / 0,484), calibrat a 0,98–0,99. Test: 0,667 / 0,614 / 0,554 (GB b1 0,651 / 0,617 / 0,556); GB − RF −1,5 punts a 7 dies (IC −3,0 a −0,1) i +0,3 / +0,3 a 30 / 60 (IC inclou 0). PR-AUC del GB més alta a tots els horitzons (+1,6 / +3,0 / +3,6 punts, IC exclou 0). Cap corba acumulada que baixi. Discs nous: igual que el GB. Es manté el GB b1; el RF confirma que el resultat no depèn del boosting. `oof_rf_b1.parquet` i `test_pred_rf_b1.parquet` copiats al local.
 - [x] SHAP i permutació del GB b1 (`notebooks/08_interpretabilitat.py`, 1-12-2026). Reprodueix exactament `test_pred_gb_b1` (diferència 0). `shap.TreeExplainer` no tracta bé les particions categòriques de HistGradientBoosting: el notebook converteix els arbres (error de suma ~1e-15). Permutació per grups (caiguda de recall@1 %, franges 0–7 / 7–30 / 30–60): G2 22 / 20 / 25 punts, G3 20 / 16 / 17, G0 6 / 10 / 5, GO i G1 ≤ 6. A les alertes, G2+G3 aporten el 75 / 82 / 88 % de la pujada del logit; les alertes netes (18 / 4 / 1 %) són gairebé totes falsos positius. Els models es desen a `out/models/` (no versionat).
-- [ ] Execució final del notebook 08 (versió aprimada: permutació amb el 5 % dels discs i 15 variables) programada al homelab per quan acabi el RF; HTML, CSV i figures a `out/interpretabilitat/` i `out/figures/interp_*.png`, log `out/interpretabilitat/run_08.log`. Les xifres de dalt són de la primera execució local (10 % i 44 variables) i poden moure's unes dècimes.
-- [ ] Al homelab, abans de fer commit dels resultats del RF: `git pull` (la branca té commits nous) i afegir només els CSV, JSON i logs de `out/cv/`, `out/test/` i `out/interpretabilitat/`.
+- [x] Execució final del notebook 08 al homelab (permutació amb el 5 % dels discs i 15 variables), 2-12-2026, 11 min. CSV a `out/interpretabilitat/` i figures `out/figures/interp_*.png` versionats; l'HTML (2,4 MB) no. Permutació per grups, caiguda de recall@1 % (0–7 / 7–30 / 30–60): G2 22 / 19 / 26 punts, G3 20 / 15 / 16, G0 6 / 9 / 6, GO 6 / 3 / 2, G1 1 / 3 / 2. Variable individual més important a 0–7: SMART 197 (10 punts). Les proporcions de SHAP a les alertes no canvien (75 / 82 / 88 %; netes 18 / 4 / 1 %).
 - [ ] Notebook `04_senyal.py` (E1, E2, SHAP i l'arbre del Sergi) i E2 amb la definició estricta de disc net.
 - [ ] Actualitzar Vikunja (CV, test, calibratge, bootstrap, E1, SHAP).
 - [ ] Kaplan-Meier amb les prediccions del GB b1 al test (Sergi; vegeu `revisio_kaplan_meier.md`).
