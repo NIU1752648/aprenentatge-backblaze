@@ -1,0 +1,18 @@
+2026-12-05 22:33:34 [   0.0 min] start: {'landmarks_dir': 'out/landmarks', 'data_dir': 'data', 'out_dir': 'out/e6', 'jobs': 8, 'trees': 100, 'date_step': 2, 'neg_drive_frac': 0.15}
+2026-12-05 22:34:55 [   1.3 min] rows dev 12837652, test 5826781; known y dev 11809571, pos dev 14038, test 7277
+2026-12-05 22:34:57 [   1.4 min] sample dev 901306 rows (pos 7006, pi 0.1516), test 444066 rows (pos 3647, pi 0.1517)
+2026-12-05 22:35:29 [   1.9 min] groupkfold fold 0: recall@1% 0.542, pr_auc 0.133 (31.8 s)
+2026-12-05 22:36:00 [   2.4 min] groupkfold fold 1: recall@1% 0.512, pr_auc 0.106 (30.8 s)
+2026-12-05 22:36:31 [   2.9 min] groupkfold fold 2: recall@1% 0.558, pr_auc 0.127 (30.9 s)
+2026-12-05 22:37:02 [   3.5 min] kfold_fila fold 0: recall@1% 0.557, pr_auc 0.117 (31.2 s)
+2026-12-05 22:37:33 [   4.0 min] kfold_fila fold 1: recall@1% 0.535, pr_auc 0.129 (31.1 s)
+2026-12-05 22:38:03 [   4.5 min] kfold_fila fold 2: recall@1% 0.546, pr_auc 0.123 (30.3 s)
+2026-12-05 22:39:13 [   5.6 min] oob: recall@1% 0.551, pr_auc 0.134 (rows without oob 0)
+2026-12-05 22:39:14 [   5.7 min] test: recall@1% 0.609, pr_auc 0.138
+2026-12-05 22:39:14 [   5.7 min] done
+            recall@0.1%  recall@0.1%_std  recall@0.5%  recall@0.5%_std  recall@1%  recall@1%_std  recall@2%  recall@2%_std  recall@5%  recall@5%_std  pr_auc  pr_auc_std  roc_auc  roc_auc_std  calib_ratio  calib_ratio_std      n_rows  n_rows_std     n_pos  n_pos_std
+scheme                                                                                                                                                                                                                                                                   
+groupkfold        0.183            0.018        0.430            0.034      0.537          0.023      0.653          0.011      0.761          0.005   0.122       0.014    0.912        0.002        0.973            0.155  300435.333    3595.253  2335.333    114.901
+kfold_fila        0.182            0.007        0.433            0.010      0.546          0.011      0.661          0.004      0.767          0.006   0.123       0.006    0.928        0.004        0.954            0.026  300435.333       0.577  2335.333     39.929
+oob               0.195              NaN        0.442              NaN      0.551            NaN      0.671            NaN      0.772            NaN   0.134         NaN    0.934          NaN        0.948              NaN  901306.000         NaN  7006.000        NaN
+test              0.195              NaN        0.479              NaN      0.609            NaN      0.689            NaN      0.762            NaN   0.138         NaN    0.917          NaN        1.246              NaN  444066.000         NaN  3647.000        NaN

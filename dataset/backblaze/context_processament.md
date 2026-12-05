@@ -215,6 +215,22 @@ El notebook reuneix E1 (`out/ladder/`), la permutació i el SHAP (`out/interpret
 - La versió laxa del desenvolupament (`ladder_e2.csv`, net = cap comptador > 0, absents com a 0) donava GB 0,26 contra 0,16 de la taxa: la diferència amb l'estricta ve sobretot dels discs amb absents.
 - **Conclusió Q0:** el model és sobretot la regla de Backblaze amb millor ordenació (G2+G3 +28 a +34 punts a E1, la resta ≤ 2,7; 75–88 % del SHAP a les alertes) i serveix per prioritzar discs marcats. Hi ha anticipació real però petita en discs nets estrictes, només aprofitable amb un pressupost separat. El guany dels comptadors es manté a 30–60 dies.
 
+## Validació i E6 (`notebooks/02_validacio.py`, `scripts/validation_e6.py`, 5-12-2026)
+
+El notebook mostra la partició (figura de dates, separació de 63 dies i tall d'etiquetes), els recomptes per horitzó i franja (files, discs, positius, desconegudes) a partir de les etiquetes de `oof_gb_b1` i `test_pred_gb_b1`, la taxa a 30 dies per data, E6 i la comparació CV contra test dels models finals. Amb `-- --write 1` desa `out/figures/validacio_*.png`.
+
+**E6** (`uv run python -I scripts/validation_e6.py out/landmarks data out/e6 --jobs 8`, 6 min i uns 6 GB en local). Random forest (sqrt, fulla 100, 100 arbres, `max_samples` 0,3), y_30, mostra de desenvolupament amb totes les fallades i el 15 % dels discs negatius, 1 de cada 2 dates per disc per a les dues classes (901.306 files, 7.006 positives); el test es mostreja igual (444.066 files). Mètriques ponderades (1/π als negatius) perquè l'1 % sigui l'1 % del parc. `out/e6/` (CSV, JSON i log versionats).
+
+| Esquema | recall@1 % | PR-AUC | ROC-AUC | Calibratge |
+| --- | --- | --- | --- | --- |
+| K-fold per fila | 0,546 ± 0,011 | 0,123 | 0,928 | 0,95 |
+| OOB | 0,551 | 0,134 | 0,934 | 0,95 |
+| `GroupKFold` per disc | 0,537 ± 0,023 | 0,122 | 0,912 | 0,97 |
+| Test temporal | 0,609 | 0,138 | 0,917 | 1,25 |
+
+- **La fuita per barrejar files del mateix disc és petita amb aquest model:** +0,9 / +1,4 punts de recall@1 % (dins de la desviació entre grups), +1,6 / +2,2 punts de ROC-AUC. Probablement perquè la fulla mínima de 100 no deixa memoritzar discs (com a molt 20 files per disc a la mostra). Amb fulles petites seria més gran (no provat). Es manté la validació per disc perquè és l'única que reprodueix discs no vistos.
+- El test supera tots els esquemes de desenvolupament (composició, no fuita) i és on el calibratge es desvia (1,25), com als models finals.
+
 ## Fitxers de prediccions al test
 
 Tots són a `out/test/` i no es versionen. Tenen una fila per disc i data de test (17 dimecres del 7-1 al 29-4-2026, 5.826.781 files, també les d'etiqueta desconeguda), en el mateix ordre i amb les claus `date` i `serial_number`. Les probabilitats són `float32`.
@@ -295,6 +311,7 @@ Implementada a `test_eval.py` (1-12-2026). De l'última data de desenvolupament 
 - [x] Random forest mínim (només b1, sqrt × fulla 100/1000), CV i test al homelab, 2-12-2026 (CV 93 min, test 29 min, pic 9,2 GB). One-SD: fulla 100, la vora de la graella. CV recall@1 % acumulat 0,647 / 0,545 / 0,483 (GB 0,645 / 0,546 / 0,484), calibrat a 0,98–0,99. Test: 0,667 / 0,614 / 0,554 (GB b1 0,651 / 0,617 / 0,556); GB − RF −1,5 punts a 7 dies (IC −3,0 a −0,1) i +0,3 / +0,3 a 30 / 60 (IC inclou 0). PR-AUC del GB més alta a tots els horitzons (+1,6 / +3,0 / +3,6 punts, IC exclou 0). Cap corba acumulada que baixi. Discs nous: igual que el GB. Es manté el GB b1; el RF confirma que el resultat no depèn del boosting. `oof_rf_b1.parquet` i `test_pred_rf_b1.parquet` copiats al local.
 - [x] SHAP i permutació del GB b1 (`notebooks/08_interpretabilitat.py`, 1-12-2026). Reprodueix exactament `test_pred_gb_b1` (diferència 0). `shap.TreeExplainer` no tracta bé les particions categòriques de HistGradientBoosting: el notebook converteix els arbres (error de suma ~1e-15). Permutació per grups (caiguda de recall@1 %, franges 0–7 / 7–30 / 30–60): G2 22 / 20 / 25 punts, G3 20 / 16 / 17, G0 6 / 10 / 5, GO i G1 ≤ 6. A les alertes, G2+G3 aporten el 75 / 82 / 88 % de la pujada del logit; les alertes netes (18 / 4 / 1 %) són gairebé totes falsos positius. Els models es desen a `out/models/` (no versionat).
 - [x] Execució final del notebook 08 al homelab (permutació amb el 5 % dels discs i 15 variables), 2-12-2026, 11 min. CSV a `out/interpretabilitat/` i figures `out/figures/interp_*.png` versionats; l'HTML (2,4 MB) no. Permutació per grups, caiguda de recall@1 % (0–7 / 7–30 / 30–60): G2 22 / 19 / 26 punts, G3 20 / 15 / 16, G0 6 / 9 / 6, GO 6 / 3 / 2, G1 1 / 3 / 2. Variable individual més important a 0–7: SMART 197 (10 punts). Les proporcions de SHAP a les alertes no canvien (75 / 82 / 88 %; netes 18 / 4 / 1 %).
+- [x] Notebook `02_validacio.py` (partició, recomptes, E6 i CV contra test) i `scripts/validation_e6.py`, 5-12-2026. Vegeu la secció de validació.
 - [x] E5: simulació d'alertes, cost, antelació i classes d'urgència (`notebooks/05_aplicacio.py`), 5-12-2026. Vegeu la secció d'aplicació.
 - [x] Notebook `04_senyal.py` (E1, E2, SHAP i l'arbre del Sergi) i E2 amb la definició estricta de disc net, al test. 5-12-2026. Vegeu la secció de senyal.
 - [x] Actualitzar Vikunja (CV, test, calibratge, bootstrap, E1, SHAP). 5-12-2026.

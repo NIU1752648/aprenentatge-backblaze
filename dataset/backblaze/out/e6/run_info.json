@@ -1,0 +1,28 @@
+{
+  "args": {
+    "landmarks_dir": "out/landmarks",
+    "data_dir": "data",
+    "out_dir": "out/e6",
+    "jobs": 8,
+    "trees": 100,
+    "date_step": 2,
+    "neg_drive_frac": 0.15
+  },
+  "target": "y_30",
+  "rf_params": {
+    "max_features": "sqrt",
+    "min_samples_leaf": 100
+  },
+  "rf_fixed": {
+    "n_estimators": 100,
+    "max_samples": 0.3,
+    "max_depth": null,
+    "bootstrap": true,
+    "criterion": "gini"
+  },
+  "pi_train": 0.15163592321657385,
+  "pi_test": 0.15167531311817767,
+  "n_train": 901306,
+  "n_test": 444066,
+  "minutes": 5.7
+}
