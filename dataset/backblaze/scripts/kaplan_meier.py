@@ -1,8 +1,19 @@
+"""Kaplan-Meier survival by risk group (E7) from the calibrated GB b1 test predictions.
+
+Usage (from dataset/backblaze/):
+    uv run python -I scripts/kaplan_meier.py data/drives.parquet \
+        out/test/test_pred_calibrated.parquet out [--score gb_cum_60] [--date 2026-01-07]
+
+Reads only the scores of one test landmark date and the drive table (fail_date, last_seen);
+writes kaplan_meier_{resum,corbes}_gb_b1_cal.csv to OUT and the figures to OUT/figures.
+"""
+import argparse
 from pathlib import Path
 import time
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import pyarrow.parquet as pq
 
 GROUP_ORDER = [
     "top_0_1pct",
@@ -42,33 +53,44 @@ def assign_risk_groups(scores: np.ndarray | pd.Series) -> pd.Categorical:
 def load_calibrated_predictions(
     preds_path: Path,
     ref_date: str = "2026-01-07",
-    score_col: str = "gb_cum_60",
+    score_col: str | list[str] = "gb_cum_60",
 ) -> pd.DataFrame:
     """
-    Carrega test_pred_calibrated.parquet i filtra per la data de referència indicada.
+    Carrega test_pred_calibrated.parquet només per a la data de referència indicada i les
+    columnes demanades (filtre de pyarrow: no es llegeixen els 5,8 M de files).
     """
     if not preds_path.exists():
         raise FileNotFoundError(f"No s'ha trobat el fitxer de prediccions calibrades: {preds_path}")
 
-    df = pd.read_parquet(preds_path)
-    required_cols = {"date", "serial_number", score_col}
-    missing = required_cols - set(df.columns)
+    score_cols = [score_col] if isinstance(score_col, str) else list(score_col)
+    available = set(pq.read_schema(preds_path).names)
+    missing = {"date", "serial_number", *score_cols} - available
     if missing:
         raise KeyError(
             f"Falten columnes a {preds_path.name}: {sorted(missing)}. "
-            f"Columnes disponibles: {list(df.columns)}"
+            f"Columnes disponibles: {sorted(available)}"
         )
 
-    dates_str = pd.to_datetime(df["date"], errors="coerce").dt.strftime("%Y-%m-%d")
-    filtered = df.loc[dates_str == ref_date, ["date", "serial_number", score_col]].copy()
+    filtered = pd.read_parquet(
+        preds_path,
+        columns=["date", "serial_number", *score_cols],
+        filters=[("date", "==", pd.Timestamp(ref_date))],
+    )
     if filtered.empty:
-        available_dates = sorted(dates_str.dropna().unique().tolist())
+        available_dates = sorted(
+            pd.read_parquet(preds_path, columns=["date"])["date"].dt.strftime("%Y-%m-%d").unique()
+        )
         raise ValueError(
             f"No hi ha files per a la data '{ref_date}' a {preds_path.name}. "
             f"Dates disponibles: {available_dates}"
         )
 
     return filtered
+
+
+def load_drives(drives_path: Path) -> pd.DataFrame:
+    """Només les columnes de drives.parquet que fa servir la taula de supervivència."""
+    return pd.read_parquet(drives_path, columns=["serial_number", "fail_date", "last_seen"])
 
 
 def prepare_survival_df(
@@ -82,13 +104,16 @@ def prepare_survival_df(
     """
     Prepara la taula de supervivència creuant les prediccions calibrades amb drives.parquet.
       - temps: dies des de start_date fins a fail_date (si falla) o fins a last_seen (si no).
-      - event: 1 si falla dins la finestra [0, max_days], 0 altrament (censurat o viu al final).
+      - event: 1 si falla dins la finestra (start_date, end_date], 0 altrament (censurat o viu al final).
+    Com a les etiquetes y_t, una fallada el mateix dia L no compta: el disc ja ha fallat a L.
+    Les columnes de scores_df a part de date (p. ex. gb_cum_7/30/60) es conserven a la sortida.
     """
     t0 = pd.Timestamp(start_date)
     t_end = pd.Timestamp(end_date)
 
+    keep_cols = [c for c in scores_df.columns if c != "date"]
     sc = (
-        scores_df[["serial_number", score_col]]
+        scores_df[keep_cols]
         .drop_duplicates(subset=["serial_number"])
         .copy()
     )
@@ -98,7 +123,7 @@ def prepare_survival_df(
     last_seen_dt = pd.to_datetime(df["last_seen"], errors="coerce")
 
     valid_mask = last_seen_dt >= t0
-    valid_mask &= fail_dt.isna() | (fail_dt >= t0)
+    valid_mask &= fail_dt.isna() | (fail_dt > t0)
     df = df.loc[valid_mask].copy()
     fail_dt = fail_dt.loc[valid_mask]
     last_seen_dt = last_seen_dt.loc[valid_mask]
@@ -122,6 +147,9 @@ def prepare_survival_df(
         "time": duration_days.astype(int),
         "event": event,
     })
+    for c in keep_cols:
+        if c != "serial_number":
+            out[c] = df[c].to_numpy()
     out["risk_group"] = assign_risk_groups(out["score"])
     return out
 
@@ -285,24 +313,32 @@ def save_individual_km_plots(
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("drives", type=Path, help="data/drives.parquet")
+    ap.add_argument("preds", type=Path, help="out/test/test_pred_calibrated.parquet")
+    ap.add_argument("out", type=Path, help="output directory (figures go to OUT/figures)")
+    ap.add_argument("--score", default="gb_cum_60", help="score column (default gb_cum_60)")
+    ap.add_argument("--date", default="2026-01-07", help="test landmark date (default 2026-01-07)")
+    ap.add_argument("--end", default="2026-06-30", help="last day of follow-up (default 2026-06-30)")
+    args = ap.parse_args()
+
     t0 = time.perf_counter()
     print("[km] Iniciant càlcul de corbes de Kaplan-Meier amb GB b1 calibrat...", flush=True)
 
-    start_date = "2026-01-07"
-    end_date = "2026-06-30"
-    max_days = 174
-    score_col = "gb_cum_60"  # també pots fer servir "gb_cum_30" segons l'horitzó d'aplicació
+    start_date = args.date
+    end_date = args.end
+    max_days = (pd.Timestamp(end_date) - pd.Timestamp(start_date)).days
+    score_col = args.score
 
-    base_dir = Path(__file__).resolve().parent.parent
-    drives_path = base_dir / "data" / "drives.parquet"
-    preds_path = base_dir / "out" / "test" / "test_pred_calibrated.parquet"
-    out_dir = base_dir / "out"
+    drives_path = args.drives
+    preds_path = args.preds
+    out_dir = args.out
     figures_dir = out_dir / "figures"
     out_dir.mkdir(parents=True, exist_ok=True)
     figures_dir.mkdir(parents=True, exist_ok=True)
 
     print(f"[km] Carregant inventari de discs des de {drives_path}...", flush=True)
-    drives = pd.read_parquet(drives_path)
+    drives = load_drives(drives_path)
     print(f"[km] Inventari carregat: {len(drives):,} discs ({time.perf_counter() - t0:.1f} s)", flush=True)
 
     print(f"[km] Carregant prediccions calibrades ({score_col}) per a {start_date} des de {preds_path}...", flush=True)

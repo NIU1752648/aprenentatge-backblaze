@@ -1,6 +1,6 @@
 # Context: processament de dades de Backblaze
 
-Estat a 2-12-2026. L'estudi de viabilitat i els resultats són a `../estudi_backblaze.md`. Aquest fitxer recull com estan processades les dades i què queda pendent.
+Estat a 5-12-2026. L'estudi de viabilitat i els resultats són a `../estudi_backblaze.md`. Aquest fitxer recull com estan processades les dades i què queda pendent.
 
 ## Objectiu del projecte
 
@@ -178,6 +178,19 @@ Notebook `notebooks/06_test.py`. Recall@1 % a tot el test (17 dates, 7-1 – 29-
 - Mètodes (GB b1, avaluats a març–abril): Platt ajustat a les OOF del desenvolupament baixa la ràtio a 1,36 / 1,14 / 1,10 i millora la log loss un 1,5–3,3 % (IC exclou 0). El recalibratge temporal (gener–febrer → març–abril) sobrecorregeix (0,71–0,81). La isotònica crea empats i baixa una mica la PR-AUC.
 - **Decisió:** probabilitats del GB b1 amb Platt del desenvolupament per franja i acumulada refeta (`out/test/test_pred_calibrated.parquet`, columnes `gb_h_*` i `gb_cum_*`; no es versiona; s'escriu amb `uv run marimo export ... -- --write 1`). L'excés que queda (1,52 / 1,29 / 1,20 a tot el test) es presenta com a deriva. En producció: vigilar setmanalment la ràtio a 7 dies com a alarma i reentrenar. El calibratge no canvia les alertes.
 
+## Kaplan-Meier per grup de risc (E7, 5-12-2026)
+
+`scripts/kaplan_meier.py data/drives.parquet out/test/test_pred_calibrated.parquet out [--score gb_cum_60] [--date 2026-01-07]` (Sergi, revisat el 5-12) i notebook `notebooks/09_kaplan_meier.py`, que fa servir les mateixes funcions i no escriu res. A la primera data de test (7-1-2026) es fan quatre grups amb `gb_cum_60` (0,1 %, 0,1–1 %, 1–10 %, la resta) i es calcula la supervivència observada fins al 30-6-2026 (174 dies). Els discs que surten de les dades es censuren a `last_seen`; una fallada el mateix dia L no compta. 339.246 discs, 2.260 fallades. Sortides: `out/kaplan_meier_{resum,corbes}_gb_b1_cal.csv` i `out/figures/kaplan_meier_*gb_b1_cal*.png`. Els `*_gb_b1.csv` són la mateixa anàlisi sense calibrar (amb grups pràcticament iguals).
+
+| Grup | Discs | Vius a 60 d | 120 d | 174 d |
+| --- | --- | --- | --- | --- |
+| 0,1 % amb més risc | 340 | 61,1 % | 38,8 % | 31,2 % |
+| 0,1–1 % | 3.053 | 94,8 % | 83,7 % | 78,4 % |
+| 1–10 % | 30.532 | 99,4 % | 98,4 % | 97,6 % |
+| La resta | 305.321 | 99,95 % | 99,86 % | 99,78 % |
+
+Prevista (mitjana de `gb_cum_t`) contra observada (1 − S(t)) a 7 / 30 / 60 dies: al 0,1 % amb més risc 13,0 / 41,5 / 54,4 % contra 3,8 / 20,0 / 38,9 % (ràtio 3,4 / 2,1 / 1,4); als altres grups la ràtio és 1,3–1,7, com l'excés general de gener. **El grup de més risc està sobreestimat més enllà de la deriva**, sobretot a 7 dies: el Platt per franja no corregeix la cua alta. L'ordre i la separació entre grups sí que són clars.
+
 ## Fitxers de prediccions al test
 
 Tots són a `out/test/` i no es versionen. Tenen una fila per disc i data de test (17 dimecres del 7-1 al 29-4-2026, 5.826.781 files, també les d'etiqueta desconeguda), en el mateix ordre i amb les claus `date` i `serial_number`. Les probabilitats són `float32`.
@@ -259,5 +272,5 @@ Implementada a `test_eval.py` (1-12-2026). De l'última data de desenvolupament 
 - [x] SHAP i permutació del GB b1 (`notebooks/08_interpretabilitat.py`, 1-12-2026). Reprodueix exactament `test_pred_gb_b1` (diferència 0). `shap.TreeExplainer` no tracta bé les particions categòriques de HistGradientBoosting: el notebook converteix els arbres (error de suma ~1e-15). Permutació per grups (caiguda de recall@1 %, franges 0–7 / 7–30 / 30–60): G2 22 / 20 / 25 punts, G3 20 / 16 / 17, G0 6 / 10 / 5, GO i G1 ≤ 6. A les alertes, G2+G3 aporten el 75 / 82 / 88 % de la pujada del logit; les alertes netes (18 / 4 / 1 %) són gairebé totes falsos positius. Els models es desen a `out/models/` (no versionat).
 - [x] Execució final del notebook 08 al homelab (permutació amb el 5 % dels discs i 15 variables), 2-12-2026, 11 min. CSV a `out/interpretabilitat/` i figures `out/figures/interp_*.png` versionats; l'HTML (2,4 MB) no. Permutació per grups, caiguda de recall@1 % (0–7 / 7–30 / 30–60): G2 22 / 19 / 26 punts, G3 20 / 15 / 16, G0 6 / 9 / 6, GO 6 / 3 / 2, G1 1 / 3 / 2. Variable individual més important a 0–7: SMART 197 (10 punts). Les proporcions de SHAP a les alertes no canvien (75 / 82 / 88 %; netes 18 / 4 / 1 %).
 - [ ] Notebook `04_senyal.py` (E1, E2, SHAP i l'arbre del Sergi) i E2 amb la definició estricta de disc net.
-- [ ] Actualitzar Vikunja (CV, test, calibratge, bootstrap, E1, SHAP).
-- [ ] Kaplan-Meier amb les prediccions del GB b1 al test (Sergi; vegeu `revisio_kaplan_meier.md`).
+- [x] Actualitzar Vikunja (CV, test, calibratge, bootstrap, E1, SHAP). 5-12-2026.
+- [x] Kaplan-Meier amb les prediccions del GB b1 al test (Sergi, 2-12; notebook arreglat i reanomenat a `09_kaplan_meier.py` el 5-12). Vegeu la secció de Kaplan-Meier.
