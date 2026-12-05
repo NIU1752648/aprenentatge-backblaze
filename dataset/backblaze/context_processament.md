@@ -191,6 +191,20 @@ Notebook `notebooks/06_test.py`. Recall@1 % a tot el test (17 dates, 7-1 – 29-
 
 Prevista (mitjana de `gb_cum_t`) contra observada (1 − S(t)) a 7 / 30 / 60 dies: al 0,1 % amb més risc 13,0 / 41,5 / 54,4 % contra 3,8 / 20,0 / 38,9 % (ràtio 3,4 / 2,1 / 1,4); als altres grups la ràtio és 1,3–1,7, com l'excés general de gener. **El grup de més risc està sobreestimat més enllà de la deriva**, sobretot a 7 dies: el Platt per franja no corregeix la cua alta. L'ordre i la separació entre grups sí que són clars.
 
+## Aplicació (E5, `notebooks/05_aplicacio.py`, 5-12-2026)
+
+Simulació d'alertes setmanals al test amb el GB b1 (`cum_t`), contra RF, logística, R2 i R3. Uns 60 s. Amb `-- --write 1` desa els CSV a `out/aplicacio/` i les figures `out/figures/aplicacio_*.png` (versionats; l'HTML no). Les alertes es trien entre tots els discs de cada data (també els d'etiqueta desconeguda), així que la detecció a l'1 % pot diferir en la tercera xifra de `06_test.py`.
+
+- **Corba de pressupost** (y_30): GB 24 % al 0,1 % i 62 % a l'1 %; R2 12 % i 45 %. R2 s'estanca a ~45 % a partir del 0,9 % (els discs sense cap pujada queden empatats); R3 només puja a partir de l'1 %.
+- **Cost** (encert = y_30; actuar = 1, fallada no avisada = ρ). k triat amb les OOF del desenvolupament i aplicat al test, estalvi relatiu amb IC per bootstrap per disc (1.000 rèpliques):
+  - ρ = 5: k = 0,056 % (191 alertes/setmana), 8,9 % (7,6–10,3); R2 amb el mateix k −0,9 % (perd diners). Amb l'1 % fix, −121 %.
+  - ρ = 20: k = 0,32 % (1.072), 32,3 % (30,3–34,3); R2 13,9 %.
+  - ρ = 100: k = 2 % (6.696), 53,4 % (51,4–55,3); R2 29,8 %.
+  - GB − R2 al mateix k: +9,8 / +18,4 / +23,6 punts, cap IC inclou 0. L'òptim mirant el test només guanya 1–2 punts més.
+  - **La regla p > 1/ρ amb `gb_cum_30` calibrat funciona** (11,6 / 33,3 / 53,9 %, igual o millor que el k del desenvolupament), malgrat la sobreestimació de la cua. Probablement perquè els llindars 1/ρ = 0,2 / 0,05 / 0,01 cauen a la zona del 0,1–1 %, que està ben calibrada, i l'excés de la cua només afecta discs que s'avisarien igualment (no comprovat a fons).
+- **Simulació per disc** (0,1 %, 343 alertes/setmana; 2.086 discs fallen dins de 30 dies d'alguna data): el GB avisa el 40,5 / 35,4 / 30,8 % amb marge ≥ 1 / 7 / 14 dies (el màxim possible amb dates setmanals és 100 / 96 / 93 %); antelació mediana 30 dies. Alertes noves per setmana: 147 (la llista es repeteix). Dels discs avisats, el 55 % fallen en 60 dies; R2 avisa més discs diferents (238 nous/setmana) i només en fallen el 26 %. A l'1 %: 72 / 67 / 62 %, antelació mediana 47 dies, 624 alertes noves/setmana.
+- **Classes d'urgència** per percentil (urgent 0,1 % per `cum_7`, programar 0,5 % per `cum_30`, vigilar 1 % per `cum_60`): taxes de fallada a 30 dies de 30 / 8,4 / 2,8 / 0,05 %, ben ordenades. Però el «quan» és feble: dels urgents, només el 8,7 % fallen en 7 dies; de les fallades de 0–7 dies, el 31 % eren urgents, de les de 7–30 el 22 % i de les de 30–60 el 13 %. **El model sap quins discs fallaran millor que quan.**
+
 ## Fitxers de prediccions al test
 
 Tots són a `out/test/` i no es versionen. Tenen una fila per disc i data de test (17 dimecres del 7-1 al 29-4-2026, 5.826.781 files, també les d'etiqueta desconeguda), en el mateix ordre i amb les claus `date` i `serial_number`. Les probabilitats són `float32`.
@@ -271,6 +285,7 @@ Implementada a `test_eval.py` (1-12-2026). De l'última data de desenvolupament 
 - [x] Random forest mínim (només b1, sqrt × fulla 100/1000), CV i test al homelab, 2-12-2026 (CV 93 min, test 29 min, pic 9,2 GB). One-SD: fulla 100, la vora de la graella. CV recall@1 % acumulat 0,647 / 0,545 / 0,483 (GB 0,645 / 0,546 / 0,484), calibrat a 0,98–0,99. Test: 0,667 / 0,614 / 0,554 (GB b1 0,651 / 0,617 / 0,556); GB − RF −1,5 punts a 7 dies (IC −3,0 a −0,1) i +0,3 / +0,3 a 30 / 60 (IC inclou 0). PR-AUC del GB més alta a tots els horitzons (+1,6 / +3,0 / +3,6 punts, IC exclou 0). Cap corba acumulada que baixi. Discs nous: igual que el GB. Es manté el GB b1; el RF confirma que el resultat no depèn del boosting. `oof_rf_b1.parquet` i `test_pred_rf_b1.parquet` copiats al local.
 - [x] SHAP i permutació del GB b1 (`notebooks/08_interpretabilitat.py`, 1-12-2026). Reprodueix exactament `test_pred_gb_b1` (diferència 0). `shap.TreeExplainer` no tracta bé les particions categòriques de HistGradientBoosting: el notebook converteix els arbres (error de suma ~1e-15). Permutació per grups (caiguda de recall@1 %, franges 0–7 / 7–30 / 30–60): G2 22 / 20 / 25 punts, G3 20 / 16 / 17, G0 6 / 10 / 5, GO i G1 ≤ 6. A les alertes, G2+G3 aporten el 75 / 82 / 88 % de la pujada del logit; les alertes netes (18 / 4 / 1 %) són gairebé totes falsos positius. Els models es desen a `out/models/` (no versionat).
 - [x] Execució final del notebook 08 al homelab (permutació amb el 5 % dels discs i 15 variables), 2-12-2026, 11 min. CSV a `out/interpretabilitat/` i figures `out/figures/interp_*.png` versionats; l'HTML (2,4 MB) no. Permutació per grups, caiguda de recall@1 % (0–7 / 7–30 / 30–60): G2 22 / 19 / 26 punts, G3 20 / 15 / 16, G0 6 / 9 / 6, GO 6 / 3 / 2, G1 1 / 3 / 2. Variable individual més important a 0–7: SMART 197 (10 punts). Les proporcions de SHAP a les alertes no canvien (75 / 82 / 88 %; netes 18 / 4 / 1 %).
+- [x] E5: simulació d'alertes, cost, antelació i classes d'urgència (`notebooks/05_aplicacio.py`), 5-12-2026. Vegeu la secció d'aplicació.
 - [ ] Notebook `04_senyal.py` (E1, E2, SHAP i l'arbre del Sergi) i E2 amb la definició estricta de disc net.
 - [x] Actualitzar Vikunja (CV, test, calibratge, bootstrap, E1, SHAP). 5-12-2026.
 - [x] Kaplan-Meier amb les prediccions del GB b1 al test (Sergi, 2-12; notebook arreglat i reanomenat a `09_kaplan_meier.py` el 5-12). Vegeu la secció de Kaplan-Meier.

@@ -1,0 +1,6 @@
+model,discs que fallen,detectades ≥ 1 d (%),detectades ≥ 7 d (%),detectades ≥ 14 d (%),antelació mediana (dies),alertes per setmana,alertes noves per setmana,discs avisats,"dels avisats, fallen (%)"
+GB b1,2086,40.5,35.4,30.8,30.0,343,147,1672,54.9
+Random forest b1,2086,36.3,31.4,27.1,29.0,343,144,1693,48.2
+Logística b1,2086,38.2,33.6,28.2,29.0,343,146,1647,52.0
+R2 (pujada en 7 dies),2086,31.5,28.1,24.5,30.0,343,238,2724,25.6
+R3 (suma log1p),2086,11.5,10.2,8.8,33.5,343,20,593,44.4
