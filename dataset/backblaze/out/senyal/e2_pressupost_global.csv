@@ -1,0 +1,61 @@
+h,model,fallades,n,detectades (%)
+7,GB b1,totes,1632,65.0
+7,GB b1,disc marcat a L,1280,80.2
+7,GB b1,net estricte a L,129,0.0
+7,GB b1,fallada neta (cap comptador > 0 el dia de la fallada),329,10.0
+7,Random forest b1,totes,1632,66.7
+7,Random forest b1,disc marcat a L,1280,84.6
+7,Random forest b1,net estricte a L,129,0.0
+7,Random forest b1,fallada neta (cap comptador > 0 el dia de la fallada),329,0.6
+7,Logística b1,totes,1632,62.5
+7,Logística b1,disc marcat a L,1280,79.1
+7,Logística b1,net estricte a L,129,1.6
+7,Logística b1,fallada neta (cap comptador > 0 el dia de la fallada),329,1.8
+7,Taxa per model i edat,totes,1632,2.7
+7,Taxa per model i edat,disc marcat a L,1280,2.9
+7,Taxa per model i edat,net estricte a L,129,1.6
+7,Taxa per model i edat,fallada neta (cap comptador > 0 el dia de la fallada),329,2.2
+7,R2 (pujada en 7 dies),totes,1632,49.5
+7,R2 (pujada en 7 dies),disc marcat a L,1280,63.1
+7,R2 (pujada en 7 dies),net estricte a L,129,0.2
+7,R2 (pujada en 7 dies),fallada neta (cap comptador > 0 el dia de la fallada),329,1.1
+30,GB b1,totes,7277,61.7
+30,GB b1,disc marcat a L,5555,79.2
+30,GB b1,net estricte a L,659,0.0
+30,GB b1,fallada neta (cap comptador > 0 el dia de la fallada),1399,6.4
+30,Random forest b1,totes,7277,61.4
+30,Random forest b1,disc marcat a L,5555,80.4
+30,Random forest b1,net estricte a L,659,0.0
+30,Random forest b1,fallada neta (cap comptador > 0 el dia de la fallada),1399,0.9
+30,Logística b1,totes,7277,57.0
+30,Logística b1,disc marcat a L,5555,74.4
+30,Logística b1,net estricte a L,659,0.5
+30,Logística b1,fallada neta (cap comptador > 0 el dia de la fallada),1399,1.0
+30,Taxa per model i edat,totes,7277,2.5
+30,Taxa per model i edat,disc marcat a L,5555,2.6
+30,Taxa per model i edat,net estricte a L,659,1.8
+30,Taxa per model i edat,fallada neta (cap comptador > 0 el dia de la fallada),1399,2.8
+30,R2 (pujada en 7 dies),totes,7277,44.9
+30,R2 (pujada en 7 dies),disc marcat a L,5555,58.8
+30,R2 (pujada en 7 dies),net estricte a L,659,0.2
+30,R2 (pujada en 7 dies),fallada neta (cap comptador > 0 el dia de la fallada),1399,1.0
+60,GB b1,totes,14516,55.4
+60,GB b1,disc marcat a L,10678,74.3
+60,GB b1,net estricte a L,1446,0.0
+60,GB b1,fallada neta (cap comptador > 0 el dia de la fallada),2764,4.5
+60,Random forest b1,totes,14516,55.3
+60,Random forest b1,disc marcat a L,10678,75.2
+60,Random forest b1,net estricte a L,1446,0.0
+60,Random forest b1,fallada neta (cap comptador > 0 el dia de la fallada),2764,0.9
+60,Logística b1,totes,14516,50.8
+60,Logística b1,disc marcat a L,10678,68.9
+60,Logística b1,net estricte a L,1446,0.3
+60,Logística b1,fallada neta (cap comptador > 0 el dia de la fallada),2764,0.7
+60,Taxa per model i edat,totes,14516,2.9
+60,Taxa per model i edat,disc marcat a L,10678,3.6
+60,Taxa per model i edat,net estricte a L,1446,2.1
+60,Taxa per model i edat,fallada neta (cap comptador > 0 el dia de la fallada),2764,1.4
+60,R2 (pujada en 7 dies),totes,14516,39.7
+60,R2 (pujada en 7 dies),disc marcat a L,10678,53.9
+60,R2 (pujada en 7 dies),net estricte a L,1446,0.1
+60,R2 (pujada en 7 dies),fallada neta (cap comptador > 0 el dia de la fallada),2764,0.9

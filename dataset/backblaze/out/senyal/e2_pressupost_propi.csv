@@ -1,0 +1,46 @@
+segment,h,scorer,model,recall,n_pos
+marcat,7,gb,GB b1,0.3421875,1280
+marcat,7,rf,Random forest b1,0.296875,1280
+marcat,7,lr,Logística b1,0.36953125,1280
+marcat,7,taxa,Taxa per model i edat,0.008675045121698852,1280
+marcat,7,R2,R2 (pujada en 7 dies),0.16627442204762236,1280
+marcat,30,gb,GB b1,0.27866786678667865,5555
+marcat,30,rf,Random forest b1,0.23438343834383438,5555
+marcat,30,lr,Logística b1,0.2696669666966697,5555
+marcat,30,taxa,Taxa per model i edat,0.007358716790623261,5555
+marcat,30,R2,R2 (pujada en 7 dies),0.1408325087158147,5555
+marcat,60,gb,GB b1,0.2206405693950178,10678
+marcat,60,rf,Random forest b1,0.18720734219891366,10678
+marcat,60,lr,Logística b1,0.20987076231504026,10678
+marcat,60,taxa,Taxa per model i edat,0.005202503580185743,10678
+marcat,60,R2,R2 (pujada en 7 dies),0.119103714772645,10678
+net amb absents,7,gb,GB b1,0.21076233183856502,223
+net amb absents,7,rf,Random forest b1,0.13452914798206278,223
+net amb absents,7,lr,Logística b1,0.13004484304932734,223
+net amb absents,7,taxa,Taxa per model i edat,0.0617531361508777,223
+net amb absents,7,R2,R2 (pujada en 7 dies),0.009999591488331185,223
+net amb absents,30,gb,GB b1,0.13922859830667922,1063
+net amb absents,30,rf,Random forest b1,0.08560677328316087,1063
+net amb absents,30,lr,Logística b1,0.06302916274694262,1063
+net amb absents,30,taxa,Taxa per model i edat,0.05483304540653259,1063
+net amb absents,30,R2,R2 (pujada en 7 dies),0.009999529310449494,1063
+net amb absents,60,gb,GB b1,0.10827759197324414,2392
+net amb absents,60,rf,Random forest b1,0.07734113712374582,2392
+net amb absents,60,lr,Logística b1,0.05434782608695652,2392
+net amb absents,60,taxa,Taxa per model i edat,0.05278405806301257,2392
+net amb absents,60,R2,R2 (pujada en 7 dies),0.009999543551471793,2392
+net estricte,7,gb,GB b1,0.07282454416421007,129
+net estricte,7,rf,Random forest b1,0.11627906976744186,129
+net estricte,7,lr,Logística b1,0.031007751937984496,129
+net estricte,7,taxa,Taxa per model i edat,0.013616769347468133,129
+net estricte,7,R2,R2 (pujada en 7 dies),0.010000581631316372,129
+net estricte,30,gb,GB b1,0.07941325240263024,659
+net estricte,30,rf,Random forest b1,0.08649468892261002,659
+net estricte,30,lr,Logística b1,0.03945371775417299,659
+net estricte,30,taxa,Taxa per model i edat,0.013470132567328761,659
+net estricte,30,R2,R2 (pujada en 7 dies),0.010000738713800715,659
+net estricte,60,gb,GB b1,0.07261410788381743,1446
+net estricte,60,rf,Random forest b1,0.08091286307053942,1446
+net estricte,60,lr,Logística b1,0.03872752420470263,1446
+net estricte,60,taxa,Taxa per model i edat,0.011383516700941676,1446
+net estricte,60,R2,R2 (pujada en 7 dies),0.010000928005429371,1446

@@ -1,0 +1,4 @@
+segment,files (%),fallades a 7 d (%),taxa a 7 d (%),fallades a 30 d (%),taxa a 30 d (%),fallades a 60 d (%),taxa a 60 d (%)
+marcat,8.3,78.4,0.264,76.3,1.148,73.6,2.215
+net amb absents,63.9,13.7,0.006,14.6,0.029,16.5,0.064
+net estricte,27.7,7.9,0.008,9.1,0.041,10.0,0.09
