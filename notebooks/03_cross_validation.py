@@ -20,22 +20,23 @@ def _():
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    # 02 · Validació: partició, recomptes i E6
+    # 03 · Validació creuada
 
-    Com s'han separat les dades per triar models i per avaluar-los, i per què:
+    En aquest notebook mostrem com separem les dades per avaluar els models i justifiquem la
+    partició que fem servir per a la validació creuada.
 
-    1. **Partició temporal:** 40 dates de desenvolupament (dimecres del 5-2 al 5-11-2025), una
-       separació de 63 dies i 17 dates de test (del 7-1 al 29-4-2026). Les etiquetes de
-       desenvolupament es tallen el 16-11-2025 (abans de les festes); les de test arriben al
-       30-6-2026. Dins del desenvolupament, `GroupKFold` per disc (3 grups).
-    2. **Recomptes per horitzó i franja:** files, discs, positius i etiquetes desconegudes.
-    3. **E6:** la mateixa xifra amb quatre validacions (K-fold per fila, OOB, `GroupKFold` per
-       disc i test temporal), amb el random forest (`scripts/validation_e6.py`, `out/e6/`).
-    4. **Validació creuada contra test** dels models finals.
+    Separem l'entrenament del test amb almenys 63 dies, més que l'horitzó més llarg (60 dies),
+    perquè les etiquetes $y_t$ de l'entrenament no vegin fallades del futur (i, de passada, ens
+    traiem de sobre l'efecte de les festes). Dins de l'entrenament, agrupem les files d'un mateix
+    dispositiu en un mateix grup per evitar una altra fuita entre entrenament i validació: si el
+    model veu files d'un disc durant l'entrenament, en pot retenir informació que no ens interessa
+    i, a la validació, els resultats sortirien inflats perquè ja hauria observat aquell dispositiu
+    i el seu estat.
 
-    Llegeix `out/cv/oof_gb_b1.parquet` i `out/test/test_pred_gb_b1.parquet` (etiquetes),
-    `out/cv/cv_summary.csv`, `out/test/test_metrics.csv` i `out/e6/`. Uns 15 s. Amb
-    `-- --write 1` desa les figures a `out/figures/validacio_*.png`.
+    També provem altres maneres de fer la partició amb un random forest i, finalment, fem la
+    validació creuada i avaluem amb el test els models finals. Les execucions principals dels
+    models són scripts externs, i el notebook només llegeix les sortides d'aquests scripts,
+    executats prèviament.
     """)
     return
 
@@ -70,12 +71,7 @@ def _(OUT, TARGETS, pd):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 1 · Partició temporal
-
-    Cada punt és una data de referència L. La finestra d'etiqueta més llarga (60 dies) de
-    l'última data de desenvolupament acaba abans de la primera de test, i el tall de les etiquetes
-    de desenvolupament (16-11-2025) fa que cap fallada comptada a l'entrenament caigui dins d'una
-    finestra d'etiqueta de test.
+    Visualitzem breument la partició de les dades en una línia temporal.
     """)
     return
 
@@ -110,11 +106,16 @@ def _(COLOR, DATA_END, FIG_DIR, LABEL_CUTOFF, WRITE_OUTPUT, labels, mdates, pd, 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 2 · Recomptes per horitzó i franja
+    Definim la variable objectiu $y_t$ com una variable binària, on $L$ és la data de referència de
+    la fila:
 
-    $y_t$ = el disc falla dins de $(L, L+t]$; desconeguda si surt de les dades abans sense fallar
-    (o, al desenvolupament, si $L+t$ passa del 16-11-2025). La franja $(a, b]$ només té etiqueta
-    si el disc ha arribat viu a $L+a$.
+    - $y_t = 1$ si el disc falla dins de l'interval $(L, L+t]$;
+    - $y_t = 0$ si el disc arriba viu a $L+t$;
+    - $y_t$ és desconeguda (nul·la) si el disc desapareix del dataset abans de $L+t$ sense fallar
+      o, a l'entrenament, si $L+t$ passa del 16-11-2025.
+
+    Les franges $(a, b]$ funcionen igual, però només tenen etiqueta si el disc ha arribat viu a
+    $L+a$. Per exemple, la franja de 7 a 30 dies només té etiqueta si el disc segueix viu a $L+7$.
     """)
     return
 
@@ -138,43 +139,17 @@ def _(TARGETS, TARGET_LABEL, labels, mo, pd):
     return (counts,)
 
 
-@app.cell
-def _(COLOR, FIG_DIR, WRITE_OUTPUT, labels, plt):
-    _r = labels.groupby(["split", "date"]).y_30.agg(lambda s: 100 * s.mean()).reset_index()
-    _fig, _ax = plt.subplots(figsize=(11, 3.4))
-    for _split, _key in (("desenvolupament", "dev"), ("test", "test")):
-        _s = _r[_r.split == _split]
-        _ax.plot(_s.date, _s.y_30, marker="o", markersize=4, linewidth=1.6, color=COLOR[_key], label=_split.capitalize())
-    _ax.set_ylabel("Taxa de fallada a 30 dies (%)")
-    _ax.set_ylim(0, None)
-    _ax.grid(True, alpha=0.25)
-    _ax.legend(frameon=False)
-    _ax.set_title("Taxa de fallada a 30 dies per data de referència")
-    _fig.tight_layout()
-    if WRITE_OUTPUT:
-        _fig.savefig(FIG_DIR / "validacio_taxa_per_data.png", dpi=150)
-    _fig
-    return
-
-
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 3 · E6: la xifra depèn de com es valida
+    Provem altres mètodes de validació per comprovar si hi ha fuites de dades a l'entrenament.
+    Entrenem el mateix random forest, amb les mateixes dades i el mateix objectiu (fallar en 30
+    dies), i el validem de quatre maneres:
 
-    El mateix random forest (fulla mínima 100, `max_features` sqrt, 100 arbres), la mateixa
-    mostra d'entrenament (totes les fallades i el 15 % dels discs sense fallada, 1 de cada 2
-    dates per disc) i el mateix objectiu ($y_{30}$). Quatre maneres d'estimar com funcionarà:
-
-    - **K-fold per fila:** les files setmanals d'un mateix disc cauen a entrenament i a
-      validació. El model reconeix el disc.
-    - **OOB** (out-of-bag): cada arbre es valida amb les files que no ha vist, però sí que ha vist
-      altres setmanes del mateix disc.
-    - **`GroupKFold` per disc:** la validació del projecte.
-    - **Test temporal:** entrenat amb tot el desenvolupament, avaluat el 2026.
-
-    Les mètriques es calculen amb pesos (1 / π per als negatius de la mostra), de manera que el
-    pressupost de l'1 % és l'1 % del parc sencer.
+    - **K-fold per fila:** les files d'un mateix disc poden caure a entrenament i a validació.
+    - **OOB** (out-of-bag): la validació interna del random forest, que té el mateix problema.
+    - **GroupKFold per disc:** la nostra.
+    - **Test temporal:** entrenat amb el 2025 i avaluat amb el 2026.
     """)
     return
 
@@ -208,7 +183,7 @@ def _(COLOR, FIG_DIR, WRITE_OUTPUT, e6, np, plt):
         _ax.set_xticklabels([_label[s] for s in _order])
         _ax.set_title(_t)
         _ax.grid(True, axis="y", alpha=0.25)
-    _fig.suptitle("E6: random forest, y_30, la mateixa mostra amb quatre validacions")
+    _fig.suptitle("Random forest, fallar en 30 dies: la mateixa mostra amb quatre validacions")
     _fig.tight_layout()
     if WRITE_OUTPUT:
         _fig.savefig(FIG_DIR / "validacio_e6.png", dpi=150)
@@ -216,24 +191,11 @@ def _(COLOR, FIG_DIR, WRITE_OUTPUT, e6, np, plt):
     return
 
 
-@app.cell
-def _(e6, mo):
-    _cols = ["scheme", "recall@0.1%", "recall@1%", "recall@5%", "pr_auc", "roc_auc", "calib_ratio", "n_rows", "n_pos"]
-    _t = e6[[c for c in _cols if c in e6.columns]].copy()
-    for _c in _t.columns[1:-2]:
-        _t[_c] = _t[_c].round(3)
-    mo.vstack([mo.md("**E6, mitjana dels grups** (el test i l'OOB són una sola avaluació):"), mo.ui.table(_t, selection=None)])
-    return
-
-
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 4 · Validació creuada contra test (models finals)
-
-    Detecció amb l'1 % d'alertes de la probabilitat acumulada dels models per franges (b1), amb
-    la configuració triada per la regla d'una desviació estàndard. CV: mitjana dels 3 grups per
-    disc al desenvolupament; test: les 17 dates de 2026.
+    Ara contrastem els models resultants de la validació creuada amb el conjunt de test. Observem
+    els resultats (fallades detectades amb l'1 % d'alertes) a la taula següent.
     """)
     return
 
@@ -251,32 +213,25 @@ def _(OUT, mo, pd):
     _m["test"] = _m["recall@1% test"].round(3)
     _m["test − CV (punts)"] = (100 * (_m["recall@1% test"] - _m["recall@1% CV"])).round(1)
     cv_vs_test = _m[["model", "target", "CV", "test", "test − CV (punts)"]]
-    mo.vstack([mo.ui.table(cv_vs_test, selection=None),
-               mo.md("El test surt igual o millor que la CV, i l'ordre entre models es manté. La millora a 30 i "
-                     "60 dies s'explica sobretot per la composició del test: hi ha més fallades de discs que "
-                     "ja tenien algun comptador d'error a L (vegeu `06_test.py`).")])
+    mo.ui.table(cv_vs_test, selection=None)
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 5 · Conclusions
+    ## Conclusions
 
-    - **E6: amb aquest random forest, barrejar files del mateix disc només infla una mica la
-      xifra.** Detecció amb l'1 %: K-fold per fila 0,546 i OOB 0,551 contra 0,537 del
-      `GroupKFold` per disc (+0,9 i +1,4 punts, dins de la desviació entre grups, 2,3 punts). La
-      ROC-AUC sí que puja més (0,928 i 0,934 contra 0,912). La fuita és petita perquè la fulla
-      mínima és de 100 files i cada disc en té com a molt 20 a la mostra: el bosc no pot
-      memoritzar discs concrets. Amb un model més flexible (fulles petites) la fuita seria més
-      gran, però això no s'ha provat. Validar per disc continua sent el que toca: és l'únic
-      esquema que reprodueix la situació real (discs que el model no ha vist mai).
-    - **El test temporal surt més alt que tots els esquemes de desenvolupament** (0,609). No és
-      una fuita: és el canvi de composició del test (més fallades de discs ja marcats). La
-      calibració sí que empitjora al test (ràtio 1,25 contra 0,97): les probabilitats depenen de
-      la taxa de base, que canvia, mentre que l'ordenació aguanta.
-    - **Els models finals (secció 4)** es comporten igual: el test supera la CV a 30 i 60 dies i
-      l'ordre entre models es manté.
+    Les altres maneres de validar donen resultats molt semblants: barrejar files d'un mateix disc
+    infla la xifra només 1 punt, però validem per disc perquè és l'única partició que imita discs
+    que el model no ha vist mai.
+
+    A la validació creuada i al test, els models queden ordenats igual. Amb aquests resultats no
+    podem dir que el gradient boosting sigui millor que el random forest, però sí que tots dos són
+    millors que la regressió logística. Al test detectem més fallades perquè hi ha més fallades
+    «brutes», de discs que ja tenien algun comptador d'error pujat a la data de referència (a 30
+    dies, el 76 % de les fallades del test contra el 69 % de l'entrenament), i aquestes són més
+    fàcils de detectar. Per tant, és un resultat esperat.
     """)
     return
 

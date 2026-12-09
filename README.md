@@ -96,17 +96,17 @@ uv run marimo export html notebooks/<nom>.py -o <fitxer>.html -- --write 1   # e
 | `01_dades.py` | El parc de discs, les fallades per setmana i l'efecte de Nadal en el registre de fallades |
 | `01b_etiquetes.py` | Com es construeix l'etiqueta i què vol dir que Backblaze decideixi la fallada |
 | `02_corba_aprenentatge.py` | Corba d'aprenentatge: per què s'entrena amb el 15 % dels discs sense fallada |
-| `02_validacio.py` | Partició temporal, recomptes per horitzó i franja, E6 i validació creuada contra test |
+| `03_cross_validation.py` | Partició temporal, etiquetes y_t, altres validacions (E6) i validació creuada contra test |
 | `04_baselines.py` | Regles de referència (R1, R2, R3 i taxa per model i edat) al desenvolupament: detecció per pressupost i ordenació |
 | `04_senyal.py` | D'on ve el senyal (Q0): escala de variables (E1), discs nets i marcats (E2), SHAP i arbre |
-| `05_cv_resultats.py` | Resultats de la validació creuada per horitzó i per franja |
+| `04_fine_tuning.py` | Cerca d'hiperparàmetres, models contra regles i formulació per horitzons contra franges |
 | `05_aplicacio.py` | Aplicació (E5): corba de pressupost, cost, antelació i classes d'urgència |
 | `06_test.py` | Resultats finals al test, amb IC per bootstrap per disc |
 | `07_calibratge.py` | Calibratge de les probabilitats; amb `--write 1` desa `test_pred_calibrated.parquet` |
 | `08_interpretabilitat.py` | Permutació i SHAP del gradient boosting per franges |
 | `09_kaplan_meier.py` | Supervivència observada per grup de risc (E7) |
 
-Els que admeten `-- --write 1` (02_validacio, 04_senyal, 05_aplicacio i 07_calibratge) desen CSV a `out/` i figures a `out/figures/`. Comprova'ls amb `uv run marimo check notebooks/<nom>.py`.
+Els que admeten `-- --write 1` (03_cross_validation, 04_senyal, 05_aplicacio i 07_calibratge) desen CSV a `out/` i figures a `out/figures/`. Comprova'ls amb `uv run marimo check notebooks/<nom>.py`.
 
 ## Estructura
 

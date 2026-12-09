@@ -12,7 +12,7 @@ Els scripts (`scripts/`) fan la feina pesada i escriuen resultats a `out/`. Els 
 | --- | --- | --- |
 | `01_dades.py` (fet) | Dades, calendari, festes | — |
 | `01b_etiquetes.py` (fet) | Error d'etiqueta | — |
-| `02_validacio.py` | Partició, per què validem per disc, validació contra test | 2, 6 |
+| `03_cross_validation.py` | Partició, per què validem per disc, validació contra test | 2, 6 |
 | `03_models.py` | Corbes de validació per hiperparàmetre, taula dels set models, franges contra horitzons (E4), corba d'aprenentatge | 1, 2, 3, 4 |
 | `04_senyal.py` | Escala de variables (E1), discs i fallades nets (E2), arbre, permutació, SHAP | 5 |
 | `05_aplicacio.py` | Pressupost, estalvi, urgència, antelació, calibratge, Kaplan-Meier | 4, 7 |
