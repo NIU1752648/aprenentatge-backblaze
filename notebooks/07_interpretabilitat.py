@@ -45,31 +45,20 @@ def _():
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    # 08 · Interpretabilitat del GB b1: permutació i SHAP
+    # 07 · Interpretabilitat
 
-    El model que es presenta és el **gradient boosting per franges** (b1: `b_0_7`, `b_7_30`,
-    `b_30_60`) amb les configuracions *one-SD* de la validació creuada, entrenat amb les 40 dates
-    de desenvolupament (etiquetes estrictes al 16-11-2025, 15 % dels discs negatius, correcció amb
-    π). La pregunta del bloc 5 és **quina part del que fa el model és la regla de Backblaze**
-    (els cinc comptadors d'error SMART 5, 187, 188, 197 i 198, G2, i els seus canvis, G3) i quina
-    part ve d'altres senyals (G0 model i edat, G1 altres SMART, GO senyal operatiu).
+    En aquest notebook mirem quines variables fa servir el model final (el gradient boosting per
+    franges) per decidir quins discs tenen més risc. Agrupem les variables igual que al notebook
+    del senyal: model i edat, altres SMART, absències, valor dels cinc comptadors d'error i canvis
+    d'aquests comptadors.
 
-    El notebook:
+    Fem servir dues tècniques. La **permutació** barreja les variables d'un grup i mira quant baixa
+    la detecció amb l'1 % d'alertes: si baixa molt, el model depèn d'aquell grup. **SHAP** reparteix
+    la predicció de cada disc entre les variables, de manera que podem veure d'on surt el risc de
+    cada alerta. Tot es calcula al test.
 
-    1. **Torna a entrenar** els tres models exactament com `scripts/test_eval.py` (n'importa les
-       funcions, i les de `cv_models.py`) i comprova que les probabilitats al test coincideixen
-       amb `out/test/test_pred_gb_b1.parquet`. Els models i una mostra del test es desen a
-       `out/models/` (no es versiona), i les execucions següents ja no reentrenen.
-    2. **Importància per permutació** per franja sobre una mostra ponderada del test, per grups de
-       variables i per variables soles, mesurant la caiguda de recall@1 % i de PR-AUC.
-    3. **SHAP** (TreeSHAP exacte) per grups i franja, per a les alertes (1 % superior de cada
-       data), un gràfic de les variables principals i l'explicació de quatre alertes reals.
-    4. **Conclusions**, enllaçades amb E1 i amb la reserva sobre els comptadors d'error.
-
-    Execució: la primera vegada uns 10–15 minuts i 6–7 GB de memòria (càrrega de les 57 dates,
-    tres ajustos de ~1,6–1,9 M files i puntuació de 5,8 M files). Amb els models desats, uns
-    10 minuts i menys de 2 GB (la part lenta és la permutació). Opcions: `-- --jobs 4`,
-    `-- --refit 1` (torna a entrenar encara que hi hagi models desats).
+    La primera execució torna a entrenar els models (uns 15 minuts) i els desa; les següents els
+    llegeixen del disc.
     """)
     return
 
@@ -88,11 +77,11 @@ def _(Path, mo):
     REFIT = str(mo.cli_args().get("refit", "0")) not in ("0", "", "false", "False")
 
     BAND_NAMES = ["b_0_7", "b_7_30", "b_30_60"]
-    BAND_LABEL = {"b_0_7": "(0, 7] dies", "b_7_30": "(7, 30] dies", "b_30_60": "(30, 60] dies"}
+    BAND_LABEL = {"b_0_7": "0–7 dies", "b_7_30": "7–30 dies", "b_30_60": "30–60 dies"}
     H_COL = {"b_0_7": "h_0_7", "b_7_30": "h_7_30", "b_30_60": "h_30_60"}
     GROUPS = ["G0", "G1", "GO", "G2", "G3"]
-    GROUP_LABEL = {"G0": "G0 model i edat", "G1": "G1 altres SMART", "GO": "GO operatiu",
-                   "G2": "G2 comptadors d'error", "G3": "G3 canvis dels comptadors"}
+    GROUP_LABEL = {"G0": "Model i edat", "G1": "Altres SMART", "GO": "Absències",
+                   "G2": "Comptadors (valor)", "G3": "Comptadors (canvis)"}
     BUDGET = 1.0                 # % of the rows of each date that get an alert
     NEG_SAMPLE_FRAC = 0.10       # share of test drives whose negative rows enter the sample
     NEG_SAMPLE_SALT = "interpretability-sample"
@@ -172,24 +161,11 @@ def _(BASE, importlib, sys):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 1. Reproducció dels models del test
-
-    Els ajustos del test no es van desar, així que es tornen a fer amb les mateixes funcions i en
-    el mateix ordre que `test_eval.py`: es carreguen les 40 dates de desenvolupament i les 17 de
-    test en una sola taula (els codis de model i fabricant depenen de l'ordre de càrrega), es
-    calculen les etiquetes estrictes (16-11-2025 per a l'entrenament, 30-6-2026 per al test), la
-    llista de models freqüents surt del desenvolupament, es mostregen el 15 % dels discs negatius
-    (`sample_training_rows`), s'ajusta el GB amb aturada primerenca sobre els discs de validació
-    interna i es corregeix amb π. Com a `test_eval.py`, amb 4 fils.
-
-    **Mostra del test per a la permutació i SHAP.** Per no puntuar 5,8 M de files a cada
-    permutació, es fa servir una mostra estratificada: **totes les files positives** d'alguna
-    franja, **totes les alertes** (1 % superior de cada data per a alguna franja) i les files de
-    **10 % dels discs** del test (hash fix del número de sèrie, sal
-    `interpretability-sample`, independent del de l'entrenament). Per a la franja b, el conjunt
-    d'avaluació són les files amb etiqueta coneguda que són positives o d'un disc mostrejat; els
-    positius pesen 1 i els negatius $n_\text{neg}(L)/n_\text{neg mostrejats}(L)$ per data $L$,
-    de manera que les mètriques ponderades reprodueixen les de tot el test.
+    Com que els models del test no es van desar, els tornem a entrenar amb les mateixes funcions i
+    la mateixa configuració que `test_eval.py`, i comprovem que donen les mateixes probabilitats.
+    Per no haver de puntuar els 5,8 milions de files del test a cada permutació, fem servir una
+    mostra: totes les fallades, totes les alertes i el 10 % dels discs restants, amb pesos perquè
+    les mètriques representin tot el test.
     """)
     return
 
@@ -342,32 +318,12 @@ def _(
     return bundle, from_cache, sample
 
 
-@app.cell
-def _(bundle, from_cache, mo):
-    _c = bundle["check"].copy()
-    _c["max_abs_diff"] = _c["max_abs_diff"].map(lambda v: f"{v:.2e}")
-    _c["max_rel_diff"] = _c["max_rel_diff"].map(lambda v: f"{v:.2e}")
-    mo.vstack([
-        mo.md(f"Models {'llegits de `out/models/`' if from_cache else 'entrenats ara'} "
-              f"(càrrega {bundle['t_load_s']} s, total {bundle['t_total_s']} s en l'execució que els va "
-              "entrenar). Comparació amb `test_pred_gb_b1.parquet` a **totes** les files del test:"),
-        _c[["band", "config_id", "n_iter", "n_train", "n_train_pos", "pi", "fit_s", "rows", "max_abs_diff",
-            "max_rel_diff", "labels_equal", "recall@1%_full", "pr_auc_full"]],
-    ])
-    return
-
-
 @app.cell(hide_code=True)
 def _(bundle, mo):
     _c = bundle["check"]
     _ok = bool((_c.max_abs_diff < 1e-6).all() and _c.labels_equal.all())
-    mo.md(f"""
-    {"**Les prediccions coincideixen.**" if _ok else "**Atenció: les prediccions NO coincideixen.**"}
-    Diferència màxima absoluta {_c.max_abs_diff.max():.1e} (relativa {_c.max_rel_diff.max():.1e}),
-    del mateix ordre que l'arrodoniment a float32 del fitxer desat; nombre d'arbres
-    {", ".join(str(int(v)) for v in _c.n_iter)} (a `out/test/fits.csv`: 406, 347 i 254) i les
-    etiquetes de test són idèntiques. Els models d'aquest notebook són, doncs, els del test.
-    """)
+    mo.md("Les probabilitats coincideixen amb les del test: els models són els mateixos."
+          if _ok else "**Atenció: les probabilitats NO coincideixen amb les del test.**")
     return
 
 
@@ -425,43 +381,12 @@ def _(average_precision_score, np):
     return (weighted_metrics,)
 
 
-@app.cell
-def _(BAND_NAMES, EVAL, H_COL, bundle, mo, np, pd, sample, weighted_metrics):
-    _rows = []
-    for _b in BAND_NAMES:
-        _r, _y, _w = EVAL[_b]
-        _m = weighted_metrics(sample[H_COL[_b]].to_numpy()[_r], _y, _w, sample.day.to_numpy()[_r])
-        _full = bundle["check"].set_index("band").loc[_b]
-        _rows.append({"franja": _b, "files mostra": len(_r), "positius": int(_y.sum()),
-                      "pes negatius (mitjà)": round(float(_w[_y == 0].mean()), 2),
-                      "recall@1% mostra": round(_m["recall@1%"], 4),
-                      "recall@1% tot el test": round(_full["recall@1%_full"], 4),
-                      "PR-AUC mostra": round(_m["pr_auc"], 4), "PR-AUC tot el test": round(_full["pr_auc_full"], 4)})
-    SAMPLE_CHECK = pd.DataFrame(_rows)
-    mo.vstack([mo.md("**Mostra ponderada contra tot el test** (mètriques de cada franja amb la seva "
-                     "etiqueta; les alertes són l'1 % de cada data entre les files amb etiqueta coneguda):"),
-               SAMPLE_CHECK])
-    return
-
-
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 2. Importància per permutació
-
-    Per a cada franja i cada grup de variables (G0, G1, GO, G2, G3) es **substitueixen
-    conjuntament** totes les columnes del grup per les d'una altra fila (així es manté la relació
-    entre les variables del grup i es trenca la relació amb la resta i amb l'etiqueta), i es
-    mesura la caiguda del recall@1 % i de la PR-AUC respecte del model intacte. Com que la mostra
-    sobrerepresenta els positius, la fila donant es tria **amb probabilitat proporcional al pes**
-    (és a dir, de la distribució marginal de tot el test), no amb una permutació simple de la
-    mostra. 5 repeticions per grup, 3 per variable, llavors fixes `default_rng([0, franja, ...])`.
-
-    Per velocitat, la permutació fa servir els negatius de la meitat dels discs mostrejats
-    (**5 % dels discs del test**, uns 290.000 negatius per franja, més tots els positius), amb els
-    pesos recalculats. Les variables soles que es permuten són **les 15 amb més |SHAP| de cada
-    franja** (secció 3): una primera execució amb les 44 variables va donar el mateix rànquing
-    a dalt de tot i la resta amb caigudes < 0,3 punts, però tardava més d'una hora.
+    **Permutació per grups.** Per a cada franja, barregem totes les variables d'un grup alhora i
+    mirem quant baixa la detecció amb l'1 % d'alertes i el PR-AUC respecte del model sense tocar.
+    Ho repetim 5 vegades i mostrem la mitjana.
     """)
     return
 
@@ -516,7 +441,7 @@ def _(BAND_NAMES, EVAL_PERM, FEATURES, GROUPS, GROUP_OF, N_JOBS, N_REPEATS_FEATU
 
 
 @app.cell
-def _(BAND_LABEL, BAND_NAMES, FIG_DIR, GROUPS, GROUP_COLOR, GROUP_LABEL, PERM, PERM_SECONDS, RESULT_DIR, mo, np, plt):
+def _(BAND_LABEL, BAND_NAMES, FIG_DIR, GROUPS, GROUP_COLOR, GROUP_LABEL, PERM, RESULT_DIR, np, plt):
     RESULT_DIR.mkdir(parents=True, exist_ok=True)
     PERM.to_csv(RESULT_DIR / "permutacio.csv", index=False)
 
@@ -535,68 +460,28 @@ def _(BAND_LABEL, BAND_NAMES, FIG_DIR, GROUPS, GROUP_COLOR, GROUP_LABEL, PERM, P
         _ax.set_xticks(_x, [BAND_LABEL[_b] for _b in BAND_NAMES])
         _ax.set_title(_lab)
         _ax.axhline(0, color="#52514e", lw=0.8)
-    _axes[0].legend(loc="upper right", fontsize=8)
-    _fig.suptitle("Permutació per grups de variables (GB b1, mostra ponderada del test)", x=0.01, ha="left",
+    _axes[1].legend(loc="center left", bbox_to_anchor=(1.0, 0.5), fontsize=8)
+    _fig.suptitle("Quant baixa la detecció en barrejar cada grup de variables (test)", x=0.01, ha="left",
                   fontsize=11, fontweight="bold")
     _fig.tight_layout()
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     _fig.savefig(FIG_DIR / "interp_permutacio_grups.png", dpi=150, bbox_inches="tight")
 
-    _tab = (PERM[PERM.kind == "grup"].pivot(index="name", columns="band", values=["drop_recall", "drop_pr_auc"])
-            .reindex(GROUPS).round(3))
-    _tab.columns = [f"{_m.replace('drop_', 'Δ ')} {_b}" for _m, _b in _tab.columns]
-    _base = PERM[PERM.kind == "grup"].groupby("band", sort=False)[["base_recall", "base_pr_auc"]].first().round(3)
-    mo.vstack([_fig, mo.md(f"Model intacte a la mostra: " + "; ".join(
-        f"{_b} recall@1 % {_base.loc[_b, 'base_recall']}, PR-AUC {_base.loc[_b, 'base_pr_auc']}"
-        for _b in BAND_NAMES) + f". Temps de la permutació: {PERM_SECONDS} s."), _tab])
-    return
-
-
-@app.cell
-def _(BAND_LABEL, BAND_NAMES, FIG_DIR, GROUP_COLOR, N_TOP_FEATURES, PERM, mo, plt):
-    _fig, _axes = plt.subplots(1, 3, figsize=(12, 4.6))
-    for _ax, _b in zip(_axes, BAND_NAMES):
-        _d = (PERM[(PERM.band == _b) & (PERM.kind == "variable")]
-              .sort_values("drop_recall", ascending=False).head(N_TOP_FEATURES).iloc[::-1])
-        _ax.barh(_d.name, _d.drop_recall, xerr=_d.drop_recall_sd, color=[GROUP_COLOR[g] for g in _d.group],
-                 error_kw={"elinewidth": 1})
-        _ax.set_title(BAND_LABEL[_b])
-        _ax.set_xlabel("Caiguda del recall@1 %")
-        _ax.tick_params(axis="y", labelsize=8)
-        _ax.axvline(0, color="#52514e", lw=0.8)
-    _fig.suptitle(f"Permutació de les {N_TOP_FEATURES} variables amb més |SHAP| de cada franja (color = grup)",
-                  x=0.01, ha="left", fontsize=11, fontweight="bold")
-    _fig.tight_layout()
-    _fig.savefig(FIG_DIR / "interp_permutacio_variables.png", dpi=150, bbox_inches="tight")
-    _top = {_b: PERM[(PERM.band == _b) & (PERM.kind == "variable")].sort_values("drop_recall", ascending=False)
-            .head(N_TOP_FEATURES)[["name", "group", "drop_recall", "drop_pr_auc"]].round(4).reset_index(drop=True)
-            for _b in BAND_NAMES}
-    mo.vstack([_fig, mo.ui.tabs({_b: _top[_b] for _b in BAND_NAMES})])
+    _fig
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 3. SHAP
+    La detecció cau sobretot quan barregem els comptadors, tant el valor com els canvis (entre 15 i
+    26 punts cadascun); la resta de grups costen entre 1 i 9 punts. El grup que més pesa després
+    dels comptadors és el model i l'edat del disc.
 
-    **Per què no `shap.TreeExplainer(model)` directament.** `shap` 0.54 llegeix els arbres de
-    `HistGradientBoostingClassifier` però **ignora les particions categòriques** (model i
-    fabricant) i **no té en compte que scikit-learn reordena les columnes** (les categòriques
-    primer) abans de construir els arbres. Amb aquest model, les aportacions no sumen la predicció
-    (comprovat amb un model de joguina: errors de fins a 6 unitats de logit). Per això el notebook
-    converteix cada arbre al format genèric de `shap` (diccionari de nodes): les particions
-    numèriques es copien tal qual i cada partició categòrica es converteix en una variable
-    auxiliar 0/1 («la categoria és al costat esquerre»), les aportacions de les quals se sumen
-    després a la variable original. Es fa servir **TreeSHAP exacte amb dependència del camí**
-    (`tree_path_dependent`, la distribució de fons és la de les files d'entrenament de cada
-    node), en escala de **logit**. Es comprova que, per a cada fila, el valor base més la suma de
-    les aportacions és igual a la sortida del model. La correcció amb π només desplaça el logit
-    ($\log \pi$), així que no canvia les aportacions.
-
-    **Mostres.** (a) i (c): per franja, tots els positius del conjunt d'avaluació i 20.000
-    negatius a l'atzar, ponderats per representar el test. (b) i (d): **totes les alertes** de la
-    franja (1 % superior de cada data entre totes les files del test, unes 3.400 per data).
+    **SHAP.** La llibreria `shap` no llegeix bé els arbres del gradient boosting d'scikit-learn
+    quan hi ha variables categòriques (model i fabricant), així que convertim cada arbre al format
+    genèric de `shap` i comprovem que, per a cada disc, les aportacions sumen la predicció. Ho
+    calculem sobre una mostra de discs del test i sobre totes les alertes.
     """)
     return
 
@@ -713,7 +598,7 @@ def _(BAND_NAMES, FEATURES, GROUPS, GROUP_OF, SHAP, SHAP_SECONDS, mo, np, pd):
                              for g in GROUPS})
 
     GSUM = {_b: group_sums(SHAP[_b]["phi"]) for _b in BAND_NAMES}
-    mo.md(f"SHAP calculat en {SHAP_SECONDS} s: " + "; ".join(
+    _msg = (f"SHAP calculat en {SHAP_SECONDS} s: " + "; ".join(
         f"{_b} {len(SHAP[_b]['phi'])} files, {SHAP[_b]['n_aux']} variables auxiliars categòriques, "
         f"error màxim de suma {SHAP[_b]['err']:.1e}" for _b in BAND_NAMES)
         + ". Aportació d'un grup = suma de les aportacions de les seves variables.")
@@ -723,17 +608,14 @@ def _(BAND_NAMES, FEATURES, GROUPS, GROUP_OF, SHAP, SHAP_SECONDS, mo, np, pd):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ### 3a. Aportació mitjana |SHAP| per grup i franja
-
-    Per a cada fila, l'aportació d'un grup és la suma de les aportacions de les seves variables
-    (en logit); es fa la mitjana del valor absolut, ponderada per representar el test. Es mostra
-    també només sobre les files que fallen a la franja.
+    El gràfic mostra quina part de l'aportació total ve de cada grup, a la esquerra sobre tot el
+    test i a la dreta només sobre els discs que fallen.
     """)
     return
 
 
 @app.cell
-def _(BAND_LABEL, BAND_NAMES, FIG_DIR, GROUPS, GROUP_COLOR, GROUP_LABEL, GSUM, RESULT_DIR, SHAP, mo, np, pd, plt):
+def _(BAND_LABEL, BAND_NAMES, FIG_DIR, GROUPS, GROUP_COLOR, GROUP_LABEL, GSUM, RESULT_DIR, SHAP, np, pd, plt):
     _rows = []
     for _b in BAND_NAMES:
         _s = SHAP[_b]
@@ -763,26 +645,25 @@ def _(BAND_LABEL, BAND_NAMES, FIG_DIR, GROUPS, GROUP_COLOR, GROUP_LABEL, GSUM, R
             _bottom += _v
         _ax.set_xticks(_x, [BAND_LABEL[_b] for _b in BAND_NAMES])
         _ax.set_ylim(0, 1)
-        _ax.set_title(f"Part de la mitjana |SHAP| · {_who}")
+        _ax.set_title("Tot el test" if _who == "test (ponderat)" else "Només discs que fallen")
     _axes[1].legend(loc="center left", bbox_to_anchor=(1.0, 0.5), fontsize=8)
     _fig.tight_layout()
     _fig.savefig(FIG_DIR / "interp_shap_grups_franja.png", dpi=150, bbox_inches="tight")
 
-    _tab = SHAP_GROUPS.pivot_table(index=["population", "group"], columns="band", values="mean_abs_shap",
-                                   sort=False)[BAND_NAMES].round(3)
-    mo.vstack([_fig, mo.md("Mitjana |SHAP| del grup (logit):"), _tab])
+    _fig
     return (SHAP_GROUPS,)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ### 3b. D'on surt el risc de les alertes
+    Entre els discs que fallen, els comptadors (valor i canvis) fan entre el 69 % i el 74 % de
+    l'aportació. Sobre tot el test, en canvi, pesa més el model i l'edat: fixen el risc de base de
+    cada disc, però gairebé no decideixen qui rep una alerta.
 
-    Per a cada alerta (1 % superior de la seva data), el logit del model és el valor base més la
-    suma de les aportacions. Es compara l'aportació de **G2 + G3** (comptadors d'error i els seus
-    canvis) amb la de **la resta** (G0 + G1 + GO). «Alerta neta» = cap dels cinc comptadors
-    d'error > 0 el dia L.
+    **D'on surt el risc de les alertes.** Per a cada alerta, separem la pujada del risc respecte
+    de la mitjana en la part que ve dels comptadors i la part que ve de la resta. Les alertes
+    «netes» són les que no tenen cap comptador més gran que 0.
     """)
     return
 
@@ -813,25 +694,26 @@ def _(BAND_NAMES, FEATURES, GSUM, RESULT_DIR, SHAP, cvm, mo, np, pd, sample):
                           **{f"mean_{g}": _g[g].to_numpy()[_m].mean() for g in ["G0", "G1", "GO", "G2", "G3"]}})
     ALERT_SHAP = pd.DataFrame(_rows)
     ALERT_SHAP.to_csv(RESULT_DIR / "shap_alertes.csv", index=False)
-    _show = ALERT_SHAP.copy()
-    for _c in ["share_of_alerts", "share_G2G3_of_increase", "pct_G2G3_gt_rest", "pct_rest_gt_half"]:
-        _show[_c] = (_show[_c] * 100).round(1)
-    mo.vstack([mo.md("Aportacions mitjanes en logit; percentatges en %. `share_G2G3_of_increase` = "
-                     "part de la pujada total del logit sobre el valor base que ve de G2 + G3; "
-                     "`pct_G2G3_gt_rest` = % d'alertes on G2 + G3 aporta més que la resta."),
-               _show.round(3)])
+    _show = ALERT_SHAP[ALERT_SHAP.alerts.isin(["totes", "amb errors", "netes"])].copy()
+    _show = pd.DataFrame({
+        "franja": _show.band.map({"b_0_7": "0–7 dies", "b_7_30": "7–30 dies", "b_30_60": "30–60 dies"}),
+        "alertes": _show.alerts, "nombre": _show.n,
+        "% de les alertes": (100 * _show.share_of_alerts).round(1),
+        "% de la pujada que ve dels comptadors": (100 * _show.share_G2G3_of_increase).round(0),
+    })
+    mo.ui.table(_show, selection=None, show_column_summaries=False)
     return (ALERT_SHAP,)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ### 3c. Variables principals
+    A les alertes, entre el 75 % i el 88 % de la pujada del risc ve dels comptadors. Les alertes
+    netes són poques (el 18 % a 0–7 dies i gairebé cap a 30–60) i en aquestes el risc ve sobretot
+    del model, l'edat i les absències.
 
-    Barres: mitjana |SHAP| ponderada de les 15 variables principals a cada franja (color = grup).
-    Beeswarm: franja (7, 30] dies, sobre la mateixa mostra (positius i negatius sense ponderar,
-    per veure també la cua de risc); el color és el valor de la variable (escala log1p per als
-    SMART; model i fabricant són codis sense ordre).
+    **Variables principals.** Les 15 variables amb més aportació a cada franja (el color indica el
+    grup).
     """)
     return
 
@@ -850,7 +732,7 @@ def _(BAND_LABEL, BAND_NAMES, FEATURES, FIG_DIR, GROUP_COLOR, GROUP_OF, N_TOP_FE
         _ax.set_title(BAND_LABEL[_b])
         _ax.set_xlabel("Mitjana |SHAP| (logit)")
         _ax.tick_params(axis="y", labelsize=8)
-    _fig.suptitle("Variables principals segons SHAP (test ponderat; color = grup)", x=0.01, ha="left",
+    _fig.suptitle("Variables amb més aportació segons SHAP (test)", x=0.01, ha="left",
                   fontsize=11, fontweight="bold")
     _fig.tight_layout()
     _fig.savefig(FIG_DIR / "interp_shap_variables.png", dpi=150, bbox_inches="tight")
@@ -858,32 +740,17 @@ def _(BAND_LABEL, BAND_NAMES, FEATURES, FIG_DIR, GROUP_COLOR, GROUP_OF, N_TOP_FE
     return
 
 
-@app.cell
-def _(FEATURES, FIG_DIR, SHAP, plt, sample, shap):
-    _s = SHAP["b_7_30"]
-    _rows = _s["phi"]["row"].to_numpy()[_s["pop"]]
-    _expl = shap.Explanation(values=_s["phi"][FEATURES].to_numpy()[_s["pop"]], base_values=_s["base"],
-                             data=sample[FEATURES].to_numpy()[_rows], feature_names=FEATURES)
-    plt.figure()
-    shap.plots.beeswarm(_expl, max_display=16, show=False)
-    _fig = plt.gcf()
-    _fig.set_size_inches(8, 6)
-    _fig.axes[0].set_title("Beeswarm SHAP · franja (7, 30] dies", loc="left")
-    _fig.savefig(FIG_DIR / "interp_shap_beeswarm_b_7_30.png", dpi=150, bbox_inches="tight")
-    _fig
-    return
-
-
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ### 3d. Quatre alertes reals explicades (franja (7, 30] dies)
+    Sobre tot el test, la variable amb més aportació és el model del disc, que fixa el risc de base.
+    Després venen els sectors pendents (`smart_197_raw`), la taxa d'errors de lectura (`smart_1_raw`)
+    i els sectors reassignats (`smart_5_raw`).
 
-    Alertes del test a la franja (7, 30]: (1) una fallada amb comptadors d'error (la d'h
-    mediana), (2) la fallada neta (cap comptador d'error > 0 el dia L) detectada amb més risc,
-    (3) el fals positiu amb més risc i (4) el fals positiu net amb més risc. Escala: logit
-    corregit amb π (el valor base inclou $\log\pi$); els valors de les variables es mostren en
-    unitats originals.
+    **Quatre alertes reals.** Expliquem quatre alertes del test a la franja 7–30 dies: (1) una
+    fallada amb comptadors, (2) la fallada neta detectada amb més risc, (3) el fals positiu amb més
+    risc i (4) el fals positiu net amb més risc. Cada barra és el que aporta una variable al risc
+    del disc, partint del risc mitjà.
     """)
     return
 
@@ -950,96 +817,19 @@ def _(CASES, FEATURES, FIG_DIR, SHAP, bundle, cvm, display_values, mo, np, plt, 
     return
 
 
-@app.cell
-def _(ALERT_SHAP, PERM, SHAP_GROUPS, mo):
-    def _f(v, nd=2):
-        return f"{v:.{nd}f}".replace(".", ",")
-
-    def _perm(b, g, met="drop_recall"):
-        return PERM[(PERM.band == b) & (PERM.kind == "grup") & (PERM.name == g)][met].iloc[0]
-
-    def _share(b, g, who="test (ponderat)"):
-        return SHAP_GROUPS[(SHAP_GROUPS.band == b) & (SHAP_GROUPS.population == who)
-                           & (SHAP_GROUPS.group == g)].share.iloc[0]
-
-    def _alert(b, who, col):
-        return ALERT_SHAP[(ALERT_SHAP.band == b) & (ALERT_SHAP.alerts == who)][col].iloc[0]
-
-    _bands = ["b_0_7", "b_7_30", "b_30_60"]
-    _lines = []
-    for _b in _bands:
-        _lines.append(
-            f"| {_b} | {_f(_perm(_b, 'G2') * 100, 1)} / {_f(_perm(_b, 'G3') * 100, 1)} | "
-            f"{_f(_perm(_b, 'G0') * 100, 1)} / {_f(_perm(_b, 'G1') * 100, 1)} / {_f(_perm(_b, 'GO') * 100, 1)} | "
-            f"{_f((_share(_b, 'G2') + _share(_b, 'G3')) * 100, 0)} % | "
-            f"{_f((_share(_b, 'G2', 'positius') + _share(_b, 'G3', 'positius')) * 100, 0)} % | "
-            f"{_f(_alert(_b, 'totes', 'share_G2G3_of_increase') * 100, 0)} % | "
-            f"{_f(_alert(_b, 'netes', 'share_of_alerts') * 100, 0) if (ALERT_SHAP.band.eq(_b) & ALERT_SHAP.alerts.eq('netes')).any() else '0'} % |")
-    mo.md(
-        "### Resum numèric\n\n"
-        "| Franja | Permutació: caiguda recall@1 % (punts) G2 / G3 | G0 / G1 / GO | "
-        "Part |SHAP| G2+G3 (test) | (positius) | Part del logit de les alertes de G2+G3 | Alertes netes |\n"
-        "| --- | --- | --- | --- | --- | --- | --- |\n" + "\n".join(_lines)
-    )
-    return
-
-
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 4. Conclusions
+    ## Conclusions
 
-    Les xifres d'aquest text són de la primera execució completa (1-12-2026, permutació amb el
-    10 % dels discs i les 44 variables); la taula de sobre es recalcula a cada execució i pot
-    moure's unes dècimes de punt.
-
-    1. **El model que es presenta és sobretot la regla de Backblaze, ampliada.** Permutar els
-       comptadors d'error fa caure el recall@1 % molt més que qualsevol altre grup: G2 22 / 20 /
-       25 punts i G3 20 / 16 / 17 punts (franges 0–7, 7–30 i 30–60 dies; recall de partida
-       64 / 59 / 49 %), contra 1–10 punts per a G0, G1 i GO. A la PR-AUC, el grup que més pesa és
-       G3 (els canvis recents). Les variables soles més importants són `smart_197_raw` (sectors
-       pendents), els canvis a 30 dies de 197 i 187 i `smart_5_raw`.
-    2. **SHAP diu el mateix des de l'altre costat.** Entre els discs que fallen, G2 + G3 fan el
-       73 / 69 / 74 % de la mitjana |SHAP|. A les **alertes** (1 % superior de cada data), el
-       75 / 82 / 88 % de la pujada del logit sobre el valor base ve de G2 + G3, i a més del
-       83 / 91 / 96 % de les alertes G2 + G3 hi aporten més que tota la resta junta.
-    3. **Els comptadors no pesen menys a 60 dies; canvia quins.** A les franges llunyanes el pes
-       passa dels canvis recents (G3: 45 → 37 % de la |SHAP| dels positius) al nivell acumulat
-       (G2: 28 → 37 %), i el senyal operatiu (GO: dies absent, dies des que torna) s'esvaeix
-       (13 → 5 %): les absències avisen d'una fallada imminent, no d'una de d'aquí a dos mesos.
-       Sobre tot el test (sobretot discs sans), el grup amb més |SHAP| és G0 (29–37 %): el model
-       i l'edat fixen el nivell de risc de base de cada disc, però gairebé no decideixen alertes.
-    4. **El que no és la regla.** El model de disc (G0) és la segona font: permutar-lo costa
-       5–10 punts de recall, i `model` és la variable sola més important a 7–30 dies. Les
-       alertes **netes** (cap comptador d'error > 0) són el 18 / 4 / 1 % de les alertes, i en
-       elles el 80 % del logit ve de G0, G1 i GO; gairebé totes són falsos positius, i les
-       fallades netes detectades són molt poques (vegeu la taula d'alertes i el cas 2). És
-       coherent amb el notebook 06: el GB detecta el 76–84 % dels positius amb errors i només
-       el 2–11 % dels nets.
-    5. **Enllaç amb E1.** A la prova ràpida d'E1 (escala de variables, en curs al homelab), el
-       model amb només G2 + G3 feia gairebé el mateix que amb totes les variables. La permutació
-       ho confirma: la gran majoria del rendiment es perd quan es trenquen G2 o G3. Que permutar
-       G0 també costi uns punts no ho contradiu: la permutació mesura de què **depèn aquest
-       model** (que fa servir el model de disc per interpretar els comptadors), mentre que E1
-       mesura quina **informació nova** aporta cada grup; un model sense G0 pot recuperar gran
-       part d'aquest senyal amb els comptadors mateixos.
-    6. **Reserva.** Backblaze declara fallat un disc en part mirant SMART 5, 187, 188, 197 i 198.
-       Que el model visqui d'aquests comptadors vol dir que, en bona part, **anticipa la decisió
-       de retirada de Backblaze**, no necessàriament la fallada física. Per a l'aplicació
-       (manteniment amb pressupost d'alertes) continua sent útil, perquè ordena millor que la
-       regla sola (+16–17 punts sobre R2 al test), però el mèrit s'ha de llegir així.
-
-    **Límits.** (i) Les variables correlacionades es reparteixen el mèrit (el nivell d'un
-    comptador i quant ha pujat porten la mateixa informació; permutar-ne una sola subestima la
-    importància, i SHAP la reparteix de manera arbitrària entre elles): per això les conclusions
-    es donen per **grups**. (ii) SHAP i la permutació expliquen **el model**, no per què fallen
-    els discs. (iii) TreeSHAP amb dependència del camí fa servir la distribució de les files
-    d'entrenament de cada node (amb el 15 % dels negatius i tots els positius), i les
-    particions categòriques es tracten com a variables auxiliars que se sumen a model o
-    fabricant. (iv) Les mètriques de la permutació surten d'una mostra ponderada: el recall@1 %
-    de partida és ~1 punt més baix que a tot el test (taula de la secció 1); les caigudes
-    comparen el model amb ell mateix sobre la mateixa mostra. (v) Les alertes de la secció 3 són
-    per franja (`h_k`), no per a la probabilitat acumulada.
+    El model final depèn sobretot dels cinc comptadors d'error: barrejar-los fa caure molt la
+    detecció i, a les alertes, la major part del risc ve d'aquests comptadors. És a dir, el model
+    anticipa en bona part la decisió de retirada de Backblaze, que es basa en aquests mateixos
+    comptadors. A 60 dies els comptadors pesen igual, però canvia quina part: pesa més el valor
+    acumulat i menys els canvis recents, i les absències deixen de comptar, perquè avisen d'una
+    fallada imminent. El model i l'edat del disc són la segona font d'informació. Com que les
+    variables d'un mateix grup estan correlacionades, les conclusions es donen per grups i no per
+    variables soles.
     """)
     return
 

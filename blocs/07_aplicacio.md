@@ -48,4 +48,4 @@ Quan arribin les prediccions del test (bloc 6), només cal canviar la puntuació
 
 ## Quan està fet
 
-Les dues figures d'E5, la taula d'urgència i antelació, i les corbes de Kaplan-Meier per grup, al notebook `05_aplicacio.py`.
+Les dues figures d'E5, la taula d'urgència i antelació, i les corbes de Kaplan-Meier per grup, al notebook `08_aplicacio.py`.

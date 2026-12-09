@@ -19,23 +19,20 @@ def _():
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    # 09 · Supervivència per grup de risc (Kaplan-Meier, E7)
+    # 09 · Supervivència per grup de risc
 
-    A la primera data de test (7-1-2026) es puntuen tots els discs amb el **GB b1 calibrat**
-    (`gb_cum_*` de `out/test/test_pred_calibrated.parquet`) i es reparteixen en quatre grups de
-    risc: el 0,1 % amb més risc, del 0,1 % a l'1 %, de l'1 % al 10 % i la resta. Per a cada grup
-    es calcula la **supervivència observada** amb Kaplan-Meier fins al 30-6-2026 (174 dies): un
-    disc que surt de les dades sense fallar queda censurat a l'últim dia que s'ha vist, i una
-    fallada el mateix 7-1 no compta (com a les etiquetes $y_t$, la finestra és $(L, L+t]$).
+    Una de les preguntes era si podem donar l'esperança de vida d'un disc. Per a un disc sol no
+    ho podem fer bé, però sí per a grups de discs amb un risc semblant. En aquest notebook agafem
+    la primera data de test (7-1-2026), ordenem tots els discs pel risc que dona el gradient
+    boosting i els separem en quatre grups: el 0,1 % amb més risc, del 0,1 % a l'1 %, de l'1 % al
+    10 % i la resta.
 
-    És la resposta a la definició d'«esperança» (decisió 15): què li passa a cada grup d'alerta.
-    També es compara la fallada **prevista** (mitjana de `gb_cum_t` del grup) amb l'**observada**
-    ($1 - S(t)$) a 7, 30 i 60 dies.
+    Per a cada grup calculem la corba de supervivència amb Kaplan-Meier fins al 30-6-2026 (174
+    dies). Kaplan-Meier té en compte els discs censurats: un disc que surt de les dades sense
+    fallar compta com a viu fins a l'últim dia que el veiem, i a partir d'aquí deixa de comptar.
 
-    Les funcions són a `dataset/backblaze/scripts/kaplan_meier.py`, que també desa els CSV i les
-    figures (`out/kaplan_meier_*_gb_b1_cal.csv`, `out/figures/kaplan_meier_*gb_b1_cal*.png`). El
-    notebook no escriu res. Llegeix només una data de les prediccions i tres columnes de
-    `data/drives.parquet` (uns segons).
+    Les funcions són a l'script `kaplan_meier.py` (extern al notebook). Es pot triar amb quin
+    horitzó es fan els grups.
     """)
     return
 
@@ -94,9 +91,8 @@ def _(END_DATE, START_DATE, SUMMARY_DAYS, drives_df, km, mo, pd, preds_df, score
 
     mo.vstack([
         mo.md(
-            f"**{len(surv_df):,} discs** a {START_DATE}, {int(surv_df['event'].sum()):,} fallades "
-            f"fins a {END_DATE}. Grups fets amb `{score_picker.value}`. Percentatge de discs que "
-            "segueixen vius:"
+            f"{len(surv_df):,} discs el {START_DATE} i {int(surv_df['event'].sum()):,} fallades "
+            f"fins al {END_DATE}. Percentatge de discs de cada grup que segueixen vius:".replace(",", ".")
         ),
         mo.ui.table(summary_df, selection=None),
     ])
@@ -118,7 +114,7 @@ def _(START_DATE, km, km_curves, plt, score_picker):
         _ax.axvline(_h, linestyle="--", linewidth=0.8, alpha=0.5, color="grey")
     _ax.set_xlabel(f"Dies des del {START_DATE}")
     _ax.set_ylabel("Discs que segueixen vius (%)")
-    _ax.set_title(f"Supervivència observada per grup de risc (GB b1 calibrat, {score_picker.value})")
+    _ax.set_title("Supervivència observada per grup de risc (gradient boosting)")
     _ax.set_ylim(0, 102)
     _ax.grid(True, alpha=0.25)
     _ax.legend(title="Grup de risc")
@@ -130,13 +126,15 @@ def _(START_DATE, km, km_curves, plt, score_picker):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Prevista contra observada
+    Els grups queden molt separats. Del 0,1 % amb més risc (340 discs), als 60 dies només en
+    segueixen vius el 61 % i als 174 dies, el 31 %. Del grup del 0,1 % a l'1 % en segueixen vius el
+    78 % al final, de l'1 % al 10 %, el 98 %, i de la resta, pràcticament tots. És a dir, el model
+    no ens diu quan fallarà un disc concret, però sí que separa grups amb esperances de vida molt
+    diferents.
 
-    Per a cada grup i horitzó, fallada prevista = mitjana de `gb_cum_t` dels discs del grup, i
-    fallada observada = $1 - S(t)$ de Kaplan-Meier. La ràtio prevista / observada hauria de ser
-    propera a 1; al test queda un excés de deriva de la taxa de base (1,52 / 1,29 / 1,20 a tot
-    el test, més alt al gener; vegeu `07_calibratge.py`), així que a la primera data s'espera
-    una ràtio per sobre d'1.
+    **Prevista contra observada.** Per a cada grup comparem la probabilitat de fallada que dona
+    el model (la mitjana del grup) amb la que observem amb Kaplan-Meier. Si la ràtio és més gran que
+    1, el model sobreestima el risc.
     """)
     return
 
@@ -159,6 +157,21 @@ def _(HORIZONS, km, km_curves, mo, pd, surv_df):
             })
     pred_vs_obs = pd.DataFrame(_rows)
     mo.ui.table(pred_vs_obs, selection=None)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Conclusions
+
+    No podem donar l'esperança de vida d'un disc sol, però sí la d'un grup de risc: el gradient
+    boosting separa molt bé els discs que fallaran aviat dels que no. Les probabilitats del model,
+    en canvi, sobreestimen el risc al test, sobretot als grups de més risc i al gener (vegeu el
+    notebook 10, de calibratge), així que per a l'aplicació és més útil l'ordre dels discs que el valor
+    exacte de la probabilitat. Per donar una esperança de vida per disc caldria un model de
+    supervivència (com Cox o un survival forest), que deixem com a treball futur.
+    """)
     return
 
 

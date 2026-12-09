@@ -48,4 +48,4 @@ Dues maneres de veure en què es basa el model:
 
 ## Quan està fet
 
-Taula d'E1 per franja, resultat d'E2 en dues frases, figures de SHAP i l'arbre, tot al notebook `04_senyal.py`. És el resultat central de la presentació.
+Taula d'E1 per franja, resultat d'E2 en dues frases, figures de SHAP i l'arbre, tot al notebook `06_senyal.py`. És el resultat central de la presentació.

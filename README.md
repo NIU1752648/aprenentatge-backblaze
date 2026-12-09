@@ -75,7 +75,7 @@ uv run python -I scripts/kaplan_meier.py data/drives.parquet out/test/test_pred_
 uv run python -I scripts/validation_e6.py out/landmarks data out/e6 --jobs 8         # E6, ~6 min
 ```
 
-`kaplan_meier.py` necessita `out/test/test_pred_calibrated.parquet`, que escriu el notebook `07_calibratge.py` amb `-- --write 1`.
+`kaplan_meier.py` necessita `out/test/test_pred_calibrated.parquet`, que escriu el notebook `10_calibratge.py` amb `-- --write 1`.
 
 Els resultats petits (CSV, JSON, logs i figures de `out/`) estan versionats. Els `.parquet` de `out/` i els HTML dels notebooks no hi són perquè es poden regenerar.
 
@@ -98,15 +98,15 @@ uv run marimo export html notebooks/<nom>.py -o <fitxer>.html -- --write 1   # e
 | `02_corba_aprenentatge.py` | Corba d'aprenentatge: per què s'entrena amb el 15 % dels discs sense fallada |
 | `03_cross_validation.py` | Partició temporal, etiquetes y_t, altres validacions (E6) i validació creuada contra test |
 | `04_baselines.py` | Regles de referència (R1, R2, R3 i taxa per model i edat) al desenvolupament: detecció per pressupost i ordenació |
-| `04_senyal.py` | D'on ve el senyal (Q0): escala de variables (E1), discs nets i marcats (E2), SHAP i arbre |
 | `04_fine_tuning.py` | Cerca d'hiperparàmetres, models contra regles i formulació per horitzons contra franges |
-| `05_aplicacio.py` | Aplicació (E5): corba de pressupost, cost, antelació i classes d'urgència |
-| `06_test.py` | Resultats finals al test, amb IC per bootstrap per disc |
-| `07_calibratge.py` | Calibratge de les probabilitats; amb `--write 1` desa `test_pred_calibrated.parquet` |
-| `08_interpretabilitat.py` | Permutació i SHAP del gradient boosting per franges |
+| `05_test.py` | Resultats al test: escala de complexitat (R2, LR, RF, GB) amb IC per bootstrap per disc i robustesa per segments |
+| `06_senyal.py` | D'on ve el senyal (Q0): escala de variables (E1), discs bruts i nets (E2) i resum de SHAP |
+| `07_interpretabilitat.py` | Permutació per grups i SHAP del gradient boosting per franges, amb exemples d'alertes |
+| `08_aplicacio.py` | Aplicació (E5): corba de pressupost i estalvi relatiu segons el cost ρ |
 | `09_kaplan_meier.py` | Supervivència observada per grup de risc (E7) |
+| `10_calibratge.py` | Calibratge de les probabilitats; amb `-- --write 1` desa `test_pred_calibrated.parquet` |
 
-Els que admeten `-- --write 1` (03_cross_validation, 04_senyal, 05_aplicacio i 07_calibratge) desen CSV a `out/` i figures a `out/figures/`. Comprova'ls amb `uv run marimo check notebooks/<nom>.py`.
+Els que admeten `-- --write 1` desen CSV a `out/` i figures a `out/figures/`. Comprova'ls amb `uv run marimo check notebooks/<nom>.py`.
 
 ## Estructura
 

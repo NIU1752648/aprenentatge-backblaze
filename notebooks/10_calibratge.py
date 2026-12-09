@@ -33,33 +33,17 @@ def _():
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    # 07 · Calibratge de les probabilitats al test
+    # 10 · Calibratge
 
-    Al test separat en el temps (`scripts/test_eval.py`: 17 dimecres del 7-1-2026 al 29-4-2026,
-    etiquetes fins al 30-6-2026) el rànquing és bo, però les probabilitats són massa altes: el
-    gradient boosting (GB) preveu 1,78 / 1,37 / 1,25 vegades les fallades observades a 7 / 30 /
-    60 dies, i la logística encara més. A la validació creuada (desenvolupament, etiquetes fins al
-    16-11-2025) el calibratge era ≈ 1. El nivell importa per a la **probabilitat acumulada** i per
-    a les **corbes de Kaplan-Meier** (supervivència prevista contra observada).
+    Fins ara hem mirat si el model ordena bé els discs. En aquest notebook mirem si les
+    probabilitats també són correctes: si el model diu que un grup de discs té un 5 % de risc,
+    n'haurien de fallar aproximadament el 5 %. Ho resumim amb la ràtio entre les fallades previstes
+    (la suma de les probabilitats) i les observades: si és 1, el model està ben calibrat; si és més
+    gran que 1, sobreestima el risc.
 
-    El notebook:
-
-    1. **Diagnostica** el descalibratge: diagrames de fiabilitat dev (fora de fold) contra test,
-       ràtio per data i per segments, i un Platt de diagnòstic (pendent i intercept sobre el logit)
-       per veure si és un desplaçament uniforme o depèn del nivell de risc.
-    2. **Compara calibradors**, sense avaluar mai a les dates amb què s'ajusten:
-       - ajustats a les prediccions fora de fold del desenvolupament (Platt, isotònica);
-       - **recalibratge temporal**: ajustats a gener–febrer de 2026 (8 dates) i avaluats de març a
-         abril (9 dates), com si el model s'actualitzés amb dades recents (només intercept, Platt,
-         isotònica);
-       - per a b1, es calibra cada franja `h_k` i es refà l'acumulada $1 - \prod_k (1 - h_k)$.
-    3. Mesura ràtio, log loss, Brier, ECE en escala log i el rànquing (recall@1 %, PR-AUC), amb
-       IC 95 % per **bootstrap per disc** de la millora respecte de no calibrar.
-    4. Dona una **recomanació** i, opcionalment (`-- --write 1`), desa les probabilitats calibrades
-       a `out/test/test_pred_calibrated.parquet` (no es versiona).
-
-    Només llegeix `out/cv/oof_*.parquet`, `out/test/test_pred_*.parquet` i `data/drives.parquet`
-    (model de disc). Execució: uns 20 minuts i 3–4 GB de memòria.
+    Primer comparem el calibratge a la validació creuada i al test. Després provem de corregir les
+    probabilitats amb dos tipus de calibradors, sense avaluar mai a les dates amb què s'ajusten.
+    L'execució completa tarda uns 20 minuts.
     """)
     return
 
@@ -323,15 +307,8 @@ def _(BANDS, HORIZONS, cum_from_bands):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 1. Diagnòstic
-
-    **Resum.** Ràtio = probabilitat mitjana prevista / taxa observada. Dev = prediccions fora de
-    fold de la CV (cada fold amb el seu model, 2/3 dels discs); test = el model refet amb tot el
-    desenvolupament. Per a b1, `cum_t` es refà a partir de les franges. El **Platt de diagnòstic**
-    ajusta $\text{logit}\,P(y=1) = a + b\cdot\text{logit}(p)$ a totes les files del període
-    (només per descriure, no s'avalua): $b \approx 1$ vol dir desplaçament uniforme del logit (un
-    canvi de taxa de base) i $b < 1$, que les probabilitats altes estan més exagerades que les
-    baixes. Amb $b = 1$, la ràtio equival a $a \approx -\log(\text{ràtio})$.
+    La taula mostra la ràtio a la validació creuada (dev) i al test, i al test separada en
+    gener–febrer i març–abril.
     """)
     return
 
@@ -371,26 +348,23 @@ def _(
                                                 / _yy[_d >= EVAL_START].sum())
             _rows.append(_r)
     diag_summary = pd.DataFrame(_rows)
-    mo.ui.table(diag_summary.round(3), selection=None, page_size=12)
+    mo.ui.table(diag_summary[["model", "formulació", "horitzó", "ràtio dev", "ràtio test",
+                              "ràtio test gen–feb", "ràtio test mar–abr"]].round(2),
+                selection=None, page_size=12, show_column_summaries=False)
     return (diag_summary,)
 
 
 @app.cell(hide_code=True)
-def _(diag_summary, mo):
-    _g = diag_summary[(diag_summary.model == "Gradient boosting")]
-    _ga = _g[_g["formulació"] == "a"].set_index("horitzó")
-    mo.md(f"""
-    Lectura: el GB (a) passa d'una ràtio dev de
-    {_ga.loc[7, 'ràtio dev']:.2f} / {_ga.loc[30, 'ràtio dev']:.2f} / {_ga.loc[60, 'ràtio dev']:.2f}
-    a {_ga.loc[7, 'ràtio test']:.2f} / {_ga.loc[30, 'ràtio test']:.2f} /
-    {_ga.loc[60, 'ràtio test']:.2f} al test (7 / 30 / 60 dies). El pendent de diagnòstic al test
-    és {_ga.loc[7, 'b test']:.2f} / {_ga.loc[30, 'b test']:.2f} / {_ga.loc[60, 'b test']:.2f}
-    (dev: {_ga.loc[7, 'b dev']:.2f} / {_ga.loc[30, 'b dev']:.2f} / {_ga.loc[60, 'b dev']:.2f}).
-    L'excés **no és constant dins del test**: {_ga.loc[7, 'ràtio test gen–feb']:.2f} /
-    {_ga.loc[30, 'ràtio test gen–feb']:.2f} / {_ga.loc[60, 'ràtio test gen–feb']:.2f} a
-    gener–febrer i {_ga.loc[7, 'ràtio test mar–abr']:.2f} / {_ga.loc[30, 'ràtio test mar–abr']:.2f}
-    / {_ga.loc[60, 'ràtio test mar–abr']:.2f} a març–abril. Al desenvolupament el model ja
-    preveia un 5–15 % de més, amb un pendent lleugerament inferior a 1 (≈ 0,95).
+def _(mo):
+    mo.md(r"""
+    A la validació creuada el model està gairebé calibrat (ràtio entre 1,05 i 1,15), però al test
+    preveu massa fallades: el gradient boosting en preveu 1,8, 1,4 i 1,25 vegades les observades a
+    7, 30 i 60 dies, i la regressió logística encara més. L'excés és més gran al gener–febrer que
+    al març–abril.
+
+    El diagrama de fiabilitat agrupa els discs per probabilitat prevista i compara, per a cada
+    grup, la probabilitat mitjana amb la taxa observada. Si el model està ben calibrat, els punts
+    queden sobre la diagonal.
     """)
     return
 
@@ -437,14 +411,12 @@ def _(COLOR, HORIZONS, MODEL_LABEL, MUTED, SCORERS, dev, mass_bins, np, plt, sco
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    Als diagrames de fiabilitat, els punts de dev queden gairebé sobre la diagonal i els del test,
-    per sota a tots els nivells de risc. A 30 i 60 dies el desplaçament del GB és gairebé
-    paral·lel (pendent de diagnòstic 0,91 i 0,95: sobretot un canvi de taxa de base); a 7 dies el
-    pendent baixa a 0,81, és a dir, els riscos alts estan més exagerats que els baixos. La
-    logística té el pendent més baix (0,66 a 7 dies).
+    Els punts de la validació creuada queden gairebé sobre la diagonal i els del test, per sota a
+    tots els nivells de risc: el model sobreestima el risc tant dels discs de poc risc com dels de
+    molt risc. A 7 dies, a més, els riscos alts estan més exagerats que els baixos.
 
-    **Ràtio i taxes per data.** Si fos un problema d'unes dates concretes, la ràtio oscil·laria al
-    voltant d'1; si és deriva, la ràtio ja tendiria a créixer al final del desenvolupament.
+    Per veure si és un problema d'unes dates concretes o una tendència, mirem la ràtio a cada data
+    i, a sota, la taxa prevista i l'observada per separat.
     """)
     return
 
@@ -524,124 +496,11 @@ def _(COLOR, HORIZONS, MUTED, plt, ratio_by_date):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    Les dues taxes es mouen. La **prevista** puja de manera contínua (a 7 dies, d'unes 3,3 per
-    10.000 al desenvolupament a 3,8 al gener i 5,5–6 a l'abril: la població envelleix i hi ha
-    més discs amb comptadors d'error). La **observada** cau a gener–març de 2026 (≈ 1,6–3 per
-    10.000 a 7 dies, per sota del desenvolupament) i a l'abril puja fins a 4–5, on el model torna
-    a quedar gairebé calibrat (ràtio 1,05–1,3 a 7 dies i ≈ 1,05 a 30 dies). Al desenvolupament la
-    ràtio no tenia tendència (≈ +1 % per mes, taula següent): la deriva comença després del tall.
-    És un canvi de nivell que **varia dins del mateix test**, no un desplaçament fix. Amb unes
-    100 fallades per data a 7 dies, la ràtio d'una sola data té un soroll de ±20 %.
-    """)
-    return
-
-
-@app.cell
-def _(mo, np, pd, ratio_by_date):
-    # Linear trend of log(ratio) over the development dates (GB, a): drift already before test?
-    _rows = []
-    for (_m, _f, _t), _g in ratio_by_date[ratio_by_date["període"] == "dev"].groupby(
-            ["model", "formulació", "horitzó"]):
-        _x = (_g.date - _g.date.min()).dt.days.to_numpy() / 30.4
-        _b = np.polyfit(_x, np.log(_g["ràtio"].to_numpy()), 1, w=np.sqrt(_g.observades))[0]
-        _last = _g.tail(8)
-        _tg = ratio_by_date[(ratio_by_date["període"] == "test") & (ratio_by_date.model == _m)
-                            & (ratio_by_date["formulació"] == _f)
-                            & (ratio_by_date["horitzó"] == _t)]
-        _rows.append({"model": _m, "formulació": _f, "horitzó": _t,
-                      "tendència dev (% per mes)": 100 * (np.exp(_b) - 1),
-                      "ràtio 8 últimes dates dev": _last.previstes.sum() / _last.observades.sum(),
-                      "ràtio test (mín.–màx. per data)":
-                          f"{_tg['ràtio'].min():.2f}–{_tg['ràtio'].max():.2f}"})
-    trend_table = pd.DataFrame(_rows)
-    mo.ui.table(trend_table.round(3), selection=None)
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    **Segments.** Ràtio dev i test per als discs nous (no presents al desenvolupament; només al
-    test), els discs ja vistos, i els 8 models de disc amb més discs al test. Si tots els segments
-    es desplacen igual, una correcció global n'hi ha prou; si un segment concentra l'excés, cal
-    una variable o una correcció per segment.
-    """)
-    return
-
-
-@app.cell
-def _(HORIZONS, mo, np, pd, scores, test, dev):
-    _top = pd.Series(test["drive_model"][np.unique(test["drive"])]).value_counts().index[:8]
-
-    def _segments(ds, is_test):
-        dm = ds["drive_model"][ds["drive"]]
-        seg = {"tots": np.ones(len(dm), bool)}
-        if is_test:
-            seg["discs nous"] = ds["new_drive"].astype(bool)
-            seg["discs vistos al dev"] = ~ds["new_drive"].astype(bool)
-        for _mm in _top:
-            seg[_mm] = dm == _mm
-        seg["altres models"] = ~np.isin(dm, _top)
-        return seg
-
-    _rows = []
-    _seg_test, _seg_dev = _segments(test, True), _segments(dev, False)
-    for _sname in _seg_test:
-        for _f in ("a", "b1"):
-            for _t in HORIZONS:
-                _r = {"segment": _sname, "formulació": _f, "horitzó": _t}
-                for _per, _ds, _seg in (("dev", dev, _seg_dev), ("test", test, _seg_test)):
-                    if _sname not in _seg:
-                        _r[f"ràtio {_per}"] = np.nan
-                        continue
-                    _ok = _seg[_sname] & ~np.isnan(_ds["y"][_t])
-                    _yy = _ds["y"][_t][_ok].sum()
-                    _r[f"ràtio {_per}"] = scores(_ds, "gb", _f, _t)[_ok].sum() / _yy if _yy else np.nan
-                    _r[f"fallades {_per}"] = int(_yy)
-                _r["test / dev"] = _r["ràtio test"] / _r["ràtio dev"]
-                _rows.append(_r)
-    segment_table = pd.DataFrame(_rows)
-    mo.vstack([mo.md("Gradient boosting, formulació a i b1:"),
-               mo.ui.table(segment_table.round(3), selection=None, page_size=12)])
-    return (segment_table,)
-
-
-@app.cell
-def _(COLOR, HORIZONS, INK2, MUTED, plt, segment_table):
-    _s = segment_table[segment_table["formulació"] == "a"]
-    _names = list(dict.fromkeys(_s.segment))
-    fig_segments, _axes = plt.subplots(1, 3, figsize=(12, 4.2), sharey=True)
-    for _ax, _t in zip(_axes, HORIZONS):
-        _g = _s[_s["horitzó"] == _t].set_index("segment").reindex(_names)
-        _yy = range(len(_names))
-        _ax.hlines(_yy, _g["ràtio dev"], _g["ràtio test"], color="#d0cfca", lw=2)
-        _ax.plot(_g["ràtio dev"], _yy, "o", color=MUTED, mfc="none", label="dev")
-        _ax.plot(_g["ràtio test"], _yy, "o", color=COLOR["gb"], label="test")
-        _ax.axvline(1, color="#b5b4af", lw=1, ls="--", zorder=0)
-        _ax.set_xscale("log")
-        _ax.set_xticks([0.5, 1, 2, 4])
-        _ax.set_xticklabels(["0,5", "1", "2", "4"])
-        _ax.set_title(f"{_t} dies", fontsize=10)
-        _ax.set_xlabel("previstes / observades")
-    _axes[0].set_yticks(range(len(_names)))
-    _axes[0].set_yticklabels(_names, color=INK2)
-    _axes[0].invert_yaxis()
-    _axes[0].legend(loc="lower right")
-    fig_segments.suptitle("Ràtio per segment, gradient boosting (a)", x=0.01, ha="left",
-                          fontsize=11, fontweight="bold")
-    fig_segments.tight_layout()
-    fig_segments
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    L'excés és de tots els models de disc freqüents (test / dev entre 1,0 i 1,7 a 7 dies i entre
-    1,06 i 1,7 a 30 dies) i dels discs nous i vistos per igual (nous: 1,39 / 1,28 / 1,49; vistos:
-    1,79 / 1,37 / 1,25). Els models amb menys excés (HGST HUH721212ALE604, ST12000NM0008) són
-    dels més vells i estables. Cap segment ho explica: la correcció, si n'hi ha, ha de ser
-    global.
+    Es mouen les dues taxes. La prevista puja de manera contínua, perquè els discs envelleixen i
+    n'hi ha més amb comptadors d'error. L'observada baixa de gener a març de 2026 i torna a pujar a
+    l'abril, quan el model torna a estar gairebé calibrat. És a dir, la taxa de fallades canvia amb
+    el temps (deriva), i fins i tot canvia dins del mateix test. L'excés afecta tots els models de
+    disc i també els discs nous, així que no l'explica cap grup concret.
     """)
     return
 
@@ -649,32 +508,18 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 2. Comparació de calibradors
+    **Calibradors.** Provem dues maneres de corregir les probabilitats i les avaluem a les 9
+    dates de març–abril de 2026, que no fem servir per ajustar res:
 
-    Tots els mètodes s'avaluen a les **9 dates de març–abril de 2026** (files amb etiqueta
-    coneguda), que no s'han fet servir per ajustar cap calibrador:
+    - **Calibrador de l'entrenament** (`dev_*`): s'ajusta amb les prediccions de la validació
+      creuada de 2025. No fa servir cap dada del test.
+    - **Recalibratge temporal** (`tmp_*`): s'ajusta amb les dates de gener–febrer de 2026, com si
+      actualitzéssim el model amb dades recents.
 
-    | Mètode | Ajust | Paràmetres |
-    | --- | --- | --- |
-    | `cap` | — | probabilitats de `test_eval.py` |
-    | `dev_platt` | fora de fold del desenvolupament (40 dates) | $a + b\,\text{logit}(p)$ |
-    | `dev_iso` | fora de fold del desenvolupament | isotònica sobre el logit |
-    | `tmp_int` | test gener–febrer (8 dates) | només $a$ (correcció de taxa de base) |
-    | `tmp_platt` | test gener–febrer | $a + b\,\text{logit}(p)$ |
-    | `tmp_iso` | test gener–febrer | isotònica |
-    | `tmp_int_estricte` | dates de gener–febrer amb l'etiqueta ja tancada el 4-3-2026 ($L + t \le$ 4-3) | només $a$ |
-
-    `tmp_*` simula que el 4-3-2026 s'actualitza el calibratge amb les dades recents. Atenció:
-    per a 30 i 60 dies, les etiquetes de les dates de febrer acaben dins de març–abril, així que
-    en un desplegament real no estarien disponibles el 4 de març. `tmp_int_estricte` és la versió
-    que sí es podria fer aquell dia: a 7 dies usa les 8 dates, a 30 dies només les 4 de gener (amb
-    les festes) i a 60 dies no és possible (cap data de test té l'etiqueta tancada).
-
-    Per a b1 cada franja es calibra amb la seva etiqueta (`b_k`, files en risc a l'inici de la
-    franja) i l'acumulada es refà amb $1 - \prod_k (1 - h_k^{cal})$; es comprova que no baixa.
-    Les columnes de rànquing (recall@1 %, PR-AUC) haurien de ser iguals que `cap` per als mètodes
-    monòtons; la isotònica crea empats (columna `valors diferents`) i a b1 qualsevol calibratge
-    per franja pot canviar l'ordre de l'acumulada.
+    Per a cada tipus provem una correcció només del nivell (`int`), una regressió logística sobre
+    el logit de la probabilitat (Platt, `platt`) i una regressió isotònica (`iso`). Per a la
+    formulació per franges calibrem cada franja i refem la probabilitat acumulada. El gràfic mostra
+    quant millora la log loss respecte de no calibrar, amb l'interval del bootstrap per disc.
     """)
     return
 
@@ -827,43 +672,6 @@ def _(
 
 
 @app.cell
-def _(method_results, mo):
-    mo.vstack([
-        mo.md("**Mètriques a març–abril de 2026** (avaluació). `ràtio` = previstes / observades; "
-              "`ECE log₂` = mitjana de |log₂(previstes / observades)| en 10 grups amb la mateixa "
-              "massa prevista ($2^{ECE}$ és l'error multiplicatiu típic)."),
-        mo.ui.table(method_results.round(4), selection=None, page_size=21),
-    ])
-    return
-
-
-@app.cell
-def _(calibrator_params, mo, monotone_check):
-    mo.vstack([
-        mo.md("**Paràmetres dels calibradors paramètrics** ($a + b\\,\\text{logit}(p)$; per a "
-              "`tmp_int`, $b = 1$). Per a la formulació a, `unitat` és l'horitzó; per a b1, la franja."),
-        mo.ui.table(calibrator_params.round(3), selection=None, page_size=12),
-        mo.md("**Acumulada que baixa** (7 > 30 o 30 > 60) a les files de març–abril: a b1 ha de ser "
-              "0 amb qualsevol calibratge per franja; a la formulació a, calibrar cada horitzó per "
-              "separat pot afegir o treure creuaments."),
-        mo.ui.table(monotone_check.round(3), selection=None, page_size=14),
-    ])
-    return
-
-
-@app.cell(hide_code=True)
-def _(N_BOOT, mo):
-    mo.md(f"""
-    **Bootstrap per disc.** {N_BOOT} rèpliques: es remostregen amb reemplaçament els discs que
-    tenen alguna fila a març–abril (les files de cada disc pesen tantes vegades com surt el disc),
-    i a cada rèplica es calcula la diferència de log loss mitjana i de Brier mitjà entre el mètode
-    i `cap`, i la ràtio del mètode. Mateixa rèplica per a tots els mètodes (aparellat). IC 95 % de
-    percentils. Una diferència negativa és una millora.
-    """)
-    return
-
-
-@app.cell
 def _(HORIZONS, METHODS, MODELS, N_BOOT, drive_sums, mo, n_eval_drives, np, pd):
     _keys = list(drive_sums)
     _S = np.stack([drive_sums[_k] for _k in _keys], axis=1)  # drives x columns, float32
@@ -907,8 +715,6 @@ def _(HORIZONS, METHODS, MODELS, N_BOOT, drive_sums, mo, n_eval_drives, np, pd):
                         "_dll_lo": 100 * _ci(_dll)[0] / _ll0, "_dll_hi": 100 * _ci(_dll)[1] / _ll0,
                     })
     boot_table = pd.DataFrame(_rows)
-    mo.ui.table(boot_table.drop(columns=["_dll_lo", "_dll_hi"]).round(3), selection=None,
-                page_size=21)
     return (boot_table,)
 
 
@@ -939,6 +745,19 @@ def _(COLOR, HORIZONS, INK2, METHODS, MODELS, MODEL_LABEL, boot_table, np, plt):
                       x=0.01, ha="left", fontsize=11, fontweight="bold")
     fig_boot.tight_layout()
     fig_boot
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    Amb el gradient boosting per franges (b1), tots els calibradors milloren la log loss. Amb la
+    formulació a, en canvi, el recalibratge temporal no millora a 30 i 60 dies. Al gràfic de
+    fiabilitat després de calibrar es veu
+    la diferència: el calibrador de l'entrenament acosta els punts a la diagonal però no del tot,
+    mentre que el recalibratge temporal se'n passa i queda per sobre, perquè el nivell de
+    gener–febrer no és el de març–abril.
+    """)
     return
 
 
@@ -983,148 +802,6 @@ def _(
                                  fontweight="bold")
     fig_reliability_cal.tight_layout()
     fig_reliability_cal
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ## 3. Direcció inversa i data de Kaplan-Meier
-
-    Amb només 8 + 9 dates, una sola partició és poca evidència. Es repeteix el recalibratge
-    temporal al revés: s'ajusta amb les dates de l'**11-3 al 29-4** (8 dates) i s'avalua a
-    **gener–febrer** (`inv_*`). Per al 7-1-2026 (la data de les corbes de Kaplan-Meier) aquest
-    calibrador no fa servir cap fallada de les seves finestres d'etiqueta (7-1 + 60 dies = 8-3 <
-    11-3). És una correcció retrospectiva: fa servir dades posteriors a la data calibrada.
-    """)
-    return
-
-
-@app.cell
-def _(
-    FIT_END,
-    HORIZONS,
-    MODELS,
-    REV_FIT_START,
-    calib_metrics,
-    calibrated_scores,
-    get_calibrators,
-    mo,
-    np,
-    pd,
-    test,
-):
-    _variants = [("cap", None, None), ("dev_platt", "dev", "platt"),
-                 ("inv_int", "tmp", "shift"), ("inv_platt", "tmp", "platt"),
-                 ("inv_iso", "tmp", "iso")]
-    _rev_kw = {"fit_lo": REV_FIT_START, "fit_hi": np.datetime64("2026-12-31")}
-    _rows = []
-    for _m in MODELS:
-        for _f in ("a", "b1"):
-            for _name, _src, _kind in _variants:
-                _cals = None if _src is None else get_calibrators(
-                    _m, _f, _src, _kind, **(_rev_kw if _src == "tmp" else {}))
-                for _t in HORIZONS:
-                    for _blk, _mask in (("gen–feb", test["date"] <= FIT_END),
-                                        ("des del 21-1", (test["date"] <= FIT_END)
-                                         & (test["date"] >= np.datetime64("2026-01-21")))):
-                        _er = np.flatnonzero(_mask & ~np.isnan(test["y"][_t]))
-                        _q = calibrated_scores(_m, _f, _t, _er, _cals)
-                        _met = calib_metrics(_q, test["y"][_t][_er].astype(np.float64),
-                                             test["date_idx"][_er], ranking=False)
-                        _rows.append({"model": _m, "formulació": _f, "horitzó": _t,
-                                      "avaluació": _blk, "mètode": _name,
-                                      **{_k: _met[_k] for _k in (
-                                          "ràtio", "log loss ×10³", "ECE log₂")}})
-    reverse_results = pd.DataFrame(_rows)
-    mo.ui.table(reverse_results.round(4), selection=None, page_size=20)
-    return (reverse_results,)
-
-
-@app.cell
-def _(
-    HORIZONS,
-    KM_DATE,
-    REV_FIT_START,
-    calibrated_scores,
-    get_calibrators,
-    mo,
-    np,
-    pd,
-    test,
-):
-    # Kaplan-Meier date: risk groups by the uncalibrated GB b1 cumulative 60-day probability
-    _rows_km = np.flatnonzero(test["date"] == KM_DATE)
-    _risk = calibrated_scores("gb", "b1", 60, _rows_km, None)
-    _rank = (-_risk).argsort().argsort() / len(_risk)
-    _groups = np.select([_rank < 0.01, _rank < 0.05, _rank < 0.20],
-                        ["top 1 %", "1–5 %", "5–20 %"], "resta 80 %")
-    _variants = [("cap", None, None, {}), ("dev_platt", "dev", "platt", {}),
-                 ("inv_int", "tmp", "shift",
-                  {"fit_lo": REV_FIT_START, "fit_hi": np.datetime64("2026-12-31")}),
-                 ("inv_platt", "tmp", "platt",
-                  {"fit_lo": REV_FIT_START, "fit_hi": np.datetime64("2026-12-31")})]
-    _out = []
-    for _name, _src, _kind, _kw in _variants:
-        _cals = None if _src is None else get_calibrators("gb", "b1", _src, _kind, **_kw)
-        for _t in HORIZONS:
-            _q = calibrated_scores("gb", "b1", _t, _rows_km, _cals)
-            _y = test["y"][_t][_rows_km]
-            _ok = ~np.isnan(_y)
-            for _g in ["top 1 %", "1–5 %", "5–20 %", "resta 80 %", "tots"]:
-                _sel = _ok & ((_groups == _g) if _g != "tots" else True)
-                _out.append({"mètode": _name, "horitzó": _t, "grup de risc": _g,
-                             "discs": int(_sel.sum()), "observades": int(_y[_sel].sum()),
-                             "previstes": float(_q[_sel].sum())})
-    km_check = pd.DataFrame(_out)
-    km_check["ràtio"] = km_check.previstes / km_check.observades.where(km_check.observades > 0)
-    _wide = km_check.pivot_table(index=["horitzó", "grup de risc", "discs", "observades"],
-                                 columns="mètode", values="previstes", sort=False).reset_index()
-    mo.vstack([mo.md("**7-1-2026, GB b1:** fallades previstes per grup de risc (grups fets amb "
-                     "l'acumulada a 60 dies sense calibrar) contra observades."),
-               mo.ui.table(_wide.round(1), selection=None, page_size=15)])
-    return (km_check,)
-
-
-@app.cell(hide_code=True)
-def _(km_check, mo):
-    def _r(meth, t, g="tots"):
-        _x = km_check[(km_check["mètode"] == meth) & (km_check["horitzó"] == t)
-                      & (km_check["grup de risc"] == g)]
-        return _x.iloc[0]["ràtio"]
-
-    def _line(meth):
-        return " / ".join(f"{_r(meth, t):.2f}" for t in (7, 30, 60))
-
-    mo.md(f"""
-    Al 7-1-2026 el GB b1 preveu {_line('cap')} vegades les fallades observades (7 / 30 / 60
-    dies); amb el Platt del desenvolupament, {_line('dev_platt')}; amb el Platt invers
-    (retrospectiu), {_line('inv_platt')}; amb només intercept invers, {_line('inv_int')}. Cap
-    correcció arriba a 1: el gener és el període amb menys fallades registrades de tot el test.
-    L'excés és més gran al grup de risc més alt a 7 dies (top 1 %: {_r('cap', 7, 'top 1 %'):.2f}
-    sense calibrar), coherent amb el pendent < 1 a 7 dies.
-    """)
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ## 4. Probabilitats calibrades per a altres notebooks (opcional)
-
-    Amb `-- --write 1`, s'escriu `out/test/test_pred_calibrated.parquet` (no es versiona) amb
-    totes les files del test (també les d'etiqueta desconeguda), en el mateix ordre que
-    `test_pred_*.parquet`:
-
-    - `date`, `serial_number`;
-    - **mètode recomanat, Platt del desenvolupament**, per a `gb` i `lr`: `{m}_p_7/30/60`
-      (formulació a), `{m}_h_0_7/7_30/30_60` i `{m}_cum_7/30/60` (b1: cada franja calibrada i
-      acumulada refeta, que no baixa mai). No fa servir cap dada del test.
-    - **sensibilitat retrospectiva** per al GB b1: `gb_tmp_h_*` i `gb_tmp_cum_*`, Platt temporal
-      amb ajust creuat (les files de gener–febrer amb el Platt ajustat a l'11-3…29-4 i les de
-      març–abril amb el de gener–febrer); `tmp_fit` diu quin bloc de dates s'ha fet servir. Cap
-      fila es calibra amb les etiquetes de la seva data, però sí amb dades del mateix test.
-    """)
     return
 
 
@@ -1188,101 +865,22 @@ def _(
         _msg = f"Escrit `{OUTPUT_FILE.name}`: {len(_out):,} files, {_out.shape[1]} columnes."
     else:
         _msg = "No s'ha escrit cap fitxer (executa amb `-- --write 1` per desar-lo)."
-    mo.md(_msg)
     return
 
 
 @app.cell(hide_code=True)
-def _(boot_table, mo, reverse_results):
-    def _b(m, f, t, meth, col):
-        _r = boot_table[(boot_table.model == m) & (boot_table["formulació"] == f)
-                        & (boot_table["horitzó"] == t) & (boot_table["mètode"] == meth)]
-        return _r.iloc[0][col] if len(_r) else float("nan")
+def _(mo):
+    mo.md(r"""
+    ## Conclusions
 
-    def _rv(m, f, t, meth):
-        _r = reverse_results[(reverse_results.model == m) & (reverse_results["formulació"] == f)
-                             & (reverse_results["horitzó"] == t)
-                             & (reverse_results["mètode"] == meth)
-                             & (reverse_results["avaluació"] == "gen–feb")]
-        return _r.iloc[0]["ràtio"]
-
-    _H = (7, 30, 60)
-
-    def _rat(meth):
-        return " / ".join(f"{_b('gb', 'b1', t, meth, 'ràtio'):.2f}" for t in _H)
-
-    def _dll(meth):
-        return " / ".join(f"{_b('gb', 'b1', t, meth, 'Δ log loss %'):+.1f} % "
-                          f"[{_b('gb', 'b1', t, meth, 'Δ log loss % IC')}]" for t in _H)
-
-    def _inv(meth):
-        return " / ".join(f"{_rv('gb', 'b1', t, meth):.2f}" for t in _H)
-
-    mo.md(f"""
-    ## 5. Recomanació
-
-    **Números clau, GB b1, avaluació a març–abril (7 / 30 / 60 dies; Δ log loss respecte de no
-    calibrar amb IC 95 % per disc):**
-
-    | Mètode | Ràtio | Δ log loss |
-    | --- | --- | --- |
-    | cap | {_rat('cap')} | — |
-    | dev_platt | {_rat('dev_platt')} | {_dll('dev_platt')} |
-    | dev_iso | {_rat('dev_iso')} | {_dll('dev_iso')} |
-    | tmp_int | {_rat('tmp_int')} | {_dll('tmp_int')} |
-    | tmp_platt | {_rat('tmp_platt')} | {_dll('tmp_platt')} |
-    | tmp_iso | {_rat('tmp_iso')} | {_dll('tmp_iso')} |
-
-    Avaluació a gener–febrer (ràtio): cap {_inv('cap')}, dev_platt {_inv('dev_platt')}, Platt
-    invers {_inv('inv_platt')}, intercept invers {_inv('inv_int')}.
-
-    1. **Diagnòstic: deriva, i no estable.** Al desenvolupament el model estava quasi calibrat
-       (ràtio 1,05–1,15, pendent ≈ 0,95, sense tendència). Al test la taxa prevista puja i la
-       observada baixa a gener–març i es recupera a l'abril; l'excés és de tots els models de
-       disc i també dels discs nous, de manera que no és cap segment concret. El nivell canvia
-       **dins del test** (GB a 7 dies: 2,1 a gener–febrer, 1,6 a març–abril, ≈ 1,1–1,3 a
-       l'abril). A 30 i 60 dies és sobretot un desplaçament de la taxa de base; a 7 dies, a més,
-       els riscos alts estan més exagerats (pendent 0,81).
-    2. **Calibrador ajustat al desenvolupament (`dev_platt`)**: arregla la part que ja hi era al
-       dev (excés del 5–15 % i pendent < 1) i millora la log loss als dos blocs de test sense
-       tocar cap dada del test, però no pot arreglar la deriva: queda un excés de ≈ 1,1–1,4 a
-       març–abril i 1,35–1,85 a gener–febrer.
-    3. **Recalibratge temporal (gener–febrer → març–abril)**: és el que més millora la log loss
-       a 7 dies, però **sobrecorregeix** (ràtio 0,7–0,8, prediu un 20–30 % de menys), perquè el
-       nivell de gener–febrer no és el de març–abril. A la formulació a, a 30 i 60 dies empitjora
-       lleugerament la log loss (IC que inclou 0). En la direcció inversa passa el contrari: es
-       queda curt. Amb dues finestres de dos mesos, l'error de nivell d'un període a l'altre
-       (±30–40 %) és més gran que la correcció que se n'obté. A més, en un desplegament real la
-       correcció a 30 i 60 dies arriba amb 1–2 mesos de retard (`tmp_int_estricte`: a 60 dies no
-       es pot fer).
-    4. **Isotònica**: millora la log loss (sobretot a la logística, que té el pendent més
-       dolent), però crea empats (de ~260.000 valors diferents a 1.300–5.300) i baixa una mica la
-       PR-AUC (GB a 7 dies: 0,087 → 0,084 amb dev_iso, 0,079 amb tmp_iso) i el recall@1 %
-       (0,703 → 0,698 / 0,697). Platt i intercept no canvien el rànquing de cap horitzó; a b1 el
-       recall@1 % es mou com a molt 0,001–0,002.
-    5. **Recomanació per a les probabilitats que es presenten:** **GB b1 amb Platt del
-       desenvolupament per franja i acumulada refeta** (columnes `gb_h_*`, `gb_cum_*` de
-       `test_pred_calibrated.parquet`). És l'únic mètode que no fa servir el test, que millora als
-       dos blocs i que no sobrecorregeix; l'acumulada continua sense baixar (comprovat: 0 % de
-       files, contra ≈ 1,4–1,8 % a la formulació a). Al costat cal dir explícitament que, amb la
-       deriva del 2026, les probabilitats absolutes poden estar un **10–80 % per sobre** de la
-       freqüència observada segons el mes, i que el recalibratge amb dades recents no ho resol
-       de manera fiable amb tan poques dates.
-    6. **Per a les corbes de Kaplan-Meier del Sergi (7-1-2026):** fer servir com a supervivència
-       prevista `gb_cum_*` (dev Platt) i mostrar també la corba sense calibrar. La diferència
-       que quedi entre la supervivència prevista i l'observada (previstes ≈ 1,5–1,8 vegades les
-       observades) és un **resultat** (deriva i un gener amb poques fallades registrades), no un
-       error del model. Com a sensibilitat, `gb_tmp_cum_*` (calibrat amb març–abril,
-       retrospectiu) redueix l'excés a ≈ 1,3–1,5, i val la pena repetir el KM amb una data
-       posterior (p. ex. 1-4-2026, on la ràtio sense calibrar a 30–60 dies és ≈ 1,05–1,1).
-    7. **Per a l'aplicació** (pressupost d'alertes) res d'això canvia les alertes, que surten del
-       rànquing. El nivell importa per a l'estimació del nombre de fallades esperades i per a la
-       probabilitat acumulada mostrada. En producció es recomana **vigilar la ràtio a 7 dies cada
-       setmana** (l'etiqueta es tanca en 7 dies) com a alarma de deriva, i reentrenar o
-       recalibrar quan es mantingui lluny d'1 diverses setmanes, en lloc d'aplicar una correcció
-       fixa. Reserva de sempre: Backblaze decideix les fallades en part amb els mateixos SMART que
-       usa el model, i un canvi en el criteri o en el ritme de registre canvia la taxa de base
-       sense canviar la física dels discs.
+    Sí que es pot predir una probabilitat, però al test el model sobreestima el risc perquè la taxa
+    de fallades del 2026 és diferent de la del 2025 i canvia d'un mes a l'altre. Triem el
+    calibrador de Platt ajustat a l'entrenament: no fa servir cap dada del test, millora la log
+    loss a tots els horitzons i no sobrecorregeix, tot i que deixa un excés d'entre un 10 % i un
+    40 % a març–abril. El recalibratge amb dades recents no funciona bé amb tan poques dates.
+    Aquestes probabilitats calibrades són les que fem servir a l'aplicació i a Kaplan-Meier. Per a
+    l'aplicació, però, el que importa és l'ordre dels discs, i el calibratge no el canvia. En
+    producció caldria vigilar la ràtio cada setmana i reentrenar el model quan s'allunyi d'1.
     """)
     return
 

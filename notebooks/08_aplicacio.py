@@ -19,31 +19,19 @@ def _():
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    # 05 · Aplicació: quins discs s'han de substituir i quan (E5)
+    # 08 · Aplicació: pressupost d'alertes i estalvi
 
-    Simulació del manteniment predictiu al **test separat en el temps** (17 dimecres del 7-1 al
-    29-4-2026, etiquetes fins al 30-6-2026). Cada dimecres l'operador rep la llista dels **k %
-    de discs amb més risc** i hi actua. El model és el **GB b1** (franges 0–7, 7–30 i 30–60
-    dies, probabilitat acumulada `cum_t`); les referències són les regles R2 (algun comptador
-    d'error ha pujat la setmana anterior) i R3 (suma de `log1p` dels cinc comptadors), i el
-    random forest i la logística b1.
+    En aquest notebook simulem com es faria servir el model en un centre de dades. Cada dimecres
+    l'operador rep la llista dels discs amb més risc i en revisa una part fixa, el pressupost (un
+    percentatge del parc). La pregunta és quants discs val la pena revisar cada setmana.
 
-    1. **Corba de pressupost:** fallades detectades segons k, de 0,01 % a 10 %.
-    2. **Cost:** estalvi relatiu segons k per a ρ = 5, 20 i 100 (ρ = cost d'una fallada no
-       avisada / cost d'actuar sobre un disc). El pressupost es tria **al desenvolupament**
-       (prediccions fora de fold) i s'aplica al test; també la regla de llindar p > 1/ρ amb les
-       probabilitats calibrades. IC 95 % per bootstrap per disc.
-    3. **Simulació per disc:** fallades detectades amb marge d (1, 7 i 14 dies), antelació del
-       primer avís, falses alarmes i càrrega real (alertes noves per setmana).
-    4. **Classes d'urgència** (el «quan»): urgent, programar i vigilar, fetes **per percentil**
-       de `cum_7`, `cum_30` i `cum_60`, no per llindar de probabilitat, perquè les
-       probabilitats altes estan sobreestimades (vegeu `09_kaplan_meier.py`).
+    Primer mirem quantes fallades es detecten segons el pressupost. Després hi posem costos: revisar
+    o substituir un disc costa 1 i una fallada no avisada costa ρ (provem ρ = 5, 20 i 100). Amb
+    això triem el pressupost que estalvia més i el comparem amb una regla més simple: avisar els
+    discs amb probabilitat més gran que 1/ρ, que és quan actuar surt a compte.
 
-    Llegeix `out/test/test_pred_*_b1.parquet`, `test_baselines.parquet`,
-    `test_pred_calibrated.parquet`, `out/cv/oof_gb_b1.parquet` i tres columnes de
-    `data/drives.parquet`. Uns 30–60 s i 2 GB de memòria. Amb `-- --write 1` desa els CSV a
-    `out/aplicacio/` i les figures a `out/figures/aplicacio_*.png` (amb els valors per defecte
-    dels controls).
+    Ho fem al test amb el gradient boosting per franges i, com a referència, el random forest, la
+    regressió logística i les regles R2 i R3.
     """)
     return
 
@@ -62,9 +50,9 @@ def _(Path, mo, np):
     SEED = 0
     BUDGET_GRID = [float(f"{_k:.4g}") for _k in np.geomspace(0.01, 10, 61)]
     SCORERS = {
-        "gb": "GB b1",
-        "rf": "Random forest b1",
-        "lr": "Logística b1",
+        "gb": "Gradient boosting",
+        "rf": "Random forest",
+        "lr": "Regressió logística",
         "R2": "R2 (pujada en 7 dies)",
         "R3": "R3 (suma log1p)",
     }
@@ -195,12 +183,8 @@ def _(SCORERS, test):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 1 · Corba de pressupost
-
-    Percentatge de fallades detectades (files amb $y_t = 1$ que cauen dins dels k % amb més
-    risc de la seva data) segons k. Les alertes es trien entre tots els discs de la data, també
-    els d'etiqueta desconeguda, perquè l'operador no la sap; per això els valors a l'1 % poden
-    diferir en la tercera xifra dels de `06_test.py`, que trien entre les files etiquetades.
+    **Corba de pressupost.** Percentatge de fallades detectades segons el percentatge de discs
+    avisats cada setmana, del 0,01 % al 10 %. Es pot canviar l'horitzó amb el desplegable.
     """)
     return
 
@@ -263,29 +247,28 @@ def _(SCORERS, budget_curves, mo, pd):
     _t["pressupost"] = _t.k.map({0.1: "0,1 %", 1.0: "1 %"})
     budget_table = _t.pivot_table(index=["model"], columns=["h", "pressupost"], values=["detecció", "precisió"], sort=False)
     budget_table = budget_table.reindex(pd.Index(list(SCORERS.values()), name="model"))
-    mo.vstack([mo.md("**Detecció i precisió (%) al 0,1 % i a l'1 %**, per horitzó:"), budget_table])
+    mo.vstack([mo.md("Detecció i precisió (%) amb el 0,1 % i l'1 % d'alertes, per horitzó:"), budget_table])
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 2 · Cost i pressupost òptim
+    Amb l'1 % d'alertes el gradient boosting detecta unes dues terceres parts de les fallades a 7
+    dies, però la precisió és baixa: la majoria de discs avisats no fallen. Amb el 0,1 % la
+    precisió puja molt però es detecten moltes menys fallades. Per decidir on posar-se cal saber
+    quant costa cada error.
 
-    Unitats: actuar sobre un disc avisat val 1; una fallada no avisada val ρ. Encert = disc
-    avisat a la data L que falla en els 30 dies següents ($y_{30}$). Sumant totes les dates:
+    **Cost.** Revisar un disc avisat costa 1 i una fallada a 30 dies que no s'ha avisat costa ρ.
+    Mesurem l'estalvi relatiu: 0 vol dir no avisar ningú, 1 vol dir avisar totes les fallades sense
+    cap falsa alarma, i un valor negatiu vol dir que les falses alarmes costen més del que
+    s'estalvia.
 
     $$\text{estalvi relatiu} = \frac{(\rho - 1)\,TP - FP}{(\rho - 1)\,F}$$
 
-    (0 si no s'avisa ningú, 1 si s'avisen totes les fallades i cap disc sa, negatiu si les
-    falses alarmes costen més del que s'estalvia). Tres maneres de triar el pressupost:
-
-    - **k triat al desenvolupament:** el k que maximitza l'estalvi a les prediccions fora de
-      fold del GB b1 (40 dates de 2025), aplicat tal qual al test. És l'avaluació honesta.
-    - **Llindar p > 1/ρ** amb `gb_cum_30` calibrat: no fixa k, avisa els discs on actuar surt a
-      compte segons la probabilitat. Només funciona si la probabilitat està ben calibrada al
-      voltant de 1/ρ.
-    - **Òptim al test** (només descriptiu: tria k mirant el test).
+    Triem el pressupost que estalvia més a la validació creuada de l'entrenament i l'apliquem tal
+    qual al test. També provem la regla p > 1/ρ, que no fixa el pressupost: avisa tots els discs on
+    la probabilitat calibrada diu que actuar surt a compte.
     """)
     return
 
@@ -360,7 +343,7 @@ def _(FIG_DIR, RHOS, RHO_COLOR, WRITE_OUTPUT, budget_choice, plt, savings_curves
     _ax.set_ylim(-60, 70)
     _ax.set_xlabel("Pressupost: discs avisats cada setmana (% del parc)")
     _ax.set_ylabel("Estalvi relatiu (% del màxim)")
-    _ax.set_title("Estalvi del GB b1 al test segons el pressupost (punt: k triat al desenvolupament)")
+    _ax.set_title("Estalvi del gradient boosting al test segons el pressupost (punt: pressupost triat a l'entrenament)")
     _ax.grid(True, alpha=0.25)
     _ax.legend(loc="lower left", frameon=False)
     _fig.tight_layout()
@@ -422,232 +405,53 @@ def _(N_BOOT, RHOS, SEED, alert_credit, budget_choice, np, pd, relative_savings,
 
 
 @app.cell
-def _(budget_choice, mo, savings_ci):
-    _t = budget_choice.copy()
-    for _c in [c for c in _t.columns if c.startswith("estalvi")]:
-        _t[_c] = (100 * _t[_c]).round(1)
-    for _c in ("k_dev", "k_llindar", "k_opt_test"):
-        _t[_c] = _t[_c].round(3)
-    mo.vstack([
-        mo.md("**Pressupost triat i estalvi relatiu (%)**. `k_*` en % del parc; `estalvi_1pct` = amb l'1 % fix."),
-        mo.ui.table(_t, selection=None),
-        mo.md("**IC 95 % per bootstrap per disc** (1.000 rèpliques, alertes fixes; «alertes per setmana» "
-              "compta només les files d'etiqueta coneguda):"),
-        mo.ui.table(savings_ci, selection=None),
-    ])
+def _(RHOS, budget_choice, mo, pd, savings_ci):
+    _ci = savings_ci.set_index(["ρ", "regla"])
+    _rows = []
+    for _rho in RHOS:
+        _b = budget_choice[budget_choice.rho == _rho].iloc[0]
+
+        def _v(rule, _rho=_rho):
+            _r = _ci.loc[(_rho, rule)]
+            return f"{_r['estalvi relatiu (%)']:.1f} [{_r['IC 95 %'].replace(' – ', '; ')}]".replace(".", ",")
+
+        _rows.append({
+            "ρ": _rho,
+            "pressupost triat (% del parc)": f"{_b.k_dev:.2g}".replace(".", ","),
+            "alertes per setmana": int(_ci.loc[(_rho, "GB, k del desenvolupament"), "alertes per setmana"]),
+            "estalvi GB (%) [IC 95 %]": _v("GB, k del desenvolupament"),
+            "estalvi R2 amb el mateix pressupost": _v("R2, mateix k"),
+            "estalvi GB amb p > 1/ρ": _v("GB, llindar p > 1/ρ"),
+        })
+    mo.ui.table(pd.DataFrame(_rows), selection=None, show_column_summaries=False)
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 3 · Simulació per disc: marge, antelació i falses alarmes
+    ## Conclusions
 
-    Cada dimecres s'avisen els k % amb més risc a 30 dies (`cum_30`). Es miren els discs, no
-    les files:
-
-    - **Fallades:** els discs que fallen dins dels 30 dies següents a alguna data de test
-      (algun $y_{30} = 1$).
-    - **Detectada amb marge d:** el disc ha rebut un avís almenys d dies abans de fallar (i com
-      a molt 60 dies abans). **Detectable** = alguna data de test cau dins d'aquesta finestra:
-      com que les dates són setmanals, no totes les fallades es poden avisar amb 7 o 14 dies.
-    - **Antelació:** dies entre el primer avís (dins dels 60 dies anteriors) i la fallada. A
-      l'histograma, l'última barra només cobreix 4 dies (57–60).
-    - **Disc avisat:** «fallada» si falla entre el primer avís i 60 dies després de l'últim;
-      «falsa alarma» si se'l segueix veient 60 dies després de l'últim avís sense fallar;
-      «desconegut» si surt de les dades abans.
-    - **Alertes noves per setmana:** discs avisats que no ho estaven el dimecres anterior. És la
-      càrrega real, molt més baixa que k, perquè un disc avisat continua a la llista.
+    El pressupost que convé depèn del cost d'una fallada. Si una fallada costa 5 vegades una
+    revisió, només val la pena revisar el 0,06 % de discs amb més risc i s'estalvia poc (un 9 % del
+    màxim); si costa 20 vegades, el 0,3 % (un 32 %), i si costa 100 vegades, el 2 % (un 53 %). A tots
+    els casos el gradient boosting estalvia clarament més que la regla R2 amb el mateix pressupost
+    (de 10 a 24 punts més). La regla p > 1/ρ dona el mateix estalvi o una mica més sense haver de
+    triar el pressupost, així que les probabilitats del model es poden fer servir directament per
+    decidir quins discs revisar. L'1 % d'alertes que fem servir per comparar models és, doncs, una
+    convenció: el pressupost real s'ha de triar segons el cost.
     """)
     return
 
 
 @app.cell
-def _(mo):
-    sim_budget = mo.ui.dropdown(options={"0,1 %": 0.1, "0,5 %": 0.5, "1 %": 1.0}, value="0,1 %",
-                                label="Pressupost de la simulació")
-    sim_budget
-    return (sim_budget,)
-
-
-@app.cell
-def _(MARGINS, alert_credit, drives, np, pd, test):
-    _failing = set(test.loc[test.y_30 == 1, "serial_number"])
-    _fail_date = drives["fail_date"]
-    _last_seen = drives["last_seen"]
-    _dates = np.sort(test.date.unique())
-    _fr = test.loc[test.serial_number.isin(_failing), ["serial_number", "date"]].copy()
-    _fr["fail_date"] = _fr.serial_number.map(_fail_date)
-    _fr["days_before"] = (_fr.fail_date - _fr.date).dt.days
-    _fr_mask = ((_fr.days_before >= 1) & (_fr.days_before <= 60)).to_numpy()
-
-    def simulate(score, k, window=60):
-        """Drive-level summary of weekly top-k % alerts (see the markdown above)."""
-        alert = alert_credit(score, test.date, k) > 0.5
-        fr = _fr.assign(alert=alert[_fr.index])[_fr_mask]
-        g = fr.groupby("serial_number")
-        fails = pd.DataFrame({"max_possible_lead": g.days_before.max()})
-        fails["lead_days"] = fr[fr.alert].groupby("serial_number").days_before.max()
-        for d in MARGINS:
-            fails[f"detected_{d}d"] = fails.lead_days.fillna(-1) >= d
-            fails[f"detectable_{d}d"] = fails.max_possible_lead >= d
-
-        al = test.loc[alert, ["serial_number", "date"]].groupby("serial_number").date.agg(["min", "max"])
-        al.columns = ["first_alert", "last_alert"]
-        fd = pd.Series(al.index.map(_fail_date), index=al.index)
-        ls = pd.Series(al.index.map(_last_seen), index=al.index)
-        end = al.last_alert + pd.Timedelta(days=window)
-        hit = fd.notna() & (fd > al.first_alert) & (fd <= end)
-        al["outcome"] = np.where(hit, "fallada", np.where(ls >= end, "falsa alarma", "desconegut"))
-
-        weekly = test.loc[alert, ["serial_number", "date"]]
-        new = []
-        prev = set()
-        for i, d in enumerate(_dates):
-            cur = set(weekly.serial_number[weekly.date == d])
-            if i > 0:
-                new.append(len(cur - prev))
-            prev = cur
-        return fails, al, len(weekly) / len(_dates), float(np.mean(new))
-
-    return (simulate,)
-
-
-@app.cell
-def _(MARGINS, SCORERS, mo, pd, score_col, sim_budget, simulate, test):
-    _rows = []
-    sim_leads = {}
-    sim_alerted = {}
-    for _s in SCORERS:
-        _col = score_col(_s, 30)
-        _col = f"{_col}_jit" if _s in ("R2", "R3") else _col
-        _fails, _al, _per_week, _new = simulate(test[_col], sim_budget.value)
-        sim_leads[_s] = _fails.lead_days.dropna()
-        sim_alerted[_s] = _al
-        _row = {"model": SCORERS[_s], "discs que fallen": len(_fails)}
-        for _d in MARGINS:
-            _row[f"detectades ≥ {_d} d (%)"] = round(100 * _fails[f"detected_{_d}d"].mean(), 1)
-        _row["antelació mediana (dies)"] = float(_fails.lead_days.median())
-        _row["alertes per setmana"] = round(_per_week)
-        _row["alertes noves per setmana"] = round(_new)
-        _oc = _al.outcome.value_counts()
-        _known = _oc.get("fallada", 0) + _oc.get("falsa alarma", 0)
-        _row["discs avisats"] = len(_al)
-        _row["dels avisats, fallen (%)"] = round(100 * _oc.get("fallada", 0) / _known, 1)
-        _rows.append(_row)
-    sim_summary = pd.DataFrame(_rows)
-    _fails_gb = simulate(test["cum_30"], sim_budget.value)[0]
-    _detectable = ", ".join(f"{100 * _fails_gb[f'detectable_{_d}d'].mean():.0f} % amb {_d} d" for _d in MARGINS)
-    mo.vstack([
-        mo.md(f"**Simulació amb un pressupost del {sim_budget.selected_key}.** Màxim possible amb dates "
-              f"setmanals (fallades amb alguna data de test dins de la finestra): {_detectable}."),
-        mo.ui.table(sim_summary, selection=None),
-    ])
-    return sim_leads, sim_summary
-
-
-@app.cell
-def _(FIG_DIR, SCORERS, SCORER_COLOR, WRITE_OUTPUT, np, plt, sim_budget, sim_leads):
-    _fig, _ax = plt.subplots(figsize=(8.5, 4.2))
-    _bins = np.r_[np.arange(0.5, 57, 7), 60.5]  # weekly bins; the window ends at 60 days
-    for _s in ("gb", "R2"):
-        _ax.hist(sim_leads[_s], bins=_bins, histtype="step", linewidth=2.2, color=SCORER_COLOR[_s],
-                 label=f"{SCORERS[_s]} ({len(sim_leads[_s]):,} fallades avisades)")
-    _ax.set_xlabel("Antelació: dies entre el primer avís i la fallada")
-    _ax.set_ylabel("Discs")
-    _ax.set_xticks(list(range(0, 57, 7)) + [60])
-    _ax.set_xlim(0, 61)
-    _ax.set_title(f"Antelació de l'avís (pressupost del {sim_budget.selected_key})")
-    _ax.grid(True, alpha=0.25)
-    _ax.legend(frameon=False)
-    _fig.tight_layout()
-    if WRITE_OUTPUT:
-        _fig.savefig(FIG_DIR / f"aplicacio_antelacio_k{sim_budget.value:g}.png", dpi=150)
-    _fig
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ## 4 · Classes d'urgència
-
-    Cada dimecres, i per a cada disc:
-
-    | Classe | Condició (percentil de la data) | Acció |
-    | --- | --- | --- |
-    | Urgent | entre el k_u % amb més `cum_7` | Copiar dades o substituir aquesta setmana |
-    | Programar | entre el k_p % amb més `cum_30`, i no urgent | Demanar el recanvi i substituir a la propera finestra |
-    | Vigilar | entre el k_v % amb més `cum_60`, i cap de les anteriors | Revisar cada setmana |
-    | Cap acció | la resta | — |
-
-    Es fan per percentil i no per llindar de probabilitat perquè les probabilitats altes estan
-    sobreestimades (×2–3 al 0,1 % de més risc). Dues taules: quants discs de cada classe fallen
-    a 7, 30 i 60 dies, i en quina classe estaven les fallades segons quan van passar.
-    """)
-    return
-
-
-@app.cell
-def _(mo):
-    k_urgent = mo.ui.number(start=0.01, stop=5, step=0.01, value=0.1, label="k urgent (%)")
-    k_program = mo.ui.number(start=0.01, stop=5, step=0.01, value=0.5, label="k programar (%)")
-    k_watch = mo.ui.number(start=0.01, stop=10, step=0.01, value=1.0, label="k vigilar (%)")
-    mo.hstack([k_urgent, k_program, k_watch], justify="start")
-    return k_program, k_urgent, k_watch
-
-
-@app.cell
-def _(alert_credit, k_program, k_urgent, k_watch, mo, np, pd, test):
-    _u = alert_credit(test.cum_7, test.date, k_urgent.value) > 0.5
-    _p = (alert_credit(test.cum_30, test.date, k_program.value) > 0.5) & ~_u
-    _v = (alert_credit(test.cum_60, test.date, k_watch.value) > 0.5) & ~_u & ~_p
-    _classes = ["Urgent", "Programar", "Vigilar", "Cap acció"]
-    urgency = pd.Categorical(np.select([_u, _p, _v], _classes[:3], "Cap acció"), categories=_classes, ordered=True)
-
-    _n_dates = test.date.nunique()
-    _rows = []
-    for _c in _classes:
-        _m = urgency == _c
-        _r = {"classe": _c, "discs per setmana": round(_m.sum() / _n_dates)}
-        for _h in (7, 30, 60):
-            _y = test.loc[_m, f"y_{_h}"]
-            _r[f"fallen en {_h} d (%)"] = round(100 * float(_y.mean()), 2)
-        _rows.append(_r)
-    urgency_rates = pd.DataFrame(_rows)
-
-    _band = np.select(
-        [test.y_7 == 1, (test.y_30 == 1) & (test.y_7 == 0), (test.y_60 == 1) & (test.y_30 == 0)],
-        ["0–7 dies", "7–30 dies", "30–60 dies"], "cap",
-    )
-    _known = _band != "cap"
-    urgency_by_band = (
-        pd.crosstab(pd.Series(_band[_known], name="la fallada arriba en"),
-                    pd.Series(urgency[_known], name="classe a la data L"), normalize="index")
-        .reindex(["0–7 dies", "7–30 dies", "30–60 dies"]).mul(100).round(1)
-    )
-    mo.vstack([
-        mo.md("**Taxa de fallada de cada classe** (files d'etiqueta coneguda):"),
-        mo.ui.table(urgency_rates, selection=None),
-        mo.md("**On queden les fallades** (% de cada fila; files amb fallada en aquella franja):"),
-        urgency_by_band,
-    ])
-    return urgency_by_band, urgency_rates
-
-
-@app.cell
-def _(OUT_DIR, WRITE_OUTPUT, budget_choice, budget_curves, mo, savings_ci, savings_curves, sim_budget,
-      sim_summary, urgency_by_band, urgency_rates):
+def _(OUT_DIR, WRITE_OUTPUT, budget_choice, budget_curves, savings_ci, savings_curves):
     if WRITE_OUTPUT:
         OUT_DIR.mkdir(parents=True, exist_ok=True)
         budget_curves.to_csv(OUT_DIR / "corbes_pressupost.csv", index=False)
         savings_curves.to_csv(OUT_DIR / "corbes_estalvi.csv", index=False)
         budget_choice.to_csv(OUT_DIR / "pressupost_triat.csv", index=False)
         savings_ci.to_csv(OUT_DIR / "estalvi_ic.csv", index=False)
-        sim_summary.to_csv(OUT_DIR / f"simulacio_k{sim_budget.value:g}.csv", index=False)
-        urgency_rates.to_csv(OUT_DIR / "urgencia_taxes.csv", index=False)
-        urgency_by_band.to_csv(OUT_DIR / "urgencia_per_franja.csv")
-    mo.md(f"Sortides desades a `{OUT_DIR}`." if WRITE_OUTPUT else "Sense `-- --write 1`: no es desa res.")
     return
 
 
