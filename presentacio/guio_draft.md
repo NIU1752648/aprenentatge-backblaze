@@ -73,7 +73,7 @@ L'accuracy no serveix: dient que no falla cap disc, encertem el 99,9 %. El que v
 
 Al test, avisant només l'1 % dels discs, el gradient boosting troba el 65 % de les fallades a 7 dies, el 62 % a 30 i el 56 % a 60. R2 es queda en el 50, el 45 i el 40 %. Tots els models superen la referència.
 
-Els intervals de confiança els fem amb bootstrap per disc, perquè les files d'un mateix disc estan correlacionades. A 30 dies, el gradient boosting supera R2 en 17 punts i la logística en 5, i cap interval inclou el zero. Amb el random forest, en canvi, el zero hi és: no els podem distingir. Ens quedem el gradient boosting perquè ordena millor la llista sencera.
+Els intervals de confiança els fem amb bootstrap per disc, perquè les files d'un mateix disc estan correlacionades. A 30 dies, el gradient boosting supera R2 en 17 punts i la logística en 5, i cap interval inclou el zero. Amb el random forest, en canvi, el zero hi és: no els podem distingir. Ens quedem el gradient boosting perquè té més PR-AUC i, en el nostre cas, s'entrena més ràpid.
 
 I la probabilitat? Al test el model preveu més fallades de les que hi ha, sobretot al gener. O sigui: podem donar una probabilitat, però el que és fiable de veritat és l'ordre.
 
@@ -101,7 +101,7 @@ En resum: probabilitat, sí, però l'ordre és més fiable que el número. Esper
 
 - **Diapo 10, «No podem dir que GB i RF tinguin el mateix rendiment (0 inclòs a l'IC)».** És al revés: si el zero és dins l'interval, el que no podem dir és que siguin **diferents**. Proposta: «No podem distingir GB i RF (0 inclòs a l'IC)».
 - **Diapo 10, intervals:** són els de 30 dies, però la figura no ho diu. Afegir «a 30 dies» al títol (a 7 dies el RF queda 1,5 punts per sobre, IC [−3,0, −0,1]).
-- **Diapo 10, «Gradient Boosting és la millor opció a mitjà/llarg termini»:** amb el RF empata. Més precís: «GB i RF empaten; triem GB perquè té millor PR-AUC».
+- **Diapo 10, «Gradient Boosting és la millor opció a mitjà/llarg termini»:** amb el RF empata. Text decidit: «A 30 i 60 dies, GB i RF empaten en la nostra mètrica, però el GB té més PR-AUC i, en el nostre cas, s'entrena més ràpid».
 - **Diapo 11:** la figura és el SHAP per grups sobre tot el test i sobre els discs que fallen. Ho he posat així al guió, en lloc de la permutació i del «75–88 % a les alertes» d'abans.
 
 **Falta:**
