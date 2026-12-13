@@ -21,15 +21,12 @@ def _(mo):
     mo.md(r"""
     # 05 · Resultats al test
 
-    En aquest notebook avaluem els models finals al conjunt de test, que és posterior en el temps a
-    l'entrenament (17 dimecres, del 7-1 al 29-4-2026). Els models s'entrenen un sol cop amb totes
+    En aquest notebook avaluem els models finals al conjunt de test. Els models s'entrenen un sol cop amb totes
     les dates d'entrenament i la configuració triada al notebook 04, i s'avaluen un sol cop al test.
 
     Seguim una escala de complexitat: la regla R2 (sense aprenentatge), la regressió logística, el
     random forest i el gradient boosting. Mesurem el percentatge de fallades detectades amb l'1 %
-    d'alertes cada dimecres i calculem intervals de confiança del 95 % amb bootstrap per disc: es
-    remostregen discs sencers, amb totes les seves files, perquè les files d'un mateix disc estan
-    correlacionades. Els models fan servir la formulació per franges.
+    d'alertes cada dimecres i calculem intervals de confiança al 95 % amb bootstrap per disc: remostregem discs sencers, amb totes les seves files, per evitar arrosegar correlació entre les files d'un mateix disc. Els models fan servir la formulació per franges.
 
     Els resultats surten de l'script `test_eval.py` (extern al notebook).
     """)
@@ -82,26 +79,23 @@ def _(plt):
     return COLOR, INK2
 
 
-@app.cell
-def _():
-    def pct(v, nd=1):
-        """Percentage with a decimal comma."""
-        return f"{100 * v:.{nd}f}".replace(".", ",")
-
-    return (pct,)
+@app.function
+def pct(v, nd=1):
+    """Percentage with a decimal comma."""
+    return f"{100 * v:.{nd}f}".replace(".", ",")
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    El gràfic mostra la recall amb l'1 % d'alertes de cada mètode, ordenats de més simple a més
+    El gràfic mostra el recall amb l'1 % d'alertes de cada mètode, ordenats de més simple a més
     complex, amb l'interval de confiança del 95 %.
     """)
     return
 
 
 @app.cell
-def _(COLOR, HORIZONS, H_LABEL, INK2, LADDER, NAME, boot, np, pct, plt):
+def _(COLOR, HORIZONS, H_LABEL, INK2, LADDER, NAME, boot, np, plt):
     _s = boot[(boot.segment == "all") & (boot.kind == "scorer") & (boot.metric == "recall@1%")]
     _s = _s.set_index(["target", "name"])
     _fig, _axes = plt.subplots(1, 3, figsize=(13, 3.6), sharey=True)
@@ -129,7 +123,7 @@ def _(COLOR, HORIZONS, H_LABEL, INK2, LADDER, NAME, boot, np, pct, plt):
 
 
 @app.cell
-def _(HORIZONS, H_LABEL, LADDER, NAME, boot, metrics, mo, pct, pd):
+def _(HORIZONS, H_LABEL, LADDER, NAME, boot, metrics, mo, pd):
     _s = boot[(boot.segment == "all") & (boot.kind == "scorer") & (boot.metric == "recall@1%")]
     _s = _s.set_index(["target", "name"])
     _m = metrics[metrics.segment == "all"].set_index(["target", "scorer"])
@@ -150,18 +144,15 @@ def _(HORIZONS, H_LABEL, LADDER, NAME, boot, metrics, mo, pct, pd):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    La precisió és el percentatge d'alertes que acaben en una fallada dins de l'horitzó. És baixa
-    perquè fallen molt pocs discs (del 0,03 % al 0,25 % segons l'horitzó).
+    No farem servir la precisió ja que no reflecta bé el rendiment del model, fallen molts pocs discs en total al conjunt de dades (del 0,03 % al 0,25 % segons l'horitzó).
 
-    Per comparar dos models no n'hi ha prou de mirar si els seus intervals se solapen. Calculem
-    l'interval de la **diferència** entre els dos models amb les mateixes mostres de bootstrap
-    (bootstrap aparellat). Si l'interval no toca el 0, la diferència és real.
+    Fem intervals de confiança per a la diferència en el recall dels models dos a dos, per veure quant guanyem passant d'un model a l'altre aproximadament, i verificar mitjançant test d'hipòtesi si hi ha diferència significativa entre tots dos, és a dir, comprovem si el 0 pertany al interval.
     """)
     return
 
 
 @app.cell
-def _(COMPARISONS, HORIZONS, H_LABEL, INK2, boot, pct, plt):
+def _(COMPARISONS, HORIZONS, H_LABEL, INK2, boot, plt):
     _d = boot[(boot.segment == "all") & (boot.kind == "diff") & (boot.metric == "recall@1%")]
     _d = _d.set_index(["target", "name"])
     _fig, _axes = plt.subplots(1, 3, figsize=(13, 2.8), sharex=True, sharey=True)
@@ -196,17 +187,15 @@ def _(mo):
     punts, amb intervals lluny del 0. Amb el random forest empata a 30 i 60 dies; a 7 dies el random
     forest detecta 1,5 punts més, amb un interval que gairebé toca el 0. En canvi, el gradient
     boosting té un PR-AUC més alt que el random forest als tres horitzons (de 1,6 a 3,6 punts),
-    és a dir, ordena millor la llista sencera i no només l'1 % de dalt.
+    és a dir, ordena millor la llista sencera.
 
-    Per comprovar que el resultat és robust, repetim l'avaluació sense les dues primeres dates de
-    test (que miren cap a les setmanes després de festes) i només amb els discs que el model no ha
-    vist mai a l'entrenament. La taula mostra la recall amb l'1 % d'alertes a 30 dies.
+    Repetim l'experiment amb discs del conjunt de test que els models no han vist durant l'entrenament.
     """)
     return
 
 
 @app.cell
-def _(LADDER, NAME, SEGMENT_LABEL, boot, mo, pct, pd):
+def _(LADDER, NAME, SEGMENT_LABEL, boot, mo, pd):
     _s = boot[(boot.kind == "scorer") & (boot.metric == "recall@1%") & (boot.target == "y_30")]
     _s = _s.set_index(["segment", "name"])
     _rows = []
@@ -219,7 +208,7 @@ def _(LADDER, NAME, SEGMENT_LABEL, boot, mo, pct, pd):
     _n = int(_s.loc[("new_drives", "gb_b1"), "n_pos_drives"])
     mo.vstack([
         mo.ui.table(pd.DataFrame(_rows), selection=None, show_column_summaries=False),
-        mo.md(f"Als discs nous només hi ha {_n} discs que fallen en 30 dies, per això els intervals són tan amples."),
+        mo.md(f"Nota: Als discs nous només hi ha {_n} discs que fallen en 30 dies, per això els intervals són tan amples."),
     ])
     return
 
