@@ -32,6 +32,3 @@ __marimo__/
 dataset/backblaze/out/models/
 
 /subqsnap/
-
-# HTML exportats dels notebooks per a l'entrega
-/entrega/
